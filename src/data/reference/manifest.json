@@ -9,13 +9,13 @@
         "versionUrl": "https://mabires2.pril.cc/resourceversion/kr/kr_resourceversion.json",
         "decoder": "upstream-playwright-mabidb",
         "assets": [
-            "https://prilus.gitlab.io/assets/index-8fH3lBRu.js"
+            "https://prilus.gitlab.io/assets/index-Df4Cvt53.js"
         ]
     },
     "sourceVersion": {
-        "CreatedAt": 1795660092
+        "CreatedAt": 1796252335
     },
-    "collectedAt": "2026-11-26T05:11:56.286Z",
+    "collectedAt": "2026-12-03T06:01:33.545Z",
     "tables": {
         "OghamWordList": {
             "count": 26,
@@ -54,8 +54,8 @@
         },
         "StringTable": {
             "count": 215075,
-            "bytes": 26730426,
-            "sha256": "2f4c6cc8530c8cfdd81ddc8297123e521bb6744c458c735a16fca3778df092d0"
+            "bytes": 26730871,
+            "sha256": "8838d533926e171278273365a28e72f9f8ad7da1ca03856bb74954c479f63413"
         },
         "ItemExtendMetalWareList": {
             "count": 11668,
