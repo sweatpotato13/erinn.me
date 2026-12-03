@@ -392,7 +392,14 @@ test("one-click weekly selection includes all four sixth-tier goods while prior 
             seasonal.getByRole("textbox", { name: `${good.name} 준비할 횟수` })
         ).toHaveValue(String(good.limit));
     }
-    expect(screen.getAllByRole("article", { name: /재료$/ })).toHaveLength(9);
+    const distinctMaterialIds = new Set(
+        data.season!.goods.flatMap(good =>
+            good.groups.flatMap(group => group.map(entry => entry.itemId))
+        )
+    );
+    expect(screen.getAllByRole("article", { name: /재료$/ })).toHaveLength(
+        distinctMaterialIds.size
+    );
     expect(screen.getByLabelText("준비 비용")).toHaveTextContent(
         "가격 확인 필요"
     );

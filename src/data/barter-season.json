@@ -1,117 +1,116 @@
 {
   "formatVersion": 1,
-  "source": "https://labanyu.com/trade",
-  "collectedAt": "2026-10-29T03:19:53.394Z",
-  "sourceVersion": 1793241448,
-  "seasonId": 17,
-  "seasonVersion": 2,
+  "collectedAt": "2026-12-03T06:30:05.515Z",
+  "sourceVersion": 1796252335,
+  "seasonId": 20261203,
+  "seasonVersion": "8fdd7dc1d19f9a52e0d6c60547a780e6cefdd080e3bb685ff17a4149f6de65b9",
   "period": {
-    "startAt": 1790805600000,
-    "endAt": 1793829600000
+    "startAt": 1796248800000,
+    "endAt": 1799272800000
   },
   "goods": [
     {
-      "key": "season:201:17",
+      "key": "season:201:20261203",
       "source": "season",
-      "revision": "43b34a0dcf260d33f077b3b053fb674237f7674f42e3b3a9bff325fcc2103fca",
+      "revision": "a1f8ea9e82b5002e36af27ef8ae23cd34403b0ed2deeb1a1b779373c4d245e84",
       "postId": 201,
       "postName": "카루 숲",
-      "name": "나무 조각 퍼즐",
+      "name": "흔들 의자",
       "limit": 3,
       "reset": "weekly",
       "period": {
-        "startAt": 1790805600000,
-        "endAt": 1793829600000
+        "startAt": 1796248800000,
+        "endAt": 1799272800000
       },
       "groups": [
         [
           {
-            "itemId": 5041005,
+            "itemId": 5041003,
             "count": 1
           }
         ],
         [
           {
-            "itemId": 5041008,
+            "itemId": 5041009,
             "count": 1
           }
         ],
         [
           {
-            "itemId": 5041013,
+            "itemId": 5041018,
             "count": 1
           }
         ]
       ]
     },
     {
-      "key": "season:202:17",
+      "key": "season:202:20261203",
       "source": "season",
-      "revision": "d0ef720bce7a9ac7f418cf98d7aa7b4a8e55e5f59ad26adb6dbadaa6a3d0a3e8",
+      "revision": "e1d6cd713196b8673334c2ef58b3a643655816f422da620bf7ff58b6417a8b05",
       "postId": 202,
       "postName": "오아시스",
-      "name": "바람의 물병",
+      "name": "붉은 모래 시계",
       "limit": 2,
       "reset": "weekly",
       "period": {
-        "startAt": 1790805600000,
-        "endAt": 1793829600000
+        "startAt": 1796248800000,
+        "endAt": 1799272800000
       },
       "groups": [
         [
           {
-            "itemId": 5041006,
+            "itemId": 5041011,
             "count": 1
           }
         ],
         [
           {
-            "itemId": 5041012,
+            "itemId": 5041021,
             "count": 1
           }
         ]
       ]
     },
     {
-      "key": "season:203:17",
+      "key": "season:203:20261203",
       "source": "season",
-      "revision": "c9f8c68505b0eea3a6ad44363bc3869aaccbbc53ec53dc57d3aa2d4561955ad0",
+      "revision": "c7424736dc4e70ad7d8d4cd4255fc602a58f0343311d6f401b0d47de0d9e7381",
       "postId": 203,
       "postName": "칼리다",
-      "name": "물의 정령 조각상",
+      "name": "호박 보석 조각",
       "limit": 2,
       "reset": "weekly",
       "period": {
-        "startAt": 1790805600000,
-        "endAt": 1793829600000
+        "startAt": 1796248800000,
+        "endAt": 1799272800000
       },
       "groups": [
         [
           {
-            "itemId": 5000318,
+            "itemId": 5100408,
             "count": 1
           }
         ],
         [
           {
-            "itemId": 5100407,
+            "itemId": 5100405,
             "count": 1
           }
         ]
       ]
     },
     {
-      "key": "season:204:17",
+      "key": "season:204:20261203",
       "source": "season",
-      "revision": "46c91ba1c52273cd410b138b5c3be693b9794b1a501b7fbf3b868bf04f5a48c1",
+      "revision": "115ff5b88367d4613d6d796f41cf6790fecd82173c8a46d396b21b09d5e5ac12",
       "postId": 204,
       "postName": "페라",
       "name": "붉은 물고기 조각상",
       "limit": 2,
       "reset": "weekly",
       "period": {
-        "startAt": 1790805600000,
-        "endAt": 1793829600000
+        "startAt": 1796248800000,
+        "endAt": 1799272800000
       },
       "groups": [
         [
