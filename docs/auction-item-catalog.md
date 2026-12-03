@@ -42,6 +42,18 @@ retirement. Fresh current-listing evidence supports the returning 불완전한 �
 has 500 active entries (498 API observations and two ranking observations) and
 104 archived identities. All 603 previously published IDs and names survive.
 
+## 2026-12-03 rotation
+
+더스크바운드 이지스 그리브 had no current listing, recent sale or published
+ranking membership on November 12 or December 3, and its one retained November 5
+observation was about to expire. It moves to the archive with its exact ID and
+name. The active list must keep 500 entries, so 소울 리버레이트 랜스 returns from
+the archive at the same position. It was the best-ranked archived identity in the
+published rankings with fresh current-listing evidence; the two archived identities
+that tests use as retired-page fixtures were not eligible. The catalog still has
+500 active entries and 104 archived identities, and its oldest evidence now
+expires on 2026-12-12 at 14:56:07 Asia/Seoul.
+
 ## Updating
 
 On 2026-11-05, the existing collector checked all 500 active names and IDs.

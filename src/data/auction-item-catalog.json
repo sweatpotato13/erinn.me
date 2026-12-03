@@ -1,12 +1,12 @@
 {
     "version": 1,
-    "updatedAt": "2026-11-12",
+    "updatedAt": "2026-12-03",
     "selection": {
         "method": "trading-demand",
         "source": "Labanyu 경매장 아이템 거래 TOP 300: seven-day trading-volume and total-traded-value rankings; Nexon Open API current listings and recent sales",
         "observedFrom": "2025-12-13T19:00:00Z",
         "observedTo": "2025-12-20T19:00:00Z",
-        "limitations": "Rechecked on 2026-11-12: 498 active identities have fresh Nexon Open API evidence and one has freshly checked published-ranking evidence. 더스크바운드 이지스 그리브 retains valid November 5 evidence because fresh API and ranking observations were empty. Expired-evidence 더스크바운드 이지스 가드(여성용) moves to the archive with its original identity; fresh current-listing evidence returns 소울 리버레이트 해머 to discovery. Empty observations do not establish retirement. observedFrom/To retain the original ranking observation interval; current API observations use each item's verifiedAt. Labanyu samples the one-hour Nexon API by exact item name and excludes some item types."
+        "limitations": "Rechecked on 2026-12-03: 499 active identities keep their valid November 12 Nexon Open API or published-ranking evidence, and 소울 리버레이트 랜스 returns from the archive with fresh current-listing evidence at the position of 더스크바운드 이지스 그리브. 더스크바운드 이지스 그리브 had no current listing, recent sale or published ranking membership on November 12 or December 3, so it moves to the archive with its original identity before its November 5 evidence expires on 2026-12-05. Empty observations do not establish retirement. observedFrom/To retain the original ranking observation interval; current API observations use each item's verifiedAt. Labanyu samples the one-hour Nexon API by exact item name and excludes some item types."
     },
     "items": [
         {
@@ -1624,10 +1624,10 @@
             "verifiedAt": "2026-11-12T05:58:30.900Z"
         },
         {
-            "id": "2410039",
-            "name": "더스크바운드 이지스 그리브",
+            "id": "1250026",
+            "name": "소울 리버레이트 랜스",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-05T04:29:45.375Z"
+            "verifiedAt": "2026-12-03T06:19:35.005Z"
         },
         {
             "id": "60026",
@@ -3077,10 +3077,6 @@
             "name": "소울 리버레이트 스로잉 스타"
         },
         {
-            "id": "1250026",
-            "name": "소울 리버레이트 랜스"
-        },
-        {
             "id": "2110362",
             "name": "아리아 실프 가발(여성용)"
         },
@@ -3427,6 +3423,10 @@
         {
             "id": "2220020",
             "name": "더스크바운드 이지스 가드(여성용)"
+        },
+        {
+            "id": "2410039",
+            "name": "더스크바운드 이지스 그리브"
         }
     ]
 }
