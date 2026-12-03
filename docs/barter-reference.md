@@ -99,6 +99,39 @@ effective **2026-09-03 07:00 through 2026-10-01 07:00 Asia/Seoul** (end exclusiv
 This is dated evidence and a deterministic test fixture, not a future-season
 default. The exact live collection timestamp is stored in the committed file.
 
+## Manual supplement while Labanyu lags (2026-12-03)
+
+When the December rotation began, Labanyu's page listed no season after 17
+(effective through 2026-11-05), so `pnpm barter:season:collect` failed with
+`Expected one active season`. Following the 2026-10-01 precedent, a local
+supplement was committed instead: no `source` attribution, local season ID
+`20261203` (the first Thursday's date) and `seasonVersion` equal to the SHA-256
+of the four good revisions. The goods were identified from independent evidence
+and checked against the game data, never inferred from the table alone:
+
+| Post   | `BarterList.Id` | Good               | Materials (one each)                     | Weekly exchanges |
+| ------ | --------------- | ------------------ | ---------------------------------------- | ---------------- |
+| Karu   | 21006           | 흔들 의자          | 5041003, 5041009, 5041018 (탈틴 농장)    | 3                |
+| Oasis  | 22009           | 붉은 모래 시계     | 5041011, 5041021 (탈틴 농장)             | 2                |
+| Calida | 23010           | 호박 보석 조각     | 5100408, 5100405                         | 2                |
+| Pera   | 24009           | 붉은 물고기 조각상 | 5100408, 5100410                         | 2                |
+
+- Evidence: the in-game tooltip screenshot and text of a community post
+  (gall.dcinside.com `morianmabi` #465211, posted 2026-12-03 14:39 KST), whose
+  totals (4 moonlight-shoal bread boxes, 2 raspberry cream sauce boxes, 2 hematite
+  plates) equal the two Calida/Pera goods at two exchanges each. Each good's name,
+  limit, ingredient names and counts equal the Prilus `BarterList` row (snapshot
+  `1796252335`), and every ingredient name resolves to exactly one `ItemList` ID.
+- `BarterList` alone cannot identify the active goods: it has no period or active
+  flag and lists five grade-1 candidates per post. Never promote those rows to a
+  season without independent evidence.
+- The period **2026-12-03 07:00 through 2027-01-07 07:00 Asia/Seoul** is inferred
+  from the first-Thursday cadence of Labanyu seasons 8-17, not observed. Confirm it
+  against the real season when it appears.
+- The next successful `pnpm barter:refresh` overwrites this file with Labanyu's
+  authoritative season (new ID, attribution restored), as happened on 2026-10-08.
+  Saved plans keep their original rows and show the existing source-change notice.
+
 ## Maintainer refresh and review
 
 After the first-Thursday monthly rotation, when upstream current data is available:
