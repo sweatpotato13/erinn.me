@@ -2,7 +2,7 @@
   "name": "erinn.me",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || ^26.12.1"
   },
