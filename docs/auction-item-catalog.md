@@ -54,6 +54,17 @@ that tests use as retired-page fixtures were not eligible. The catalog still has
 500 active entries and 104 archived identities, and its oldest evidence now
 expires on 2026-12-12 at 14:56:07 Asia/Seoul.
 
+## 2026-12-10 evidence refresh
+
+The collector checked all 500 active identities after the December 10 maintenance
+and found current listings for 498. 보릿가루 and 은행 한도 확장권(5억) had no current
+listing or recent sale, including on a retry. Labanyu's currently published
+rankings list them at total-traded-value rank 134 and trading-volume rank 273, so
+they keep their identities with ranked evidence. The rankings still label their data
+period as the seven days from 2025-12-14 04:00 KST; `observedFrom` and `observedTo`
+remain unchanged. No identity rotated: 500 active and 104 archived entries are
+preserved, and the oldest evidence now expires on 2027-01-09 at 13:23:17 Asia/Seoul.
+
 ## Updating
 
 On 2026-11-05, the existing collector checked all 500 active names and IDs.

@@ -121,7 +121,11 @@ describe("reforge probabilities and current source rules", () => {
             [4, 3, false],
             [5, 1, true],
             [6, 3, false],
+            [10, 3, false],
         ]);
+        expect(
+            reference.tools.find(t => t.id === 10)?.unsupported
+        ).toBeTruthy();
         expect(conditionalChance(get("Staff"), 21)).toBeCloseTo(0.001);
         expect(conditionalChance(get("Staff"), 25)).toBeCloseTo(0.0002);
         expect(conditionalChance(get("Staff"), 26)).toBe(0);

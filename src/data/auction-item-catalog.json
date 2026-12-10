@@ -1,3014 +1,3015 @@
 {
     "version": 1,
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-10",
     "selection": {
         "method": "trading-demand",
         "source": "Labanyu 경매장 아이템 거래 TOP 300: seven-day trading-volume and total-traded-value rankings; Nexon Open API current listings and recent sales",
         "observedFrom": "2025-12-13T19:00:00Z",
         "observedTo": "2025-12-20T19:00:00Z",
-        "limitations": "Rechecked on 2026-12-03: 499 active identities keep their valid November 12 Nexon Open API or published-ranking evidence, and 소울 리버레이트 랜스 returns from the archive with fresh current-listing evidence at the position of 더스크바운드 이지스 그리브. 더스크바운드 이지스 그리브 had no current listing, recent sale or published ranking membership on November 12 or December 3, so it moves to the archive with its original identity before its November 5 evidence expires on 2026-12-05. Empty observations do not establish retirement. observedFrom/To retain the original ranking observation interval; current API observations use each item's verifiedAt. Labanyu samples the one-hour Nexon API by exact item name and excludes some item types."
+        "limitations": "Rechecked on 2026-12-10: 498 active identities have fresh Nexon Open API current-listing evidence. 보릿가루 and 은행 한도 확장권(5억) had no current listing or recent sale after maintenance, so they carry fresh published-ranking evidence instead (total-traded-value rank 134 and trading-volume rank 273). Empty observations do not establish retirement. observedFrom/To retain the original ranking observation interval, which the source still labels as seven days from 2025-12-14 04:00 KST; current API observations use each item's verifiedAt. Labanyu samples the one-hour Nexon API by exact item name and excludes some item types."
     },
     "items": [
         {
             "id": "5050020",
             "name": "찬란한 세공 도구",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:07.669Z"
+            "verifiedAt": "2026-12-10T04:23:17.754Z"
         },
         {
             "id": "5100071",
             "name": "불타래",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:08.202Z"
+            "verifiedAt": "2026-12-10T04:23:18.295Z"
         },
         {
             "id": "95285",
             "name": "향기로운 꿀 우유",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:08.729Z"
+            "verifiedAt": "2026-12-10T04:23:18.828Z"
         },
         {
             "id": "3600006",
             "name": "무리아스의 유물(이데아)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:09.254Z"
+            "verifiedAt": "2026-12-10T04:23:19.365Z"
         },
         {
             "id": "63002",
             "name": "나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:09.778Z"
+            "verifiedAt": "2026-12-10T04:23:19.914Z"
         },
         {
             "id": "5170454",
             "name": "브리 레흐의 잔흔석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:10.314Z"
+            "verifiedAt": "2026-12-10T04:23:20.453Z"
         },
         {
             "id": "3600007",
             "name": "무리아스의 유물",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:10.866Z"
+            "verifiedAt": "2026-12-10T04:23:21.013Z"
         },
         {
             "id": "65003",
             "name": "물의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:11.390Z"
+            "verifiedAt": "2026-12-10T04:23:21.554Z"
         },
         {
             "id": "65002",
             "name": "불의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:11.922Z"
+            "verifiedAt": "2026-12-10T04:23:22.090Z"
         },
         {
             "id": "5100284",
             "name": "순도 높은 힘의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:12.456Z"
+            "verifiedAt": "2026-12-10T04:23:22.627Z"
         },
         {
             "id": "5160409",
             "name": "브리 레흐의 주화(물리 토템)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:12.986Z"
+            "verifiedAt": "2026-12-10T04:23:23.163Z"
         },
         {
             "id": "65005",
             "name": "흙의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:13.514Z"
+            "verifiedAt": "2026-12-10T04:23:23.696Z"
         },
         {
             "id": "52004",
             "name": "작은 녹색구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:14.043Z"
+            "verifiedAt": "2026-12-10T04:23:24.231Z"
         },
         {
             "id": "64635",
             "name": "붕괴된 마력의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:14.580Z"
+            "verifiedAt": "2026-12-10T04:23:24.777Z"
         },
         {
             "id": "85261",
             "name": "경계흔",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:15.111Z"
+            "verifiedAt": "2026-12-10T04:23:25.311Z"
         },
         {
             "id": "19407",
             "name": "파멸의 로브(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:15.641Z"
+            "verifiedAt": "2026-12-10T04:23:25.846Z"
         },
         {
             "id": "50486",
             "name": "낙지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:16.185Z"
+            "verifiedAt": "2026-12-10T04:23:26.385Z"
         },
         {
             "id": "5100304",
             "name": "브리 레흐의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:16.807Z"
+            "verifiedAt": "2026-12-10T04:23:26.921Z"
         },
         {
             "id": "5040566",
             "name": "무리아스의 성수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:17.354Z"
+            "verifiedAt": "2026-12-10T04:23:27.463Z"
         },
         {
             "id": "52001",
             "name": "나뭇가지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:17.881Z"
+            "verifiedAt": "2026-12-10T04:23:28.002Z"
         },
         {
             "id": "5040788",
             "name": "8단계 붉은 개조석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:18.410Z"
+            "verifiedAt": "2026-12-10T04:23:28.533Z"
         },
         {
             "id": "63020",
             "name": "빈 병",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:18.940Z"
+            "verifiedAt": "2026-12-10T04:23:29.069Z"
         },
         {
             "id": "45037",
             "name": "마력탄",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:19.466Z"
+            "verifiedAt": "2026-12-10T04:23:29.600Z"
         },
         {
             "id": "5100057",
             "name": "심술 난 고양이의 구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:19.995Z"
+            "verifiedAt": "2026-12-10T04:23:30.135Z"
         },
         {
             "id": "5100091",
             "name": "얼어붙은 불타래",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:20.550Z"
+            "verifiedAt": "2026-12-10T04:23:30.673Z"
         },
         {
             "id": "5100466",
             "name": "희미하게 빛나는 명주실",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:21.075Z"
+            "verifiedAt": "2026-12-10T04:23:31.297Z"
         },
         {
             "id": "65004",
             "name": "바람의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:21.600Z"
+            "verifiedAt": "2026-12-10T04:23:31.844Z"
         },
         {
             "id": "3100003",
             "name": "이루샤 드롭 벨",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:22.134Z"
+            "verifiedAt": "2026-12-10T04:23:32.377Z"
         },
         {
             "id": "45038",
             "name": "고밀도 마력탄",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:22.663Z"
+            "verifiedAt": "2026-12-10T04:23:32.910Z"
         },
         {
             "id": "4400726",
             "name": "탈라 가흐 인챈트 선택 스크롤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:23.193Z"
+            "verifiedAt": "2026-12-10T04:23:33.442Z"
         },
         {
             "id": "5120209",
             "name": "균열의 편린",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:23.732Z"
+            "verifiedAt": "2026-12-10T04:23:33.977Z"
         },
         {
             "id": "51102",
             "name": "마나 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:24.261Z"
+            "verifiedAt": "2026-12-10T04:23:34.513Z"
         },
         {
             "id": "1080048",
             "name": "소울 리버레이트 리라",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:24.789Z"
+            "verifiedAt": "2026-12-10T04:23:35.051Z"
         },
         {
             "id": "63016",
             "name": "축복의 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:25.316Z"
+            "verifiedAt": "2026-12-10T04:23:35.582Z"
         },
         {
             "id": "5100467",
             "name": "끈적이게 엉긴 식물 덩어리",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:25.848Z"
+            "verifiedAt": "2026-12-10T04:23:36.119Z"
         },
         {
             "id": "51110",
             "name": "만드레이크",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:26.382Z"
+            "verifiedAt": "2026-12-10T04:23:36.651Z"
         },
         {
             "id": "65029",
             "name": "아라트의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:26.916Z"
+            "verifiedAt": "2026-12-10T04:23:37.197Z"
         },
         {
             "id": "1040054",
             "name": "소울 리버레이트 보우",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:27.445Z"
+            "verifiedAt": "2026-12-10T04:23:37.729Z"
         },
         {
             "id": "50468",
             "name": "문어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:27.972Z"
+            "verifiedAt": "2026-12-10T04:23:38.269Z"
         },
         {
             "id": "5040787",
             "name": "8단계 푸른 개조석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:28.497Z"
+            "verifiedAt": "2026-12-10T04:23:38.802Z"
         },
         {
             "id": "53940",
             "name": "에코스톤 각성제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:29.023Z"
+            "verifiedAt": "2026-12-10T04:23:39.348Z"
         },
         {
             "id": "1230039",
             "name": "소울 리버레이트 스태프",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:29.552Z"
+            "verifiedAt": "2026-12-10T04:23:39.889Z"
         },
         {
             "id": "85262",
             "name": "경계석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:30.081Z"
+            "verifiedAt": "2026-12-10T04:23:40.461Z"
         },
         {
             "id": "1650001",
             "name": "소울 리버레이트 힐링 원드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:30.608Z"
+            "verifiedAt": "2026-12-10T04:23:40.993Z"
         },
         {
             "id": "5100273",
             "name": "젬스톤 파우더",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:31.132Z"
+            "verifiedAt": "2026-12-10T04:23:41.532Z"
         },
         {
             "id": "5100303",
             "name": "브리 레흐의 코어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:31.660Z"
+            "verifiedAt": "2026-12-10T04:23:42.065Z"
         },
         {
             "id": "51101",
             "name": "블러디 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:32.193Z"
+            "verifiedAt": "2026-12-10T04:23:42.599Z"
         },
         {
             "id": "5100462",
             "name": "빛바랜 에너지 회로",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:32.719Z"
+            "verifiedAt": "2026-12-10T04:23:43.132Z"
         },
         {
             "id": "51031",
             "name": "완전 회복의 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:33.250Z"
+            "verifiedAt": "2026-12-10T04:23:43.672Z"
         },
         {
             "id": "86306",
             "name": "경매장 수수료 100% 할인 쿠폰",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:33.777Z"
+            "verifiedAt": "2026-12-10T04:23:44.207Z"
         },
         {
             "id": "63219",
             "name": "중급 나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:34.307Z"
+            "verifiedAt": "2026-12-10T04:23:44.739Z"
         },
         {
             "id": "52458",
             "name": "동물 캐릭터 분양 메달",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:34.868Z"
+            "verifiedAt": "2026-12-10T04:23:45.314Z"
         },
         {
             "id": "60063",
             "name": "별미 미끼통",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:35.395Z"
+            "verifiedAt": "2026-12-10T04:23:45.848Z"
         },
         {
             "id": "4200068",
             "name": "에린의 정기",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:35.932Z"
+            "verifiedAt": "2026-12-10T04:23:46.386Z"
         },
         {
             "id": "67200",
             "name": "실리엔 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:36.462Z"
+            "verifiedAt": "2026-12-10T04:23:46.930Z"
         },
         {
             "id": "64114",
             "name": "티어드롭 젬스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:36.989Z"
+            "verifiedAt": "2026-12-10T04:23:47.553Z"
         },
         {
             "id": "53935",
             "name": "블루 에코스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:37.541Z"
+            "verifiedAt": "2026-12-10T04:23:48.170Z"
         },
         {
             "id": "3100020",
             "name": "삼색 보석 반지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:38.112Z"
+            "verifiedAt": "2026-12-10T04:23:48.769Z"
         },
         {
             "id": "60058",
             "name": "라바 고치",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:38.639Z"
+            "verifiedAt": "2026-12-10T04:23:49.307Z"
         },
         {
             "id": "5100461",
             "name": "고리아스 동력원",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:39.163Z"
+            "verifiedAt": "2026-12-10T04:23:49.840Z"
         },
         {
             "id": "64009",
             "name": "미스릴괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:39.692Z"
+            "verifiedAt": "2026-12-10T04:23:50.375Z"
         },
         {
             "id": "2310007",
             "name": "블리안 엔더스 인텐스 글러브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:40.251Z"
+            "verifiedAt": "2026-12-10T04:23:50.938Z"
         },
         {
             "id": "5100469",
             "name": "희미한 에너지 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:40.788Z"
+            "verifiedAt": "2026-12-10T04:23:51.470Z"
         },
         {
             "id": "5100265",
             "name": "폴룩스",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:41.318Z"
+            "verifiedAt": "2026-12-10T04:23:52.009Z"
         },
         {
             "id": "60029",
             "name": "고급 가죽끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:41.846Z"
+            "verifiedAt": "2026-12-10T04:23:52.544Z"
         },
         {
             "id": "64674",
             "name": "깨어난 힘의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:42.378Z"
+            "verifiedAt": "2026-12-10T04:23:53.089Z"
         },
         {
             "id": "50118",
             "name": "물이 든 병",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:42.901Z"
+            "verifiedAt": "2026-12-10T04:23:53.621Z"
         },
         {
             "id": "5100306",
             "name": "초록빛 기억의 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:43.427Z"
+            "verifiedAt": "2026-12-10T04:23:54.157Z"
         },
         {
             "id": "67257",
             "name": "고대의 뿔 반지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:44.082Z"
+            "verifiedAt": "2026-12-10T04:23:54.739Z"
         },
         {
             "id": "52003",
             "name": "대못",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:44.614Z"
+            "verifiedAt": "2026-12-10T04:23:55.269Z"
         },
         {
             "id": "1400011",
             "name": "소울 리버레이트 실드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:45.143Z"
+            "verifiedAt": "2026-12-10T04:23:55.803Z"
         },
         {
             "id": "67201",
             "name": "실리엔",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:45.673Z"
+            "verifiedAt": "2026-12-10T04:23:56.339Z"
         },
         {
             "id": "63051",
             "name": "거대한 외침의 뿔피리",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:46.202Z"
+            "verifiedAt": "2026-12-10T04:23:56.875Z"
         },
         {
             "id": "85552",
             "name": "전용 해제 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:46.732Z"
+            "verifiedAt": "2026-12-10T04:23:57.413Z"
         },
         {
             "id": "5100468",
             "name": "달아오른 광두정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:47.264Z"
+            "verifiedAt": "2026-12-10T04:23:58.036Z"
         },
         {
             "id": "51104",
             "name": "베이스 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:47.800Z"
+            "verifiedAt": "2026-12-10T04:23:58.584Z"
         },
         {
             "id": "63220",
             "name": "고급 나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:48.330Z"
+            "verifiedAt": "2026-12-10T04:23:59.116Z"
         },
         {
             "id": "64656",
             "name": "정화된 백색 가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:48.866Z"
+            "verifiedAt": "2026-12-10T04:23:59.650Z"
         },
         {
             "id": "1270029",
             "name": "소울 리버레이트 듀얼건",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:49.397Z"
+            "verifiedAt": "2026-12-10T04:24:00.185Z"
         },
         {
             "id": "5100330",
             "name": "마력석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:49.935Z"
+            "verifiedAt": "2026-12-10T04:24:00.717Z"
         },
         {
             "id": "53938",
             "name": "블랙 에코스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:50.476Z"
+            "verifiedAt": "2026-12-10T04:24:01.259Z"
         },
         {
             "id": "5000342",
             "name": "간편한 망각의 비약",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:51.012Z"
+            "verifiedAt": "2026-12-10T04:24:01.790Z"
         },
         {
             "id": "4200038",
             "name": "마기그래프 회복 주문서(10)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:51.558Z"
+            "verifiedAt": "2026-12-10T04:24:02.335Z"
         },
         {
             "id": "5050005",
             "name": "정교한 세공 도구",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:52.090Z"
+            "verifiedAt": "2026-12-10T04:24:02.877Z"
         },
         {
             "id": "67100",
             "name": "힐웬 광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:52.618Z"
+            "verifiedAt": "2026-12-10T04:24:03.415Z"
         },
         {
             "id": "53942",
             "name": "최고급 에코스톤 각성제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:53.158Z"
+            "verifiedAt": "2026-12-10T04:24:03.952Z"
         },
         {
             "id": "53564",
             "name": "고대 마력탄",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:53.691Z"
+            "verifiedAt": "2026-12-10T04:24:04.482Z"
         },
         {
             "id": "64302",
             "name": "고급 양털",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:54.225Z"
+            "verifiedAt": "2026-12-10T04:24:05.016Z"
         },
         {
             "id": "1420006",
             "name": "소울 리버레이트 이터널 애로우",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:54.755Z"
+            "verifiedAt": "2026-12-10T04:24:05.547Z"
         },
         {
             "id": "5160412",
             "name": "브리 레흐의 주화(지원 토템)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:55.283Z"
+            "verifiedAt": "2026-12-10T04:24:06.077Z"
         },
         {
             "id": "67209",
             "name": "온전한 실리엔",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:55.814Z"
+            "verifiedAt": "2026-12-10T04:24:06.612Z"
         },
         {
             "id": "51028",
             "name": "생명력과 스태미나 50 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:56.346Z"
+            "verifiedAt": "2026-12-10T04:24:07.146Z"
         },
         {
             "id": "1020004",
             "name": "소울 리버레이트 액스",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:56.883Z"
+            "verifiedAt": "2026-12-10T04:24:07.681Z"
         },
         {
             "id": "64644",
             "name": "각성된 힘의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:57.419Z"
+            "verifiedAt": "2026-12-10T04:24:08.215Z"
         },
         {
             "id": "64001",
             "name": "철괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:57.951Z"
+            "verifiedAt": "2026-12-10T04:24:08.753Z"
         },
         {
             "id": "64105",
             "name": "단단하게 결정화된 광물 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:58.489Z"
+            "verifiedAt": "2026-12-10T04:24:09.288Z"
         },
         {
             "id": "51179",
             "name": "온전한 회복의 2000 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:59.018Z"
+            "verifiedAt": "2026-12-10T04:24:09.827Z"
         },
         {
             "id": "5041002",
             "name": "탈틴 농장 일반 석영",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:56:59.556Z"
+            "verifiedAt": "2026-12-10T04:24:10.367Z"
         },
         {
             "id": "50007",
             "name": "나무열매",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:00.086Z"
+            "verifiedAt": "2026-12-10T04:24:10.899Z"
         },
         {
             "id": "1650002",
             "name": "나이트브링어 세이비어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:00.624Z"
+            "verifiedAt": "2026-12-10T04:24:11.450Z"
         },
         {
             "id": "1060011",
             "name": "소울 리버레이트 실린더",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:01.155Z"
+            "verifiedAt": "2026-12-10T04:24:11.982Z"
         },
         {
             "id": "60022",
             "name": "최고급 옷감",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:01.692Z"
+            "verifiedAt": "2026-12-10T04:24:12.522Z"
         },
         {
             "id": "1230010",
             "name": "나이트브링어 인퀴지터",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:02.254Z"
+            "verifiedAt": "2026-12-10T04:24:13.063Z"
         },
         {
             "id": "50664",
             "name": "새우 조련 미끼",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:02.793Z"
+            "verifiedAt": "2026-12-10T04:24:13.595Z"
         },
         {
             "id": "5041001",
             "name": "탈틴 농장 일반 마법 거미줄",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:03.336Z"
+            "verifiedAt": "2026-12-10T04:24:14.130Z"
         },
         {
             "id": "1000059",
             "name": "소울 리버레이트 소드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:03.878Z"
+            "verifiedAt": "2026-12-10T04:24:14.669Z"
         },
         {
             "id": "85841",
             "name": "환생의 비약",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:04.411Z"
+            "verifiedAt": "2026-12-10T04:24:15.203Z"
         },
         {
             "id": "51105",
             "name": "골드 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:04.943Z"
+            "verifiedAt": "2026-12-10T04:24:15.737Z"
         },
         {
             "id": "4300990",
             "name": "기억의 보석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:05.563Z"
+            "verifiedAt": "2026-12-10T04:24:16.270Z"
         },
         {
             "id": "19406",
             "name": "파멸의 로브(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:06.108Z"
+            "verifiedAt": "2026-12-10T04:24:16.908Z"
         },
         {
             "id": "5550001",
             "name": "세트 효과 최대 대미지 증가 +1 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:06.641Z"
+            "verifiedAt": "2026-12-10T04:24:17.457Z"
         },
         {
             "id": "51178",
             "name": "온전한 회복의 1500 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:07.177Z"
+            "verifiedAt": "2026-12-10T04:24:17.989Z"
         },
         {
             "id": "64029",
             "name": "미스릴판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:07.705Z"
+            "verifiedAt": "2026-12-10T04:24:18.531Z"
         },
         {
             "id": "63384",
             "name": "조화의 나무판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:08.248Z"
+            "verifiedAt": "2026-12-10T04:24:19.066Z"
         },
         {
             "id": "2400245",
             "name": "블리안 엔더스 인텐스 부츠",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:08.807Z"
+            "verifiedAt": "2026-12-10T04:24:19.616Z"
         },
         {
             "id": "60050",
             "name": "질긴 실",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:09.344Z"
+            "verifiedAt": "2026-12-10T04:24:20.149Z"
         },
         {
             "id": "53937",
             "name": "실버 에코스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:09.891Z"
+            "verifiedAt": "2026-12-10T04:24:20.690Z"
         },
         {
             "id": "60030",
             "name": "최고급 가죽끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:10.426Z"
+            "verifiedAt": "2026-12-10T04:24:21.227Z"
         },
         {
             "id": "60054",
             "name": "나무판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:10.960Z"
+            "verifiedAt": "2026-12-10T04:24:21.760Z"
         },
         {
             "id": "4300451",
             "name": "화목을 기원하는 신비한 영약",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:11.498Z"
+            "verifiedAt": "2026-12-10T04:24:22.294Z"
         },
         {
             "id": "64003",
             "name": "동괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:12.029Z"
+            "verifiedAt": "2026-12-10T04:24:22.829Z"
         },
         {
             "id": "4130017",
             "name": "반딧불이의 기억 2차 타이틀 획득 쿠폰",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:12.564Z"
+            "verifiedAt": "2026-12-10T04:24:23.361Z"
         },
         {
             "id": "5100056",
             "name": "응축된 힘의 조각 : 석궁",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:13.095Z"
+            "verifiedAt": "2026-12-10T04:24:23.892Z"
         },
         {
             "id": "5040996",
             "name": "탈틴 농장 일반 블랙베리",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:13.632Z"
+            "verifiedAt": "2026-12-10T04:24:24.432Z"
         },
         {
             "id": "1040010",
             "name": "나이트브링어 프레데터",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:14.175Z"
+            "verifiedAt": "2026-12-10T04:24:24.979Z"
         },
         {
             "id": "51109",
             "name": "포이즌 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:14.702Z"
+            "verifiedAt": "2026-12-10T04:24:25.510Z"
         },
         {
             "id": "64641",
             "name": "정제된 촉매제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:15.236Z"
+            "verifiedAt": "2026-12-10T04:24:26.044Z"
         },
         {
             "id": "63709",
             "name": "인챈트 보호 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:15.766Z"
+            "verifiedAt": "2026-12-10T04:24:26.588Z"
         },
         {
             "id": "62004",
             "name": "마법가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:16.296Z"
+            "verifiedAt": "2026-12-10T04:24:27.123Z"
         },
         {
             "id": "5100289",
             "name": "퓨어 젬스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:16.824Z"
+            "verifiedAt": "2026-12-10T04:24:27.678Z"
         },
         {
             "id": "5040997",
             "name": "탈틴 농장 일반 오크라",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:17.361Z"
+            "verifiedAt": "2026-12-10T04:24:28.217Z"
         },
         {
             "id": "5030526",
             "name": "낭만 농장 칼리아흐의 결계 미니어처",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:17.892Z"
+            "verifiedAt": "2026-12-10T04:24:28.749Z"
         },
         {
             "id": "5040998",
             "name": "탈틴 농장 일반 재스민",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:18.426Z"
+            "verifiedAt": "2026-12-10T04:24:29.282Z"
         },
         {
             "id": "5100463",
             "name": "순도 높은 실리엔 섬유 다발",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:18.955Z"
+            "verifiedAt": "2026-12-10T04:24:29.819Z"
         },
         {
             "id": "67101",
             "name": "힐웬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:19.489Z"
+            "verifiedAt": "2026-12-10T04:24:30.353Z"
         },
         {
             "id": "50022",
             "name": "밀가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:20.024Z"
+            "verifiedAt": "2026-12-10T04:24:30.889Z"
         },
         {
             "id": "5100305",
             "name": "주황빛 기억의 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:20.558Z"
+            "verifiedAt": "2026-12-10T04:24:31.427Z"
         },
         {
             "id": "40779",
             "name": "데모닉 글루미 선데이",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:21.121Z"
+            "verifiedAt": "2026-12-10T04:24:31.995Z"
         },
         {
             "id": "5040994",
             "name": "탈틴 농장 거미 영양제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:21.653Z"
+            "verifiedAt": "2026-12-10T04:24:32.531Z"
         },
         {
             "id": "64639",
             "name": "순도 높은 강화제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:22.191Z"
+            "verifiedAt": "2026-12-10T04:24:33.166Z"
         },
         {
             "id": "153022",
             "name": "데모닉 글루미 선데이 R",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:22.735Z"
+            "verifiedAt": "2026-12-10T04:24:33.719Z"
         },
         {
             "id": "5100282",
             "name": "순도 높은 융합의 실리엔",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:23.264Z"
+            "verifiedAt": "2026-12-10T04:24:34.251Z"
         },
         {
             "id": "5040993",
             "name": "탈틴 농장 고무나무 영양제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:23.796Z"
+            "verifiedAt": "2026-12-10T04:24:34.789Z"
         },
         {
             "id": "64301",
             "name": "미스릴 대못",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:24.336Z"
+            "verifiedAt": "2026-12-10T04:24:35.344Z"
         },
         {
             "id": "1260020",
             "name": "소울 리버레이트 너클",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:24.867Z"
+            "verifiedAt": "2026-12-10T04:24:35.908Z"
         },
         {
             "id": "5100274",
             "name": "마력이 깃든 융합제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:25.487Z"
+            "verifiedAt": "2026-12-10T04:24:36.456Z"
         },
         {
             "id": "63221",
             "name": "최고급 나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:26.038Z"
+            "verifiedAt": "2026-12-10T04:24:36.986Z"
         },
         {
             "id": "143022",
             "name": "데모닉 글루미 선데이 S",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:26.585Z"
+            "verifiedAt": "2026-12-10T04:24:37.531Z"
         },
         {
             "id": "5040991",
             "name": "탈틴 농장 재스민 씨앗",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:27.112Z"
+            "verifiedAt": "2026-12-10T04:24:38.084Z"
         },
         {
             "id": "64007",
             "name": "금괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:27.640Z"
+            "verifiedAt": "2026-12-10T04:24:38.618Z"
         },
         {
             "id": "2210006",
             "name": "블리안 엔더스 인텐스 써클릿(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:28.196Z"
+            "verifiedAt": "2026-12-10T04:24:39.171Z"
         },
         {
             "id": "1020011",
             "name": "나이트브링어 바이킹",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:28.731Z"
+            "verifiedAt": "2026-12-10T04:24:39.713Z"
         },
         {
             "id": "64680",
             "name": "신성한 광물 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:29.262Z"
+            "verifiedAt": "2026-12-10T04:24:40.255Z"
         },
         {
             "id": "64046",
             "name": "가넷",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:29.795Z"
+            "verifiedAt": "2026-12-10T04:24:40.819Z"
         },
         {
             "id": "29004",
             "name": "빛나는 클로버 모자",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:30.326Z"
+            "verifiedAt": "2026-12-10T04:24:41.350Z"
         },
         {
             "id": "67207",
             "name": "신비한 허브 가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:30.863Z"
+            "verifiedAt": "2026-12-10T04:24:41.884Z"
         },
         {
             "id": "63286",
             "name": "악마의 광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:31.394Z"
+            "verifiedAt": "2026-12-10T04:24:42.417Z"
         },
         {
             "id": "40090",
             "name": "힐링 원드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:31.927Z"
+            "verifiedAt": "2026-12-10T04:24:42.957Z"
         },
         {
             "id": "85250",
             "name": "전이의 카탈리스트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:32.453Z"
+            "verifiedAt": "2026-12-10T04:24:43.503Z"
         },
         {
             "id": "64036",
             "name": "철광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:32.978Z"
+            "verifiedAt": "2026-12-10T04:24:44.039Z"
         },
         {
             "id": "64002",
             "name": "철광석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:33.509Z"
+            "verifiedAt": "2026-12-10T04:24:44.580Z"
         },
         {
             "id": "4300073",
             "name": "프리미엄 콤비네이션 멤버십(30일)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:34.039Z"
+            "verifiedAt": "2026-12-10T04:24:45.128Z"
         },
         {
             "id": "5100075",
             "name": "공상을 담은 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:34.566Z"
+            "verifiedAt": "2026-12-10T04:24:45.749Z"
         },
         {
             "id": "5030255",
             "name": "사이브 엑스트라 미니어처",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:35.095Z"
+            "verifiedAt": "2026-12-10T04:24:46.310Z"
         },
         {
             "id": "5160460",
             "name": "두근두근 삼색 냥토템(마법 공격력 토템)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:35.621Z"
+            "verifiedAt": "2026-12-10T04:24:46.849Z"
         },
         {
             "id": "5040999",
             "name": "탈틴 농장 일반 붉은 배",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:36.150Z"
+            "verifiedAt": "2026-12-10T04:24:47.383Z"
         },
         {
             "id": "51172",
             "name": "스태미나 500 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:36.676Z"
+            "verifiedAt": "2026-12-10T04:24:47.922Z"
         },
         {
             "id": "17501",
             "name": "실러릿 슈즈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:37.207Z"
+            "verifiedAt": "2026-12-10T04:24:48.456Z"
         },
         {
             "id": "2210005",
             "name": "블리안 엔더스 인텐스 써클릿(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:37.756Z"
+            "verifiedAt": "2026-12-10T04:24:49.015Z"
         },
         {
             "id": "64005",
             "name": "은괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:38.296Z"
+            "verifiedAt": "2026-12-10T04:24:49.552Z"
         },
         {
             "id": "5120168",
             "name": "빛나는 구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:38.842Z"
+            "verifiedAt": "2026-12-10T04:24:50.089Z"
         },
         {
             "id": "60028",
             "name": "일반 가죽끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:39.374Z"
+            "verifiedAt": "2026-12-10T04:24:50.621Z"
         },
         {
             "id": "1200007",
             "name": "나이트브링어 워로드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:39.906Z"
+            "verifiedAt": "2026-12-10T04:24:51.162Z"
         },
         {
             "id": "64048",
             "name": "루비",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:40.434Z"
+            "verifiedAt": "2026-12-10T04:24:51.696Z"
         },
         {
             "id": "5550004",
             "name": "세트 효과 매그넘 샷 강화 +1 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:40.960Z"
+            "verifiedAt": "2026-12-10T04:24:52.229Z"
         },
         {
             "id": "5041000",
             "name": "탈틴 농장 일반 고무",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:41.486Z"
+            "verifiedAt": "2026-12-10T04:24:52.773Z"
         },
         {
             "id": "64028",
             "name": "금판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:42.012Z"
+            "verifiedAt": "2026-12-10T04:24:53.320Z"
         },
         {
             "id": "2300624",
             "name": "더스크바운드 에테리얼 글러브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:42.536Z"
+            "verifiedAt": "2026-12-10T04:24:53.881Z"
         },
         {
             "id": "51103",
             "name": "선라이트 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:43.057Z"
+            "verifiedAt": "2026-12-10T04:24:54.412Z"
         },
         {
             "id": "5550003",
             "name": "세트 효과 크리티컬 대미지 증가 +1 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:43.587Z"
+            "verifiedAt": "2026-12-10T04:24:54.946Z"
         },
         {
             "id": "76253",
             "name": "승단 배지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:44.114Z"
+            "verifiedAt": "2026-12-10T04:24:55.480Z"
         },
         {
             "id": "53936",
             "name": "옐로 에코스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:44.652Z"
+            "verifiedAt": "2026-12-10T04:24:56.026Z"
         },
         {
             "id": "2201707",
             "name": "스페셜 아리아 실프 웨어(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:45.195Z"
+            "verifiedAt": "2026-12-10T04:24:56.556Z"
         },
         {
             "id": "86074",
             "name": "작은 하마 조각상(거래 가능)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:45.725Z"
+            "verifiedAt": "2026-12-10T04:24:57.089Z"
         },
         {
             "id": "53934",
             "name": "레드 에코스톤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:46.259Z"
+            "verifiedAt": "2026-12-10T04:24:57.634Z"
         },
         {
             "id": "60049",
             "name": "최고급 수제 붕대",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:46.788Z"
+            "verifiedAt": "2026-12-10T04:24:58.168Z"
         },
         {
             "id": "64051",
             "name": "빤짝이 종이",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:47.315Z"
+            "verifiedAt": "2026-12-10T04:24:58.709Z"
         },
         {
             "id": "5550019",
             "name": "세트 효과 힐링 강화 +1 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:47.848Z"
+            "verifiedAt": "2026-12-10T04:24:59.246Z"
         },
         {
             "id": "2200614",
             "name": "블리안 엔더스 클래시 수트(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:48.377Z"
+            "verifiedAt": "2026-12-10T04:24:59.780Z"
         },
         {
             "id": "64044",
             "name": "에메랄드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:48.912Z"
+            "verifiedAt": "2026-12-10T04:25:00.315Z"
         },
         {
             "id": "5100040",
             "name": "손상된 글라스 기브넨의 깃털",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:49.435Z"
+            "verifiedAt": "2026-12-10T04:25:00.956Z"
         },
         {
             "id": "67110",
             "name": "힐웬 합금",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:49.959Z"
+            "verifiedAt": "2026-12-10T04:25:01.502Z"
         },
         {
             "id": "60013",
             "name": "고급 실크",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:50.487Z"
+            "verifiedAt": "2026-12-10T04:25:02.037Z"
         },
         {
             "id": "12002",
             "name": "켈트 십자가",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:51.045Z"
+            "verifiedAt": "2026-12-10T04:25:02.585Z"
         },
         {
             "id": "5100039",
             "name": "글라스 기브넨의 심장",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:51.584Z"
+            "verifiedAt": "2026-12-10T04:25:03.131Z"
         },
         {
             "id": "60014",
             "name": "최고급 실크",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:52.111Z"
+            "verifiedAt": "2026-12-10T04:25:03.672Z"
         },
         {
             "id": "51010",
             "name": "마나 300 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:52.643Z"
+            "verifiedAt": "2026-12-10T04:25:04.245Z"
         },
         {
             "id": "5100038",
             "name": "아다만티움",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:53.172Z"
+            "verifiedAt": "2026-12-10T04:25:04.777Z"
         },
         {
             "id": "60004",
             "name": "매듭끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:53.732Z"
+            "verifiedAt": "2026-12-10T04:25:05.312Z"
         },
         {
             "id": "5040665",
             "name": "안락의 파편 스타더스트의 형상",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:54.339Z"
+            "verifiedAt": "2026-12-10T04:25:05.845Z"
         },
         {
             "id": "5100074",
             "name": "결정화된 겨울의 잔해",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:54.869Z"
+            "verifiedAt": "2026-12-10T04:25:06.381Z"
         },
         {
             "id": "5100005",
             "name": "부드러운 양피지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:55.394Z"
+            "verifiedAt": "2026-12-10T04:25:06.916Z"
         },
         {
             "id": "5040986",
             "name": "무리아스의 성수 효과 기억의 스크롤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:55.919Z"
+            "verifiedAt": "2026-12-10T04:25:07.455Z"
         },
         {
             "id": "64043",
             "name": "스타 사파이어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:56.446Z"
+            "verifiedAt": "2026-12-10T04:25:07.993Z"
         },
         {
             "id": "5040386",
             "name": "중형 미끼통",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:56.969Z"
+            "verifiedAt": "2026-12-10T04:25:08.533Z"
         },
         {
             "id": "5120207",
             "name": "글렌 베르나 추가 입장권",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:57.495Z"
+            "verifiedAt": "2026-12-10T04:25:09.065Z"
         },
         {
             "id": "85254",
             "name": "도전의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:58.020Z"
+            "verifiedAt": "2026-12-10T04:25:09.598Z"
         },
         {
             "id": "5100328",
             "name": "녹음이 깃든 마법사의 보석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:58.551Z"
+            "verifiedAt": "2026-12-10T04:25:10.134Z"
         },
         {
             "id": "60025",
             "name": "고급 가죽",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:59.077Z"
+            "verifiedAt": "2026-12-10T04:25:10.673Z"
         },
         {
             "id": "5100381",
             "name": "빛나는 양털",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:57:59.604Z"
+            "verifiedAt": "2026-12-10T04:25:11.207Z"
         },
         {
             "id": "5120166",
             "name": "브리 레흐 던전 통행증",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:00.128Z"
+            "verifiedAt": "2026-12-10T04:25:11.739Z"
         },
         {
             "id": "67202",
             "name": "돌연변이 토끼의 발",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:00.654Z"
+            "verifiedAt": "2026-12-10T04:25:12.279Z"
         },
         {
             "id": "5100275",
             "name": "찬란한 기억의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:01.182Z"
+            "verifiedAt": "2026-12-10T04:25:12.814Z"
         },
         {
             "id": "60021",
             "name": "고급 옷감",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:01.719Z"
+            "verifiedAt": "2026-12-10T04:25:13.346Z"
         },
         {
             "id": "2220004",
             "name": "블리안 엔더스 듀러블 가드(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:02.259Z"
+            "verifiedAt": "2026-12-10T04:25:13.910Z"
         },
         {
             "id": "50474",
             "name": "닭고기",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:02.786Z"
+            "verifiedAt": "2026-12-10T04:25:14.444Z"
         },
         {
             "id": "5100464",
             "name": "순도 높은 힐웬 강판 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:03.314Z"
+            "verifiedAt": "2026-12-10T04:25:14.977Z"
         },
         {
             "id": "85257",
             "name": "숭고한 도전의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:03.841Z"
+            "verifiedAt": "2026-12-10T04:25:15.514Z"
         },
         {
             "id": "50023",
             "name": "보릿가루",
-            "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:04.368Z"
+            "evidence": "traded-value-rank",
+            "verifiedAt": "2026-12-10T04:28:21.090Z",
+            "sourceRank": 134
         },
         {
             "id": "5100083",
             "name": "잘려 나간 겨울의 꿈 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:04.896Z"
+            "verifiedAt": "2026-12-10T04:25:16.702Z"
         },
         {
             "id": "5041104",
             "name": "명장의 연마재",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:05.424Z"
+            "verifiedAt": "2026-12-10T04:25:17.233Z"
         },
         {
             "id": "52039",
             "name": "종이학",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:05.952Z"
+            "verifiedAt": "2026-12-10T04:25:17.764Z"
         },
         {
             "id": "5160410",
             "name": "브리 레흐의 주화(마법 토템)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:06.481Z"
+            "verifiedAt": "2026-12-10T04:25:18.300Z"
         },
         {
             "id": "86075",
             "name": "눈이 새겨진 석판(거래 가능)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:07.005Z"
+            "verifiedAt": "2026-12-10T04:25:18.840Z"
         },
         {
             "id": "12524",
             "name": "보호의 7단계 붉은 개조석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:07.528Z"
+            "verifiedAt": "2026-12-10T04:25:19.391Z"
         },
         {
             "id": "76853",
             "name": "스페셜 백색의 힐러 2차 타이틀 획득 쿠폰",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:08.079Z"
+            "verifiedAt": "2026-12-10T04:25:19.933Z"
         },
         {
             "id": "5170414",
             "name": "에르그 경험치 조각(5000)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:08.614Z"
+            "verifiedAt": "2026-12-10T04:25:20.467Z"
         },
         {
             "id": "1200043",
             "name": "소울 리버레이트 블레이드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:09.141Z"
+            "verifiedAt": "2026-12-10T04:25:21.003Z"
         },
         {
             "id": "60051",
             "name": "질긴 끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:09.672Z"
+            "verifiedAt": "2026-12-10T04:25:21.547Z"
         },
         {
             "id": "5100276",
             "name": "강렬한 기억의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:10.199Z"
+            "verifiedAt": "2026-12-10T04:25:22.082Z"
         },
         {
             "id": "64306",
             "name": "포근한 털가죽",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:10.730Z"
+            "verifiedAt": "2026-12-10T04:25:22.617Z"
         },
         {
             "id": "50473",
             "name": "칠면조 고기",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:11.262Z"
+            "verifiedAt": "2026-12-10T04:25:23.148Z"
         },
         {
             "id": "5050025",
             "name": "트렌드 아틀리에 옷감",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:11.788Z"
+            "verifiedAt": "2026-12-10T04:25:23.685Z"
         },
         {
             "id": "85256",
             "name": "고결한 수행의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:12.311Z"
+            "verifiedAt": "2026-12-10T04:25:24.225Z"
         },
         {
             "id": "3501200",
             "name": "찬란한 비단 운문 도포",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:12.838Z"
+            "verifiedAt": "2026-12-10T04:25:24.769Z"
         },
         {
             "id": "5600081",
             "name": "별을 낚는 미끼통",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:13.362Z"
+            "verifiedAt": "2026-12-10T04:25:25.303Z"
         },
         {
             "id": "16985",
             "name": "얼티밋 기아스 데버스테이션 글러브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:13.895Z"
+            "verifiedAt": "2026-12-10T04:25:25.849Z"
         },
         {
             "id": "1440006",
             "name": "소울 리버레이트 가드실린더",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:14.421Z"
+            "verifiedAt": "2026-12-10T04:25:26.383Z"
         },
         {
             "id": "51107",
             "name": "화이트 허브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:14.946Z"
+            "verifiedAt": "2026-12-10T04:25:26.917Z"
         },
         {
             "id": "51205",
             "name": "마리오네트 500 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:15.472Z"
+            "verifiedAt": "2026-12-10T04:25:27.455Z"
         },
         {
             "id": "64642",
             "name": "각성된 힘의 가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:16.009Z"
+            "verifiedAt": "2026-12-10T04:25:27.991Z"
         },
         {
             "id": "2220003",
             "name": "블리안 엔더스 듀러블 가드(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:16.545Z"
+            "verifiedAt": "2026-12-10T04:25:28.532Z"
         },
         {
             "id": "4200041",
             "name": "마기그래프 회복 주문서(100)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:17.072Z"
+            "verifiedAt": "2026-12-10T04:25:29.083Z"
         },
         {
             "id": "18705",
             "name": "얼티밋 기아스 데버스테이션 써클릿",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:17.625Z"
+            "verifiedAt": "2026-12-10T04:25:29.628Z"
         },
         {
             "id": "5100298",
             "name": "마력이 깃든 마법사의 보석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:18.149Z"
+            "verifiedAt": "2026-12-10T04:25:30.163Z"
         },
         {
             "id": "85253",
             "name": "수행의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:18.675Z"
+            "verifiedAt": "2026-12-10T04:25:30.698Z"
         },
         {
             "id": "1270006",
             "name": "나이트브링어 뱅퀴셔",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:19.223Z"
+            "verifiedAt": "2026-12-10T04:25:31.241Z"
         },
         {
             "id": "64041",
             "name": "알 수 없는 광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:19.747Z"
+            "verifiedAt": "2026-12-10T04:25:31.774Z"
         },
         {
             "id": "1260003",
             "name": "나이트브링어 베가본드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:20.279Z"
+            "verifiedAt": "2026-12-10T04:25:32.318Z"
         },
         {
             "id": "64308",
             "name": "못쓰게 된 밀 이파리",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:20.804Z"
+            "verifiedAt": "2026-12-10T04:25:32.937Z"
         },
         {
             "id": "51005",
             "name": "생명력 300 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:21.330Z"
+            "verifiedAt": "2026-12-10T04:25:33.488Z"
         },
         {
             "id": "5100002",
             "name": "마법의 깃털펜",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:21.856Z"
+            "verifiedAt": "2026-12-10T04:25:34.027Z"
         },
         {
             "id": "5040929",
             "name": "파에아의 재봉 키트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:22.389Z"
+            "verifiedAt": "2026-12-10T04:25:34.560Z"
         },
         {
             "id": "60064",
             "name": "대어 낚시용 미끼통",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:22.922Z"
+            "verifiedAt": "2026-12-10T04:25:35.093Z"
         },
         {
             "id": "2201679",
             "name": "스페셜 화사한 비단 운문 생활 한복(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:23.450Z"
+            "verifiedAt": "2026-12-10T04:25:35.630Z"
         },
         {
             "id": "2300229",
             "name": "블리안 엔더스 클래시 글러브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:23.990Z"
+            "verifiedAt": "2026-12-10T04:25:36.183Z"
         },
         {
             "id": "64304",
             "name": "싱싱한 풀",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:24.518Z"
+            "verifiedAt": "2026-12-10T04:25:36.723Z"
         },
         {
             "id": "86073",
             "name": "손잡이가 달린 그릇(거래 가능)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:25.042Z"
+            "verifiedAt": "2026-12-10T04:25:37.255Z"
         },
         {
             "id": "5100312",
             "name": "텅 빈 마력석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:25.568Z"
+            "verifiedAt": "2026-12-10T04:25:37.797Z"
         },
         {
             "id": "50276",
             "name": "개암버섯",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:26.096Z"
+            "verifiedAt": "2026-12-10T04:25:38.344Z"
         },
         {
             "id": "1400003",
             "name": "나이트브링어 뱅가드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:26.644Z"
+            "verifiedAt": "2026-12-10T04:25:38.893Z"
         },
         {
             "id": "5100288",
             "name": "마력이 담긴 마력석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:27.172Z"
+            "verifiedAt": "2026-12-10T04:25:39.427Z"
         },
         {
             "id": "5040990",
             "name": "탈틴 농장 오크라 씨앗",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:27.738Z"
+            "verifiedAt": "2026-12-10T04:25:39.958Z"
         },
         {
             "id": "64026",
             "name": "동판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:28.265Z"
+            "verifiedAt": "2026-12-10T04:25:40.491Z"
         },
         {
             "id": "5100377",
             "name": "명장의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:28.790Z"
+            "verifiedAt": "2026-12-10T04:25:41.027Z"
         },
         {
             "id": "4300916",
             "name": "간편한 특별 개조 복구의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:29.321Z"
+            "verifiedAt": "2026-12-10T04:25:41.562Z"
         },
         {
             "id": "64113",
             "name": "기아스 코어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:29.847Z"
+            "verifiedAt": "2026-12-10T04:25:42.096Z"
         },
         {
             "id": "64056",
             "name": "니켈광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:30.373Z"
+            "verifiedAt": "2026-12-10T04:25:42.632Z"
         },
         {
             "id": "2201683",
             "name": "스페셜 고운 비단 운문 생활 한복(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:30.900Z"
+            "verifiedAt": "2026-12-10T04:25:43.177Z"
         },
         {
             "id": "1250026",
             "name": "소울 리버레이트 랜스",
             "evidence": "current-listing",
-            "verifiedAt": "2026-12-03T06:19:35.005Z"
+            "verifiedAt": "2026-12-10T04:25:43.714Z"
         },
         {
             "id": "60026",
             "name": "최고급 가죽",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:31.985Z"
+            "verifiedAt": "2026-12-10T04:25:44.248Z"
         },
         {
             "id": "28971",
             "name": "쥬얼러 라운드 머리띠",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:32.597Z"
+            "verifiedAt": "2026-12-10T04:25:44.786Z"
         },
         {
             "id": "51034",
             "name": "해독 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:33.141Z"
+            "verifiedAt": "2026-12-10T04:25:45.324Z"
         },
         {
             "id": "5041264",
             "name": "묵연의 비단 운문 장구 원드 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:33.669Z"
+            "verifiedAt": "2026-12-10T04:25:45.858Z"
         },
         {
             "id": "51108",
             "name": "해독초",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:34.197Z"
+            "verifiedAt": "2026-12-10T04:25:46.394Z"
         },
         {
             "id": "1010070",
             "name": "소울 리버레이트 해머",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:03:38.082Z"
+            "verifiedAt": "2026-12-10T04:25:46.928Z"
         },
         {
             "id": "64053",
             "name": "유황",
-            "evidence": "recent-sale",
-            "verifiedAt": "2026-11-12T05:58:35.292Z"
+            "evidence": "current-listing",
+            "verifiedAt": "2026-12-10T04:25:47.460Z"
         },
         {
             "id": "90600",
             "name": "밀랍",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:35.819Z"
+            "verifiedAt": "2026-12-10T04:25:47.991Z"
         },
         {
             "id": "5550009",
             "name": "세트 효과 스매시 강화 +1 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:36.347Z"
+            "verifiedAt": "2026-12-10T04:25:48.556Z"
         },
         {
             "id": "5100283",
             "name": "순도 높은 융합의 나무판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:36.875Z"
+            "verifiedAt": "2026-12-10T04:25:49.091Z"
         },
         {
             "id": "5100250",
             "name": "알타이르 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:37.405Z"
+            "verifiedAt": "2026-12-10T04:25:49.719Z"
         },
         {
             "id": "67206",
             "name": "끈끈이 풀",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:37.930Z"
+            "verifiedAt": "2026-12-10T04:25:50.274Z"
         },
         {
             "id": "18317",
             "name": "헤보나 서클릿",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:38.474Z"
+            "verifiedAt": "2026-12-10T04:25:50.810Z"
         },
         {
             "id": "1430005",
             "name": "소울 리버레이트 마도서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:39.009Z"
+            "verifiedAt": "2026-12-10T04:25:51.347Z"
         },
         {
             "id": "5100244",
             "name": "프로키온 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:39.530Z"
+            "verifiedAt": "2026-12-10T04:25:51.881Z"
         },
         {
             "id": "12523",
             "name": "보호의 7단계 푸른 개조석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:40.055Z"
+            "verifiedAt": "2026-12-10T04:25:52.414Z"
         },
         {
             "id": "64054",
             "name": "주석광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:40.580Z"
+            "verifiedAt": "2026-12-10T04:25:52.946Z"
         },
         {
             "id": "67203",
             "name": "돌연변이 식물의 점액질",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:41.105Z"
+            "verifiedAt": "2026-12-10T04:25:53.477Z"
         },
         {
             "id": "12011",
             "name": "리본",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:41.657Z"
+            "verifiedAt": "2026-12-10T04:25:54.040Z"
         },
         {
             "id": "85258",
             "name": "찬란한 교감의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:42.187Z"
+            "verifiedAt": "2026-12-10T04:25:54.573Z"
         },
         {
             "id": "18327",
             "name": "트리니티 서클릿",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:42.712Z"
+            "verifiedAt": "2026-12-10T04:25:55.113Z"
         },
         {
             "id": "64025",
             "name": "철판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:43.239Z"
+            "verifiedAt": "2026-12-10T04:25:55.676Z"
         },
         {
             "id": "64045",
             "name": "아쿠아마린",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:43.770Z"
+            "verifiedAt": "2026-12-10T04:25:56.215Z"
         },
         {
             "id": "64049",
             "name": "스피넬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:44.298Z"
+            "verifiedAt": "2026-12-10T04:25:56.753Z"
         },
         {
             "id": "41233",
             "name": "태양과 달의 검",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:44.826Z"
+            "verifiedAt": "2026-12-10T04:25:57.296Z"
         },
         {
             "id": "5100281",
             "name": "순도 높은 융합의 힐웬 합금",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:45.356Z"
+            "verifiedAt": "2026-12-10T04:25:57.829Z"
         },
         {
             "id": "77420",
             "name": "펫 놀이세트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:45.885Z"
+            "verifiedAt": "2026-12-10T04:25:58.363Z"
         },
         {
             "id": "51015",
             "name": "스태미나 300 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:46.415Z"
+            "verifiedAt": "2026-12-10T04:25:58.896Z"
         },
         {
             "id": "5100443",
             "name": "빛바랜 영광의 파편",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:46.947Z"
+            "verifiedAt": "2026-12-10T04:25:59.449Z"
         },
         {
             "id": "67211",
             "name": "드로세라",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:47.478Z"
+            "verifiedAt": "2026-12-10T04:25:59.981Z"
         },
         {
             "id": "51171",
             "name": "마나 500 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:48.007Z"
+            "verifiedAt": "2026-12-10T04:26:00.516Z"
         },
         {
             "id": "2201511",
             "name": "스페셜 파이널 다크로드 웨어(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:48.535Z"
+            "verifiedAt": "2026-12-10T04:26:01.058Z"
         },
         {
             "id": "67115",
             "name": "에메랄드 코어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:49.065Z"
+            "verifiedAt": "2026-12-10T04:26:01.601Z"
         },
         {
             "id": "50158",
             "name": "은붕어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:49.588Z"
+            "verifiedAt": "2026-12-10T04:26:02.146Z"
         },
         {
             "id": "5100378",
             "name": "마력 심재핵",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:50.120Z"
+            "verifiedAt": "2026-12-10T04:26:02.682Z"
         },
         {
             "id": "14159",
             "name": "얼티밋 기아스 데버스테이션 아머(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:50.651Z"
+            "verifiedAt": "2026-12-10T04:26:03.220Z"
         },
         {
             "id": "51170",
             "name": "생명력 500 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:51.176Z"
+            "verifiedAt": "2026-12-10T04:26:03.756Z"
         },
         {
             "id": "85255",
             "name": "교감의 브리 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:51.721Z"
+            "verifiedAt": "2026-12-10T04:26:04.299Z"
         },
         {
             "id": "12001",
             "name": "반지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:52.285Z"
+            "verifiedAt": "2026-12-10T04:26:04.926Z"
         },
         {
             "id": "4300201",
             "name": "증폭된 스킬 수련 인장(50)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:52.817Z"
+            "verifiedAt": "2026-12-10T04:26:05.478Z"
         },
         {
             "id": "5100249",
             "name": "카노푸스 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:53.347Z"
+            "verifiedAt": "2026-12-10T04:26:06.011Z"
         },
         {
             "id": "12000",
             "name": "링 토크",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:53.885Z"
+            "verifiedAt": "2026-12-10T04:26:06.548Z"
         },
         {
             "id": "5170177",
             "name": "에르그 경험치 조각(15000)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:54.413Z"
+            "verifiedAt": "2026-12-10T04:26:07.082Z"
         },
         {
             "id": "5160411",
             "name": "브리 레흐의 주화(연금 토템)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:54.945Z"
+            "verifiedAt": "2026-12-10T04:26:07.615Z"
         },
         {
             "id": "1050002",
             "name": "나이트브링어 엘리멘토",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:55.476Z"
+            "verifiedAt": "2026-12-10T04:26:08.153Z"
         },
         {
             "id": "5100003",
             "name": "마법의 양피지",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:56.001Z"
+            "verifiedAt": "2026-12-10T04:26:08.688Z"
         },
         {
             "id": "67208",
             "name": "마력이 깃든 나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:56.524Z"
+            "verifiedAt": "2026-12-10T04:26:09.222Z"
         },
         {
             "id": "4200238",
             "name": "빛나는 기묘한 실타래",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:57.049Z"
+            "verifiedAt": "2026-12-10T04:26:09.756Z"
         },
         {
             "id": "2230003",
             "name": "스페셜 포레스트 레인저 머플러 웨어(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:57.583Z"
+            "verifiedAt": "2026-12-10T04:26:10.324Z"
         },
         {
             "id": "63348",
             "name": "특급 나무장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:58.107Z"
+            "verifiedAt": "2026-12-10T04:26:10.853Z"
         },
         {
             "id": "5100307",
             "name": "금빛 기억의 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:58.631Z"
+            "verifiedAt": "2026-12-10T04:26:11.406Z"
         },
         {
             "id": "40832",
             "name": "세피로트의 화살",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:59.157Z"
+            "verifiedAt": "2026-12-10T04:26:11.952Z"
         },
         {
             "id": "64027",
             "name": "은판",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:58:59.690Z"
+            "verifiedAt": "2026-12-10T04:26:12.485Z"
         },
         {
             "id": "5041263",
             "name": "청연의 비단 운문 장구 원드 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:00.215Z"
+            "verifiedAt": "2026-12-10T04:26:13.023Z"
         },
         {
             "id": "5040302",
             "name": "칠미호 스타더스트의 형상",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:00.741Z"
+            "verifiedAt": "2026-12-10T04:26:13.555Z"
         },
         {
             "id": "5040989",
             "name": "탈틴 농장 블랙베리 씨앗",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:01.272Z"
+            "verifiedAt": "2026-12-10T04:26:14.091Z"
         },
         {
             "id": "64004",
             "name": "동광석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:01.811Z"
+            "verifiedAt": "2026-12-10T04:26:14.621Z"
         },
         {
             "id": "2400246",
             "name": "블리안 엔더스 클래시 슈즈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:02.347Z"
+            "verifiedAt": "2026-12-10T04:26:15.161Z"
         },
         {
             "id": "85082",
             "name": "임프의 고급 보증서(거래 가능)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:02.874Z"
+            "verifiedAt": "2026-12-10T04:26:15.690Z"
         },
         {
             "id": "16152",
             "name": "보헤미안 플라워 밴드(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:03.404Z"
+            "verifiedAt": "2026-12-10T04:26:16.232Z"
         },
         {
             "id": "64155",
             "name": "조화의 코스모스 퍼퓸",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:03.924Z"
+            "verifiedAt": "2026-12-10T04:26:16.768Z"
         },
         {
             "id": "64055",
             "name": "아연광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:04.448Z"
+            "verifiedAt": "2026-12-10T04:26:17.307Z"
         },
         {
             "id": "5040536",
             "name": "운명의 지팡이 카드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:04.971Z"
+            "verifiedAt": "2026-12-10T04:26:17.841Z"
         },
         {
             "id": "16149",
             "name": "보헤미안 밴드(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:05.500Z"
+            "verifiedAt": "2026-12-10T04:26:18.378Z"
         },
         {
             "id": "50475",
             "name": "송로버섯",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:06.025Z"
+            "verifiedAt": "2026-12-10T04:26:18.920Z"
         },
         {
             "id": "50248",
             "name": "조개",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:06.551Z"
+            "verifiedAt": "2026-12-10T04:26:19.454Z"
         },
         {
             "id": "4400219",
             "name": "AP 포션 상자",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:07.077Z"
+            "verifiedAt": "2026-12-10T04:26:20.003Z"
         },
         {
             "id": "5041106",
             "name": "명장의 감응 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:07.607Z"
+            "verifiedAt": "2026-12-10T04:26:20.534Z"
         },
         {
             "id": "5100247",
             "name": "하다르 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:08.133Z"
+            "verifiedAt": "2026-12-10T04:26:21.072Z"
         },
         {
             "id": "1000014",
             "name": "나이트브링어 어설트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:08.663Z"
+            "verifiedAt": "2026-12-10T04:26:21.603Z"
         },
         {
             "id": "95309",
             "name": "얼룩진 실리엔 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:09.197Z"
+            "verifiedAt": "2026-12-10T04:26:22.222Z"
         },
         {
             "id": "64052",
             "name": "발화석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:09.722Z"
+            "verifiedAt": "2026-12-10T04:26:22.777Z"
         },
         {
             "id": "5000297",
             "name": "인챈트 대성공의 스크롤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:10.247Z"
+            "verifiedAt": "2026-12-10T04:26:23.348Z"
         },
         {
             "id": "16015",
             "name": "브레이슬렛",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:10.780Z"
+            "verifiedAt": "2026-12-10T04:26:23.883Z"
         },
         {
             "id": "64640",
             "name": "재생의 가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:11.398Z"
+            "verifiedAt": "2026-12-10T04:26:24.422Z"
         },
         {
             "id": "4400423",
             "name": "메인스트림 스킵권 선택 상자",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:11.942Z"
+            "verifiedAt": "2026-12-10T04:26:24.951Z"
         },
         {
             "id": "64657",
             "name": "왜곡의 가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:12.472Z"
+            "verifiedAt": "2026-12-10T04:26:25.483Z"
         },
         {
             "id": "60043",
             "name": "물안개 비단",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:13.002Z"
+            "verifiedAt": "2026-12-10T04:26:26.016Z"
         },
         {
             "id": "64037",
             "name": "동광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:13.530Z"
+            "verifiedAt": "2026-12-10T04:26:26.545Z"
         },
         {
             "id": "2300573",
             "name": "파이널 데스티니 글러브(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:14.056Z"
+            "verifiedAt": "2026-12-10T04:26:27.074Z"
         },
         {
             "id": "95310",
             "name": "무른 힐웬 광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:14.587Z"
+            "verifiedAt": "2026-12-10T04:26:27.617Z"
         },
         {
             "id": "64309",
             "name": "건초 더미",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:15.112Z"
+            "verifiedAt": "2026-12-10T04:26:28.166Z"
         },
         {
             "id": "18513",
             "name": "스파이크 캡",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:15.642Z"
+            "verifiedAt": "2026-12-10T04:26:28.701Z"
         },
         {
             "id": "50009",
             "name": "달걀",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:16.171Z"
+            "verifiedAt": "2026-12-10T04:26:29.232Z"
         },
         {
             "id": "62000",
             "name": "고대의 마법가루",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:16.696Z"
+            "verifiedAt": "2026-12-10T04:26:29.765Z"
         },
         {
             "id": "64159",
             "name": "유대의 바이올렛 퍼퓸",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:17.224Z"
+            "verifiedAt": "2026-12-10T04:26:30.302Z"
         },
         {
             "id": "5100081",
             "name": "깨진 묵빛 금속 파편",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:17.751Z"
+            "verifiedAt": "2026-12-10T04:26:30.834Z"
         },
         {
             "id": "5100383",
             "name": "월광 당근",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:18.278Z"
+            "verifiedAt": "2026-12-10T04:26:31.368Z"
         },
         {
             "id": "64307",
             "name": "포근한 털가죽 원단",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:18.808Z"
+            "verifiedAt": "2026-12-10T04:26:31.912Z"
         },
         {
             "id": "62012",
             "name": "엘레멘탈 리무버",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:19.339Z"
+            "verifiedAt": "2026-12-10T04:26:32.445Z"
         },
         {
             "id": "64643",
             "name": "각성된 힘의 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:19.871Z"
+            "verifiedAt": "2026-12-10T04:26:32.982Z"
         },
         {
             "id": "5100126",
             "name": "크롬 바스 추가 입장권",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:20.396Z"
+            "verifiedAt": "2026-12-10T04:26:33.521Z"
         },
         {
             "id": "2201260",
             "name": "스페셜 낙화의 검객 의상(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:20.923Z"
+            "verifiedAt": "2026-12-10T04:26:34.053Z"
         },
         {
             "id": "90603",
             "name": "최고급 바닐라 향초",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:21.452Z"
+            "verifiedAt": "2026-12-10T04:26:34.586Z"
         },
         {
             "id": "64305",
             "name": "인조 잔디",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:21.981Z"
+            "verifiedAt": "2026-12-10T04:26:35.120Z"
         },
         {
             "id": "12544",
             "name": "아이스 해츨링 플라잉 퍼핏",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:22.505Z"
+            "verifiedAt": "2026-12-10T04:26:35.651Z"
         },
         {
             "id": "64303",
             "name": "쿠션용 솜",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:23.028Z"
+            "verifiedAt": "2026-12-10T04:26:36.193Z"
         },
         {
             "id": "52048",
             "name": "네잎 클로버",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:23.553Z"
+            "verifiedAt": "2026-12-10T04:26:36.723Z"
         },
         {
             "id": "5100386",
             "name": "실리엔 응축핵",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:24.077Z"
+            "verifiedAt": "2026-12-10T04:26:37.256Z"
         },
         {
             "id": "5100248",
             "name": "리겔 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:24.603Z"
+            "verifiedAt": "2026-12-10T04:26:37.788Z"
         },
         {
             "id": "74857",
             "name": "가벼운 물리 공격력 증가 포션(2시간)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:25.132Z"
+            "verifiedAt": "2026-12-10T04:26:38.323Z"
         },
         {
             "id": "51033",
             "name": "정령의 리큐르",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:25.666Z"
+            "verifiedAt": "2026-12-10T04:26:38.858Z"
         },
         {
             "id": "67108",
             "name": "에너지 컨버터",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:26.196Z"
+            "verifiedAt": "2026-12-10T04:26:39.389Z"
         },
         {
             "id": "40007",
             "name": "한손도끼",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:26.736Z"
+            "verifiedAt": "2026-12-10T04:26:39.926Z"
         },
         {
             "id": "5010044",
             "name": "로나의 특제 도시락",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:27.329Z"
+            "verifiedAt": "2026-12-10T04:26:40.487Z"
         },
         {
             "id": "5100379",
             "name": "신비한 깃털",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:27.859Z"
+            "verifiedAt": "2026-12-10T04:26:41.107Z"
         },
         {
             "id": "17385",
             "name": "날개 신발(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:28.405Z"
+            "verifiedAt": "2026-12-10T04:26:41.653Z"
         },
         {
             "id": "67111",
             "name": "스핀 기어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:28.934Z"
+            "verifiedAt": "2026-12-10T04:26:42.192Z"
         },
         {
             "id": "63287",
             "name": "악마의 괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:29.467Z"
+            "verifiedAt": "2026-12-10T04:26:42.730Z"
         },
         {
             "id": "1070014",
             "name": "소울 리버레이트 핸들",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:30.003Z"
+            "verifiedAt": "2026-12-10T04:26:43.281Z"
         },
         {
             "id": "60052",
             "name": "아이템 일루전 T46",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:30.540Z"
+            "verifiedAt": "2026-12-10T04:26:43.811Z"
         },
         {
             "id": "3500894",
             "name": "찬란한 이시리얼 실크 윙",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:31.072Z"
+            "verifiedAt": "2026-12-10T04:26:44.357Z"
         },
         {
             "id": "63577",
             "name": "드래곤의 비늘 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:31.608Z"
+            "verifiedAt": "2026-12-10T04:26:44.893Z"
         },
         {
             "id": "5100035",
             "name": "환상의 괴",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:32.152Z"
+            "verifiedAt": "2026-12-10T04:26:45.439Z"
         },
         {
             "id": "5040534",
             "name": "허름한 지팡이 카드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:32.686Z"
+            "verifiedAt": "2026-12-10T04:26:45.984Z"
         },
         {
             "id": "61500",
             "name": "종이",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:33.218Z"
+            "verifiedAt": "2026-12-10T04:26:46.518Z"
         },
         {
             "id": "40379",
             "name": "트리니티 스태프",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:33.760Z"
+            "verifiedAt": "2026-12-10T04:26:47.059Z"
         },
         {
             "id": "1050017",
             "name": "소울 리버레이트 원드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:34.291Z"
+            "verifiedAt": "2026-12-10T04:26:47.591Z"
         },
         {
             "id": "52007",
             "name": "작은 은색구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:34.822Z"
+            "verifiedAt": "2026-12-10T04:26:48.125Z"
         },
         {
             "id": "64109",
             "name": "날카롭게 결정화된 광물 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:35.352Z"
+            "verifiedAt": "2026-12-10T04:26:48.666Z"
         },
         {
             "id": "5100384",
             "name": "산딸기",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:35.891Z"
+            "verifiedAt": "2026-12-10T04:26:49.197Z"
         },
         {
             "id": "67205",
             "name": "정화된 토끼의 발",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:36.424Z"
+            "verifiedAt": "2026-12-10T04:26:49.731Z"
         },
         {
             "id": "5100393",
             "name": "악마의 손가락",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:36.958Z"
+            "verifiedAt": "2026-12-10T04:26:50.275Z"
         },
         {
             "id": "63492",
             "name": "하드모드 알비 상급 마족 통행증",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:37.488Z"
+            "verifiedAt": "2026-12-10T04:26:50.810Z"
         },
         {
             "id": "5100286",
             "name": "단단한 금속",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:38.023Z"
+            "verifiedAt": "2026-12-10T04:26:51.345Z"
         },
         {
             "id": "52005",
             "name": "작은 파란구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:38.551Z"
+            "verifiedAt": "2026-12-10T04:26:51.897Z"
         },
         {
             "id": "5100082",
             "name": "얼음과 융화된 금속 파편",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:39.087Z"
+            "verifiedAt": "2026-12-10T04:26:52.452Z"
         },
         {
             "id": "5100277",
             "name": "견고한 기억의 결정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:39.718Z"
+            "verifiedAt": "2026-12-10T04:26:52.989Z"
         },
         {
             "id": "5100394",
             "name": "노랑망태버섯",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:40.252Z"
+            "verifiedAt": "2026-12-10T04:26:53.525Z"
         },
         {
             "id": "50010",
             "name": "감자",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:40.796Z"
+            "verifiedAt": "2026-12-10T04:26:54.057Z"
         },
         {
             "id": "2201678",
             "name": "스페셜 단정한 비단 운문 생활 한복(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:41.329Z"
+            "verifiedAt": "2026-12-10T04:26:54.592Z"
         },
         {
             "id": "17769",
             "name": "슈팅 스타 롤러 스케이트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:41.860Z"
+            "verifiedAt": "2026-12-10T04:26:55.138Z"
         },
         {
             "id": "63288",
             "name": "악마의 나무 장작",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:42.393Z"
+            "verifiedAt": "2026-12-10T04:26:55.677Z"
         },
         {
             "id": "60006",
             "name": "굵은 실뭉치",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:42.929Z"
+            "verifiedAt": "2026-12-10T04:26:56.209Z"
         },
         {
             "id": "12597",
             "name": "파도의 진정(특급)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:43.455Z"
+            "verifiedAt": "2026-12-10T04:26:56.830Z"
         },
         {
             "id": "5041133",
             "name": "명장의 추진기",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:43.994Z"
+            "verifiedAt": "2026-12-10T04:26:57.379Z"
         },
         {
             "id": "5100380",
             "name": "브리움 우유",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:44.527Z"
+            "verifiedAt": "2026-12-10T04:26:57.918Z"
         },
         {
             "id": "2200613",
             "name": "블리안 엔더스 클래시 수트(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:45.070Z"
+            "verifiedAt": "2026-12-10T04:26:58.455Z"
         },
         {
             "id": "5100245",
             "name": "폴라리스 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:45.602Z"
+            "verifiedAt": "2026-12-10T04:26:58.990Z"
         },
         {
             "id": "1070002",
             "name": "나이트브링어 트릭스터",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:46.138Z"
+            "verifiedAt": "2026-12-10T04:26:59.533Z"
         },
         {
             "id": "51004",
             "name": "생명력 100 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:46.664Z"
+            "verifiedAt": "2026-12-10T04:27:00.066Z"
         },
         {
             "id": "60027",
             "name": "저가형 가죽끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:47.200Z"
+            "verifiedAt": "2026-12-10T04:27:00.605Z"
         },
         {
             "id": "86033",
             "name": "착한 세공 도구 PLUS",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:47.733Z"
+            "verifiedAt": "2026-12-10T04:27:01.141Z"
         },
         {
             "id": "1040013",
             "name": "나이트브링어 로그",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:48.266Z"
+            "verifiedAt": "2026-12-10T04:27:01.677Z"
         },
         {
             "id": "5100077",
             "name": "얼어붙은 백철 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:48.795Z"
+            "verifiedAt": "2026-12-10T04:27:02.212Z"
         },
         {
             "id": "5041259",
             "name": "매화의 비단 운문 곰방대 양손 검 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:49.357Z"
+            "verifiedAt": "2026-12-10T04:27:02.744Z"
         },
         {
             "id": "5040995",
             "name": "탈틴 농장 석영 영양제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:49.886Z"
+            "verifiedAt": "2026-12-10T04:27:03.277Z"
         },
         {
             "id": "1090000",
             "name": "디스포지터 사이드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:50.421Z"
+            "verifiedAt": "2026-12-10T04:27:03.808Z"
         },
         {
             "id": "1460003",
             "name": "소울 리버레이트 오브",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:50.956Z"
+            "verifiedAt": "2026-12-10T04:27:04.342Z"
         },
         {
             "id": "5040992",
             "name": "탈틴 농장 붉은 배나무 영양제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:51.492Z"
+            "verifiedAt": "2026-12-10T04:27:04.873Z"
         },
         {
             "id": "2400668",
             "name": "파이널 다크로드 힐(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:52.022Z"
+            "verifiedAt": "2026-12-10T04:27:05.409Z"
         },
         {
             "id": "5040528",
             "name": "허름한 동전 카드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:52.554Z"
+            "verifiedAt": "2026-12-10T04:27:05.941Z"
         },
         {
             "id": "5041260",
             "name": "설화의 비단 운문 곰방대 양손 검 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:53.084Z"
+            "verifiedAt": "2026-12-10T04:27:06.472Z"
         },
         {
             "id": "52029",
             "name": "옥수수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:53.610Z"
+            "verifiedAt": "2026-12-10T04:27:07.005Z"
         },
         {
             "id": "5100079",
             "name": "얇은 금속선의 파편",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:54.137Z"
+            "verifiedAt": "2026-12-10T04:27:07.545Z"
         },
         {
             "id": "5000335",
             "name": "융합된 축복의 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:54.667Z"
+            "verifiedAt": "2026-12-10T04:27:08.075Z"
         },
         {
             "id": "63290",
             "name": "로드 미션 통행증",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:55.197Z"
+            "verifiedAt": "2026-12-10T04:27:08.608Z"
         },
         {
             "id": "54456",
             "name": "베인 미니어처",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:55.723Z"
+            "verifiedAt": "2026-12-10T04:27:09.141Z"
         },
         {
             "id": "52031",
             "name": "꽃뭉치",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:56.261Z"
+            "verifiedAt": "2026-12-10T04:27:09.677Z"
         },
         {
             "id": "2110303",
             "name": "파이널 다크로드 머리 장식(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:56.785Z"
+            "verifiedAt": "2026-12-10T04:27:10.213Z"
         },
         {
             "id": "15699",
             "name": "아라드 마법사 코스튬 의상",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:57.311Z"
+            "verifiedAt": "2026-12-10T04:27:10.745Z"
         },
         {
             "id": "5100058",
             "name": "튼튼한 고리",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:57.837Z"
+            "verifiedAt": "2026-12-10T04:27:11.287Z"
         },
         {
             "id": "4300662",
             "name": "은행 한도 확장권(5억)",
-            "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:58.361Z"
+            "evidence": "trading-volume-rank",
+            "verifiedAt": "2026-12-10T04:28:21.090Z",
+            "sourceRank": 273
         },
         {
             "id": "45021",
             "name": "발리스타용 독 묻은 와이번 볼트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:58.892Z"
+            "verifiedAt": "2026-12-10T04:27:12.384Z"
         },
         {
             "id": "63354",
             "name": "불완전한 알비 던전 통행증",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:59.423Z"
+            "verifiedAt": "2026-12-10T04:27:12.917Z"
         },
         {
             "id": "4200624",
             "name": "샛바람 용병단 프리미엄 세트 인형 가방 상자",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T05:59:59.948Z"
+            "verifiedAt": "2026-12-10T04:27:13.447Z"
         },
         {
             "id": "64688",
             "name": "부패한 사도의 가죽",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:00.479Z"
+            "verifiedAt": "2026-12-10T04:27:13.980Z"
         },
         {
             "id": "45036",
             "name": "실습용 마력탄",
-            "evidence": "traded-value-rank",
-            "verifiedAt": "2026-11-12T06:03:35.068Z",
-            "sourceRank": 285
+            "evidence": "current-listing",
+            "verifiedAt": "2026-12-10T04:27:14.514Z"
         },
         {
             "id": "2230046",
             "name": "더스크바운드 비고러스 아머(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:01.566Z"
+            "verifiedAt": "2026-12-10T04:27:15.044Z"
         },
         {
             "id": "52006",
             "name": "작은 빨간구슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:02.092Z"
+            "verifiedAt": "2026-12-10T04:27:15.578Z"
         },
         {
             "id": "64050",
             "name": "다이아몬드",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:02.621Z"
+            "verifiedAt": "2026-12-10T04:27:16.107Z"
         },
         {
             "id": "2110275",
             "name": "파이널 데스티니 머리 장식(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:03.153Z"
+            "verifiedAt": "2026-12-10T04:27:16.638Z"
         },
         {
             "id": "12649",
             "name": "천년 묵은 인우스 서포트 퍼핏",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:03.678Z"
+            "verifiedAt": "2026-12-10T04:27:17.172Z"
         },
         {
             "id": "5100080",
             "name": "해묵은 베일의 올",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:04.205Z"
+            "verifiedAt": "2026-12-10T04:27:17.701Z"
         },
         {
             "id": "60009",
             "name": "양털",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:04.732Z"
+            "verifiedAt": "2026-12-10T04:27:18.233Z"
         },
         {
             "id": "60007",
             "name": "가는 실뭉치",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:05.262Z"
+            "verifiedAt": "2026-12-10T04:27:18.847Z"
         },
         {
             "id": "12004",
             "name": "어뮬렛",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:05.789Z"
+            "verifiedAt": "2026-12-10T04:27:19.391Z"
         },
         {
             "id": "64039",
             "name": "금광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:06.449Z"
+            "verifiedAt": "2026-12-10T04:27:19.920Z"
         },
         {
             "id": "40013",
             "name": "롱 보우",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:06.996Z"
+            "verifiedAt": "2026-12-10T04:27:20.464Z"
         },
         {
             "id": "5100317",
             "name": "오묘한 마력석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:07.524Z"
+            "verifiedAt": "2026-12-10T04:27:20.998Z"
         },
         {
             "id": "5100385",
             "name": "힐웬 광정",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:08.053Z"
+            "verifiedAt": "2026-12-10T04:27:21.528Z"
         },
         {
             "id": "51009",
             "name": "마나 100 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:08.579Z"
+            "verifiedAt": "2026-12-10T04:27:22.061Z"
         },
         {
             "id": "94145",
             "name": "추가 장비 슬롯 확장권",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:09.104Z"
+            "verifiedAt": "2026-12-10T04:27:22.590Z"
         },
         {
             "id": "95224",
             "name": "야자나무 겉껍질",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:09.637Z"
+            "verifiedAt": "2026-12-10T04:27:23.126Z"
         },
         {
             "id": "40346",
             "name": "하이랜더 클레이모어",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:10.164Z"
+            "verifiedAt": "2026-12-10T04:27:23.659Z"
         },
         {
             "id": "67107",
             "name": "에메랄드 퓨즈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:10.687Z"
+            "verifiedAt": "2026-12-10T04:27:24.190Z"
         },
         {
             "id": "12020",
             "name": "페트록 펜던트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:11.222Z"
+            "verifiedAt": "2026-12-10T04:27:24.731Z"
         },
         {
             "id": "2201433",
             "name": "스페셜 크림슨 녹턴 드레스(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:11.746Z"
+            "verifiedAt": "2026-12-10T04:27:25.261Z"
         },
         {
             "id": "60024",
             "name": "일반 가죽",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:12.285Z"
+            "verifiedAt": "2026-12-10T04:27:25.794Z"
         },
         {
             "id": "51035",
             "name": "포이즌 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:12.810Z"
+            "verifiedAt": "2026-12-10T04:27:26.328Z"
         },
         {
             "id": "64006",
             "name": "은광석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:13.355Z"
+            "verifiedAt": "2026-12-10T04:27:26.865Z"
         },
         {
             "id": "53941",
             "name": "고급 에코스톤 각성제",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:13.885Z"
+            "verifiedAt": "2026-12-10T04:27:27.411Z"
         },
         {
             "id": "40003",
             "name": "숏 보우",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:14.417Z"
+            "verifiedAt": "2026-12-10T04:27:27.949Z"
         },
         {
             "id": "5030565",
             "name": "스페셜 위벨 미니어처",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:14.948Z"
+            "verifiedAt": "2026-12-10T04:27:28.481Z"
         },
         {
             "id": "64038",
             "name": "은광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:15.486Z"
+            "verifiedAt": "2026-12-10T04:27:29.016Z"
         },
         {
             "id": "5600149",
             "name": "반짝이 이름/채팅 지정 색상 변경 포션(30일)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:16.023Z"
+            "verifiedAt": "2026-12-10T04:27:29.551Z"
         },
         {
             "id": "63284",
             "name": "악마의 비늘 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:16.549Z"
+            "verifiedAt": "2026-12-10T04:27:30.081Z"
         },
         {
             "id": "5100465",
             "name": "순도 높은 힐웬 주괴 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:17.073Z"
+            "verifiedAt": "2026-12-10T04:27:30.614Z"
         },
         {
             "id": "5250195",
             "name": "스피릿 젬(1500)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:17.602Z"
+            "verifiedAt": "2026-12-10T04:27:31.156Z"
         },
         {
             "id": "5100314",
             "name": "바리사이트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:18.131Z"
+            "verifiedAt": "2026-12-10T04:27:31.688Z"
         },
         {
             "id": "4300450",
             "name": "행복을 기원하는 신비한 영약",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:18.659Z"
+            "verifiedAt": "2026-12-10T04:27:32.224Z"
         },
         {
             "id": "64047",
             "name": "재스퍼",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:19.185Z"
+            "verifiedAt": "2026-12-10T04:27:32.759Z"
         },
         {
             "id": "64634",
             "name": "마력의 정수",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:19.712Z"
+            "verifiedAt": "2026-12-10T04:27:33.293Z"
         },
         {
             "id": "52027",
             "name": "밀",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:20.246Z"
+            "verifiedAt": "2026-12-10T04:27:33.826Z"
         },
         {
             "id": "5100084",
             "name": "서늘한 매듭끈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:20.778Z"
+            "verifiedAt": "2026-12-10T04:27:34.373Z"
         },
         {
             "id": "2201628",
             "name": "스페셜 로맨틱 아티스트 웨어(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:21.307Z"
+            "verifiedAt": "2026-12-10T04:27:34.905Z"
         },
         {
             "id": "5041005",
             "name": "탈틴 농장 붉은 배 잼",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:21.832Z"
+            "verifiedAt": "2026-12-10T04:27:35.437Z"
         },
         {
             "id": "2201682",
             "name": "스페셜 유려한 비단 운문 생활 한복(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:22.363Z"
+            "verifiedAt": "2026-12-10T04:27:35.973Z"
         },
         {
             "id": "5041003",
             "name": "탈틴 농장 블랙베리 주스",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:22.889Z"
+            "verifiedAt": "2026-12-10T04:27:36.505Z"
         },
         {
             "id": "64040",
             "name": "미스릴광석 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:23.419Z"
+            "verifiedAt": "2026-12-10T04:27:37.038Z"
         },
         {
             "id": "5010033",
             "name": "판나코타",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:23.946Z"
+            "verifiedAt": "2026-12-10T04:27:37.571Z"
         },
         {
             "id": "15497",
             "name": "보헤미안 웨어(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:24.476Z"
+            "verifiedAt": "2026-12-10T04:27:38.108Z"
         },
         {
             "id": "67114",
             "name": "에너지 증폭 장치",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:25.004Z"
+            "verifiedAt": "2026-12-10T04:27:38.638Z"
         },
         {
             "id": "2201259",
             "name": "스페셜 낙화의 검객 의상(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:25.532Z"
+            "verifiedAt": "2026-12-10T04:27:39.173Z"
         },
         {
             "id": "64042",
             "name": "토파즈",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:26.057Z"
+            "verifiedAt": "2026-12-10T04:27:39.705Z"
         },
         {
             "id": "5100387",
             "name": "남동석",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:26.587Z"
+            "verifiedAt": "2026-12-10T04:27:40.240Z"
         },
         {
             "id": "5100447",
             "name": "단련된 쇠사슬",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:27.111Z"
+            "verifiedAt": "2026-12-10T04:27:40.772Z"
         },
         {
             "id": "51037",
             "name": "베이스 포션",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:27.636Z"
+            "verifiedAt": "2026-12-10T04:27:41.397Z"
         },
         {
             "id": "41164",
             "name": "튼튼한 낫",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:28.169Z"
+            "verifiedAt": "2026-12-10T04:27:41.949Z"
         },
         {
             "id": "63322",
             "name": "멀린 지정 염색 앰플 세트",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:28.694Z"
+            "verifiedAt": "2026-12-10T04:27:42.482Z"
         },
         {
             "id": "5041258",
             "name": "리비전 노바 오션 브리즈 플라워 원드 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:29.221Z"
+            "verifiedAt": "2026-12-10T04:27:43.027Z"
         },
         {
             "id": "77421",
             "name": "펫이 좋아하는 잡동사니",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:29.752Z"
+            "verifiedAt": "2026-12-10T04:27:43.572Z"
         },
         {
             "id": "2210004",
             "name": "블리안 엔더스 듀러블 써클릿(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:30.275Z"
+            "verifiedAt": "2026-12-10T04:27:44.108Z"
         },
         {
             "id": "5041249",
             "name": "리비전 이시리얼 엔젤 롱 보우 외형 주문서",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:30.804Z"
+            "verifiedAt": "2026-12-10T04:27:44.641Z"
         },
         {
             "id": "5100392",
             "name": "카넬리안",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:31.335Z"
+            "verifiedAt": "2026-12-10T04:27:45.173Z"
         },
         {
             "id": "2201510",
             "name": "스페셜 파이널 다크로드 웨어(남성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:31.862Z"
+            "verifiedAt": "2026-12-10T04:27:45.708Z"
         },
         {
             "id": "80316",
             "name": "스페셜 체인 슬래셔 에아렌 의상(여성용)",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:32.389Z"
+            "verifiedAt": "2026-12-10T04:27:46.255Z"
         },
         {
             "id": "5100078",
             "name": "얼어붙은 직물 조각",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:32.929Z"
+            "verifiedAt": "2026-12-10T04:27:46.798Z"
         },
         {
             "id": "3160099",
             "name": "불완전한 공상의 왕관 헤일로",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:33.457Z"
+            "verifiedAt": "2026-12-10T04:27:47.332Z"
         },
         {
             "id": "5030192",
             "name": "낭만 농장 에아렌이 그려진 이젤",
             "evidence": "current-listing",
-            "verifiedAt": "2026-11-12T06:00:33.987Z"
+            "verifiedAt": "2026-12-10T04:27:47.865Z"
         }
     ],
     "archivedItems": [

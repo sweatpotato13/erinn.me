@@ -5,17 +5,17 @@
         "site": "https://prilus.gitlab.io/",
         "region": "kr",
         "language": "kr",
-        "resourceUrl": "https://mabires2.pril.cc/resourcedata/kr/kr_resourcedata.bin.zst",
-        "versionUrl": "https://mabires2.pril.cc/resourceversion/kr/kr_resourceversion.json",
+        "resourceUrl": "https://mabires9.pril.cc/resourcedata/kr/kr_resourcedata.bin.zst",
+        "versionUrl": "https://mabires9.pril.cc/resourceversion/kr/kr_resourceversion.json",
         "decoder": "upstream-playwright-mabidb",
         "assets": [
-            "https://prilus.gitlab.io/assets/index-Df4Cvt53.js"
+            "https://prilus.gitlab.io/assets/index-CYIepNmr.js"
         ]
     },
     "sourceVersion": {
-        "CreatedAt": 1796252335
+        "CreatedAt": 1796875285
     },
-    "collectedAt": "2026-12-03T06:01:33.545Z",
+    "collectedAt": "2026-12-10T04:16:15.225Z",
     "tables": {
         "OghamWordList": {
             "count": 26,
@@ -33,44 +33,44 @@
             "sha256": "17c42c6e0be08c39ec20af9d5c002bc9aad5f85316b64526cc4592d925f217c5"
         },
         "ItemList": {
-            "count": 43765,
-            "bytes": 24044404,
-            "sha256": "bc4df7c5f7478006a9220aa638bb1ad2342dcbd30f57a4f44df91b2b5cdf1e6b"
+            "count": 44051,
+            "bytes": 24189573,
+            "sha256": "a88b055266da0e84fe4519a92edc8ae8f40e3f7ccad916478fd8f1ed9305cf3f"
         },
         "ItemCategoryList": {
-            "count": 8262,
-            "bytes": 3379008,
-            "sha256": "861d9baa8580e6cc5f00ea19fb6706c74241120a9e88e590f063562ce4a3a15c"
+            "count": 8285,
+            "bytes": 3394740,
+            "sha256": "87e74275530ff28da3efb2f435c974613266e6b04639d3e13d3d42cdddb070e9"
         },
         "ItemCategoryGroups": {
             "count": 24,
             "bytes": 479,
-            "sha256": "c4752cb7c55a1a2083e16a9b40c36011643ce9e4a4e8df31dafb5f92f5ce4fc4"
+            "sha256": "886485afafe0670f5f7d7e2886a2b4762ba798e8c83a2edfeef3913bc03dc248"
         },
         "OptionSetList": {
-            "count": 1770,
-            "bytes": 1931341,
-            "sha256": "ed96c51f274465878d11a2eeb11d9efdd7014b2afe047ff0cd8d9054d4b17c2f"
+            "count": 1771,
+            "bytes": 1931649,
+            "sha256": "887131c1e6b4f02527c3509090801f606ff0e8634093b153587a80fa83000737"
         },
         "StringTable": {
-            "count": 215075,
-            "bytes": 26730871,
-            "sha256": "8838d533926e171278273365a28e72f9f8ad7da1ca03856bb74954c479f63413"
+            "count": 227311,
+            "bytes": 28998693,
+            "sha256": "7fbc9fedfff9ad8d6d2c19eae75baf2ae6a711b073d5ae45ac3b755806671f5c"
         },
         "ItemExtendMetalWareList": {
-            "count": 11668,
-            "bytes": 874681,
-            "sha256": "092696d22872a6e5194b8f32729d96fbbd4b8beaf56863a70d5d46d910644c34"
+            "count": 11747,
+            "bytes": 880667,
+            "sha256": "790267d9c53d5215c090edcb6f128f5c38f2b1c5b9a83d6a78ab5530b6a93451"
         },
         "MetalWareAbilityList": {
             "count": 528,
-            "bytes": 233969,
-            "sha256": "c85abc1fcad3308fec8bd578dc91fcbee28c68a07b796b4c4435a544c056b907"
+            "bytes": 234008,
+            "sha256": "71bbbf93b1d620e42ac0f62265598474879582e5d7e0ca77a6935294295c704c"
         },
         "MetalWareItemList": {
-            "count": 5,
-            "bytes": 1278,
-            "sha256": "437ca5f4f023e7e441b185b51c926a006a79845ff9c610295f637b0aece54c78"
+            "count": 6,
+            "bytes": 1535,
+            "sha256": "248740a71ef796b08021f41fde227351811f0169959dfccbfb27ff2c5c9d80d4"
         },
         "MetalWareLevelList": {
             "count": 25,
@@ -99,23 +99,23 @@
         },
         "RandomTableList": {
             "count": 19,
-            "bytes": 150981,
-            "sha256": "ce018ad063b44732d9d9d4b3fcbdbb77716be9300880523146a0c87b1462aece"
+            "bytes": 150969,
+            "sha256": "e8323ec2d98cdc75fbfc9cf25bfaeb38ee1df983fe7efb0a2242ed9793485045"
         },
         "ProductionList": {
-            "count": 1630,
-            "bytes": 842275,
-            "sha256": "0babdb383e0d175c9a12cb0c8b092242238d2842eec9f51d4bfbb79d03918d3f"
+            "count": 1632,
+            "bytes": 843510,
+            "sha256": "14dac503a24424f1394065145c396f6fe85a4f493f919dedee34dc4749b6ad8b"
         },
         "ItemExtendUpgradeList": {
-            "count": 5359,
-            "bytes": 650312,
-            "sha256": "c2ca8a9e6fb05faa20e2e1a33be7dae2ab19c3fb5a14378a80ad4fa1088c6e43"
+            "count": 5408,
+            "bytes": 656916,
+            "sha256": "2a09ed5f9b194e070702555b539f5fa8da84f2c061b86613d5d40c109b04c596"
         },
         "ItemUpgradeList": {
-            "count": 3242,
-            "bytes": 2221973,
-            "sha256": "6a392f90ca48f4d1173a88e4bf3ca57f6ef7f9b629b21247f73fcdee0ddef6d0"
+            "count": 3252,
+            "bytes": 2228450,
+            "sha256": "7c990868d06503916bf61fc7a401c51ccc541c4b3c078d51e6d6ad8acf2da305"
         },
         "MiniatureList": {
             "count": 219,
@@ -123,9 +123,9 @@
             "sha256": "fc46c4cfb2a63365b70f00f7e1e3dbc6cf323c323499488432e817073158b201"
         },
         "ItemExtendTotemList": {
-            "count": 288,
-            "bytes": 32590,
-            "sha256": "54293cc6977051fa97e67fe55f856a6b69dfa49cc780cb075e3cc9de2bbbb839"
+            "count": 289,
+            "bytes": 32666,
+            "sha256": "14250dec8bfa0d5bfb663c2021d31a373ae5cc1418d0610b611d7f2e95dd1bb0"
         },
         "BarterList": {
             "count": 48,
@@ -138,9 +138,9 @@
             "sha256": "5c4e4c3dbf7b7b0ba8c8035d4db22fda9e644768499e9e28c55e64f982d5f971"
         },
         "SkillList": {
-            "count": 1196,
-            "bytes": 3728454,
-            "sha256": "7f5c81dd786798556645c2708b41a6e68da182c9271cfc117b99c7623f500843"
+            "count": 1216,
+            "bytes": 3756422,
+            "sha256": "11eb8c6d49304fdd5b5cec0df0d94ae863832de44ac89374293a8dd210690406"
         }
     },
     "warnings": {
@@ -177,7 +177,7 @@
             ]
         },
         "SkillList.Desc: placeholder": {
-            "count": 408,
+            "count": 420,
             "examples": [
                 ""
             ]
@@ -199,13 +199,13 @@
             ]
         },
         "SkillList.HumanLevels.EffectDesc: placeholder": {
-            "count": 981,
+            "count": 982,
             "examples": [
                 ""
             ]
         },
         "SkillList.HumanLevels.LevelDesc: placeholder": {
-            "count": 2332,
+            "count": 2375,
             "examples": [
                 ""
             ]
