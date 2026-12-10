@@ -401,11 +401,6 @@ function CalculatorSession({
                             획득 불가
                         </span>
                     )}
-                    {m.tool.id === 10 && (
-                        <span className="text-xs text-slate-500">
-                            세공 장비 거래 불가
-                        </span>
-                    )}
                     <span
                         className="mt-1 text-sm text-slate-500"
                         data-testid={`tool-count-${m.tool.id}`}

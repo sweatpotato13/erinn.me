@@ -273,9 +273,6 @@ test("shows 빛나는 세공 도구 with the main tools and skips auction lookup
     await expect(
         page.locator("div", { has: shining }).last().getByText("시세 없음")
     ).toBeVisible();
-    await expect(
-        page.getByRole("button", { name: "빛나는 세공 도구 사용" })
-    ).toContainText("세공 장비 거래 불가");
     expect([...new Set(requested)].sort()).toEqual([
         "영롱한 세공 도구",
         "정교한 세공 도구",
