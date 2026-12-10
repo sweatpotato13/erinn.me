@@ -132,6 +132,14 @@ and checked against the game data, never inferred from the table alone:
   authoritative season (new ID, attribution restored), as happened on 2026-10-08.
   Saved plans keep their original rows and show the existing source-change notice.
 
+On 2026-12-10, Labanyu published season **18/version 2** and `pnpm barter:refresh`
+replaced the supplement. The four goods, weekly limits, material IDs and counts
+are identical to the supplement. The observed period, 2026-12-03 07:00 through
+2027-01-07 07:00 Asia/Seoul, confirms the inferred one. Only the season identity
+changed (local `20261203` to upstream `18`, attribution restored), so seasonal plan
+keys became `season:<post>:18`. All 64 referenced material icons were fetched
+again with identical bytes; Calida and Pera share material 5100408.
+
 ## Maintainer refresh and review
 
 After the first-Thursday monthly rotation, when upstream current data is available:
