@@ -123,13 +123,38 @@ describe("reforge probabilities and current source rules", () => {
             [6, 3, false],
             [10, 3, false],
         ]);
-        expect(
-            reference.tools.find(t => t.id === 10)?.unsupported
-        ).toBeTruthy();
         expect(conditionalChance(get("Staff"), 21)).toBeCloseTo(0.001);
         expect(conditionalChance(get("Staff"), 25)).toBeCloseTo(0.0002);
         expect(conditionalChance(get("Staff"), 26)).toBe(0);
         expect(conditionalChance(get("Staff"), 1)).toBe(1);
+    });
+    it("gives 빛나는 세공 도구 the same pool as 정교한 세공 도구", () => {
+        const pool = (type: string, toolId: number) =>
+            createReforgePool(
+                { ...equipment, type },
+                reference.tools.find(t => t.id === toolId)!,
+                reference.abilities,
+                reference.levels
+            );
+        for (const type of ["Staff", "OHSword", "Accessary"]) {
+            expect(pool(type, 10).length).toBeGreaterThan(0);
+            expect(pool(type, 10)).toEqual(pool(type, 1));
+        }
+        expect(pool("Staff", 10).find(a => a.id === 1)).toMatchObject({
+            min: 7,
+            max: 20,
+            breakMin: 21,
+            breakMax: 25,
+            breakRate: 0.001,
+        });
+        expect(reference.tools.map(t => [t.id, t.searchable])).toEqual([
+            [1, true],
+            [2, false],
+            [4, true],
+            [5, false],
+            [6, true],
+            [10, false],
+        ]);
     });
     it("intersects equip/ability races and uses internal tool membership", () => {
         const ability = reference.abilities.find(

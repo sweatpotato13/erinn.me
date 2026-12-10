@@ -41,6 +41,7 @@ const knownTools = new Map([
     [4, 5050013],
     [5, 5050014],
     [6, 5050020],
+    [10, 5050043],
 ]);
 const tools = data.MetalWareItemList.map(raw => {
     const r = z
@@ -71,6 +72,7 @@ const tools = data.MetalWareItemList.map(raw => {
         maxFactor: r.MaxLevelFactor,
         breakRate: r.LimitBreakRateFactor / 10000,
         legacy: r.Id === 5,
+        searchable: items.get(r.ItemId)!.IsAuctionSearchable,
         ...(!known ? { unsupported: "아직 검증하지 않은 도구 ID입니다." } : {}),
     };
 });
@@ -130,6 +132,22 @@ const abilities = data.MetalWareAbilityList.map(raw => {
         limitBreak: r.LimitBreak,
     };
 });
+// 빛나는 세공 도구 equals 정교한 세공 도구 but has no source membership: https://mabinogi.nexon.com/page/news/notice_view.asp?id=4893973
+const toolRow = (id: number) =>
+    Object.entries(data.MetalWareItemList.find(r => r.Id === id) ?? {}).filter(
+        ([key]) => !["Id", "ItemId", "Name", "Desc"].includes(key)
+    );
+assert(toolRow(10).length > 0, "Missing 빛나는 세공 도구");
+assert.deepEqual(
+    toolRow(10),
+    toolRow(1),
+    "Review 빛나는 세공 도구 parameters against 정교한 세공 도구"
+);
+assert(
+    data.MetalWareAbilityList.every(r => !Object.hasOwn(r.TypeFilterMap, "10")),
+    "Source now lists 빛나는 세공 도구 abilities; remove the mapping"
+);
+for (const a of abilities) if (a.tools.includes(1)) a.tools.push(10);
 const equipment = data.ItemExtendMetalWareList.map(r => {
     assert(items.has(r.Id), `Missing equipment ${r.Id}`);
     const name = itemNames.get(r.Id);

@@ -14,6 +14,7 @@ export interface ReforgeTool {
     maxFactor: number;
     breakRate: number;
     legacy: boolean;
+    searchable: boolean;
     unsupported?: string;
 }
 export interface ReforgeAbility {
