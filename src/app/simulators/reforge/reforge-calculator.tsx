@@ -27,6 +27,7 @@ import {
     reforgeConfigPath,
 } from "@/lib/reforge-url";
 
+const MAIN_TOOLS = [4, 1, 6, 10];
 const number = (value: number) =>
     Number.isFinite(value)
         ? value > Number.MAX_SAFE_INTEGER
@@ -231,6 +232,7 @@ function CalculatorSession({
             queryKey: ["reforge-tool-price", tool.name],
             queryFn: ({ signal }: { signal: AbortSignal }) =>
                 fetchItemPriceSummary(tool.name, signal),
+            enabled: tool.searchable,
             staleTime: 60_000,
             retry: false,
             refetchOnWindowFocus: false,
@@ -368,6 +370,7 @@ function CalculatorSession({
     const toolCard = (m: ReforgeModel) => {
         const market = markets[models.indexOf(m)];
         const automatic = manualPrices[m.tool.id] === undefined;
+        const pending = m.tool.searchable && market.isPending;
         const text = prices[m.tool.id] ?? "";
         const invalidPrice = text !== "" && parseGold(text) === null;
         return (
@@ -414,7 +417,7 @@ function CalculatorSession({
                         inputMode="numeric"
                         maxLength={30}
                         placeholder={
-                            automatic && market.isPending
+                            automatic && pending
                                 ? "가격 조회 중…"
                                 : "1회 가격 · Gold"
                         }
@@ -425,7 +428,7 @@ function CalculatorSession({
                         onChange={e => setPrice(m.tool.id, e.target.value)}
                     />
                 </label>
-                {automatic && !market.isPending && (
+                {automatic && !pending && (
                     <p className="mt-1 text-center text-xs text-slate-500">
                         {market.isError
                             ? "가격 조회 실패"
@@ -481,10 +484,9 @@ function CalculatorSession({
                     </p>
                 )}
             </section>
-            <div className="mx-auto max-w-xl">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                    {[4, 1, 6]
-                        .map(id => models.find(m => m.tool.id === id))
+            <div className="mx-auto max-w-2xl">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
+                    {MAIN_TOOLS.map(id => models.find(m => m.tool.id === id))
                         .filter((m): m is ReforgeModel => Boolean(m))
                         .map(toolCard)}
                 </div>
@@ -494,7 +496,7 @@ function CalculatorSession({
                     </summary>
                     <div className="mt-2 grid grid-cols-2 gap-3">
                         {models
-                            .filter(m => ![4, 1, 6].includes(m.tool.id))
+                            .filter(m => !MAIN_TOOLS.includes(m.tool.id))
                             .map(toolCard)}
                     </div>
                 </details>

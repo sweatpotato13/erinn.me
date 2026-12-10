@@ -19,7 +19,7 @@ These match the official [December update notes](https://mabinogi.nexon.com/page
 
 All 13 outputs were regenerated. `enchant-index.json` is byte-identical: 1,375 records, unchanged. Reforge, echostone (60 explicitly unavailable effects, previously 58), totem, crafting, item, auction-filter and barter outputs carry the semantic changes above. Miniature, Murias and Ogham outputs change only their source version and collection time.
 
-The official notes state that 빛나는 세공 도구 has the same options and probabilities as 정교한 세공 도구, but the source lists no ability membership for tool 10. The builder keeps it marked unsupported: simulating it also needs an icon and a cost model for an untradeable item. The notes also apply the fishing option changes to existing echostones, while the source now unlinks those echostone options; they remain shown as unavailable instead of guessing a mapping.
+The official notes state that 빛나는 세공 도구 has the same options and probabilities as 정교한 세공 도구, but the source lists no ability membership for tool 10. The builder initially kept it marked unsupported; issue #267 later mapped it to tool 1's membership with guards, skipped auction lookups for unsearchable tools and added its icon. The notes also apply the fishing option changes to existing echostones, while the source now unlinks those echostone options; they remain shown as unavailable instead of guessing a mapping.
 
 ## Independent sources
 

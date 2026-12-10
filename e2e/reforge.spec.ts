@@ -183,7 +183,7 @@ test("auction defaults preserve manual prices through delayed responses and equi
                 minPrice,
                 averagePrice: 1500000,
                 availableQuantity: minPrice ? 5 : 0,
-                isComplete: name !== "수수한 세공 도구",
+                isComplete: name !== "영롱한 세공 도구",
             },
         });
     });
@@ -215,13 +215,13 @@ test("auction defaults preserve manual prices through delayed responses and equi
     await expect(
         page.getByText("가격 조회 실패", { exact: true })
     ).toBeVisible();
-    await page.getByText("다른 세공 도구", { exact: true }).click();
-    await expect(
-        page.getByLabel("수수한 세공 도구 1회 가격 (Gold)")
-    ).toHaveValue("1000000");
     await expect(
         page.getByText("조회된 매물 최저가", { exact: true })
     ).toBeVisible();
+    await page.getByText("다른 세공 도구", { exact: true }).click();
+    await expect(
+        page.getByLabel("수수한 세공 도구 1회 가격 (Gold)")
+    ).toHaveValue("");
     await expect(
         page.getByLabel("초심자의 세공 도구 1회 가격 (Gold)")
     ).toHaveValue("");
@@ -236,6 +236,48 @@ test("auction defaults preserve manual prices through delayed responses and equi
         "한국 서버 로컬 스냅샷"
     );
     await expect(page.getByRole("main")).not.toContainText("원본 기준일");
+});
+
+test("shows 빛나는 세공 도구 with the main tools and skips auction lookups for unsearchable tools", async ({
+    page,
+}) => {
+    const requested: string[] = [];
+    await page.route("**/api/auction/price-summary?*", route => {
+        requested.push(
+            new URL(route.request().url()).searchParams.get("item_name")!
+        );
+        return route.fulfill({
+            json: {
+                minPrice: 100,
+                averagePrice: 100,
+                availableQuantity: 5,
+                isComplete: true,
+            },
+        });
+    });
+    await page.goto(settings);
+    for (const name of ["영롱한", "정교한", "찬란한", "빛나는"])
+        await expect(
+            page.getByRole("button", {
+                name: `${name} 세공 도구 사용`,
+                exact: true,
+            })
+        ).toBeVisible();
+    await expect(
+        page.getByLabel("정교한 세공 도구 1회 가격 (Gold)", { exact: true })
+    ).toHaveValue("100");
+    const shining = page.getByLabel("빛나는 세공 도구 1회 가격 (Gold)", {
+        exact: true,
+    });
+    await expect(shining).toHaveValue("");
+    await expect(
+        page.locator("div", { has: shining }).last().getByText("시세 없음")
+    ).toBeVisible();
+    expect([...new Set(requested)].sort()).toEqual([
+        "영롱한 세공 도구",
+        "정교한 세공 도구",
+        "찬란한 세공 도구",
+    ]);
 });
 
 test("reload refreshes automatic prices and preserves manual prices from both tool controls", async ({
