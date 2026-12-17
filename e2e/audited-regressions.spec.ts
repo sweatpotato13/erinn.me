@@ -520,7 +520,9 @@ test("auction option filters validate, apply, remove, clear, and follow history"
     expect(appliedUrl.searchParams.get("q")).toBe("아이템");
     expect(appliedUrl.searchParams.get("option_enchant_prefix")).toBe("여명");
     expect(appliedUrl.searchParams.get("option_reforge_1")).toBe("볼트 대미지");
-    expect(appliedUrl.searchParams.get("option_reforge_1_min_level")).toBe("10");
+    expect(appliedUrl.searchParams.get("option_reforge_1_min_level")).toBe(
+        "10"
+    );
     expect(appliedUrl.searchParams.get("option_erg_grade")).toBe("S");
     expect(appliedUrl.searchParams.get("option_erg_min_level")).toBe("40");
 
@@ -552,7 +554,9 @@ test("auction option filters validate, apply, remove, clear, and follow history"
     await expect.poll(() => counts.auction).toBe(2);
     await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
     expect(new URL(page.url()).searchParams.get("q")).toBe("아이템");
-    expect(new URL(page.url()).searchParams.has("option_reforge_1")).toBe(false);
+    expect(new URL(page.url()).searchParams.has("option_reforge_1")).toBe(
+        false
+    );
 
     await active
         .getByRole("button", { name: "검색 필터 조건 전체 해제" })
@@ -589,7 +593,16 @@ test("auction presets persist and restore the committed search", async ({
     page,
 }) => {
     const { counts, dialog } = await saveFilteredAuctionPreset(page);
-    expect(await storedAuctionPresets(page)).toEqual([{ ...filteredAuctionPreset, optionFilters: { enchantPrefix: "여명", reforges: [filteredAuctionPreset.optionFilters.reforge], erg: filteredAuctionPreset.optionFilters.erg } }]);
+    expect(await storedAuctionPresets(page)).toEqual([
+        {
+            ...filteredAuctionPreset,
+            optionFilters: {
+                enchantPrefix: "여명",
+                reforges: [filteredAuctionPreset.optionFilters.reforge],
+                erg: filteredAuctionPreset.optionFilters.erg,
+            },
+        },
+    ]);
     await dialog.getByRole("button", { name: "닫기" }).click();
     await page.reload({ waitUntil: "networkidle" });
     await page.getByRole("button", { name: "검색 프리셋" }).click();
@@ -1244,7 +1257,7 @@ test("long item options keep the dialog close control visible", async ({
     const dialog = page.getByRole("dialog", { name: "아이템 옵션" });
     const close = dialog.getByRole("button", { name: "닫기" });
     const scroll = dialog.getByTestId("item-options-scroll");
-    await expect(scroll.getByText("• 60", { exact: true })).toBeVisible();
+    await expect(scroll.getByText("60", { exact: true })).toBeVisible();
     const viewport = page.viewportSize()!;
     const dialogBox = (await dialog.boundingBox())!;
     const closeBoxBefore = (await close.boundingBox())!;
