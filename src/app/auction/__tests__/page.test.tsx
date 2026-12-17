@@ -4,12 +4,17 @@ import {
     render,
     renderHook,
     screen,
+    waitFor,
     within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { AuctionControls } from "@/app/auction/auction-controls";
+import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
+import {
+    AuctionControls,
+    AuctionShareButton,
+} from "@/app/auction/auction-controls";
 import {
     AuctionResults,
     ItemOptionsDialog,
@@ -165,236 +170,142 @@ describe("parseStoredFavorites", () => {
 });
 
 describe("AuctionControls", () => {
-    function controls({
-        optionFilters = {},
-        onApplyOptionFilters = jest.fn(),
-        onChangeOptionFilters = jest.fn(),
+    const originalFetch = global.fetch;
+    afterEach(() => {
+        global.fetch = originalFetch;
+    });
+
+    function Harness({
+        onSearch,
+        loading = false,
     }: {
-        optionFilters?: AuctionOptionFilters;
-        onApplyOptionFilters?: (filters: AuctionOptionFilters) => void;
-        onChangeOptionFilters?: (filters: AuctionOptionFilters) => void;
-    } = {}) {
-        const setSearchTerm = jest.fn();
-        const setActiveIndex = jest.fn();
-        const setIsVisible = jest.fn();
-        const suggestions = {
-            suggestions: ["첫 번째", "두 번째"],
-            activeIndex: 0,
-            setActiveIndex,
-            isVisible: true,
-            setIsVisible,
-            inputRef: createRef<HTMLInputElement>(),
-            activeSuggestionRef: createRef<HTMLButtonElement>(),
-        };
-        render(
+        onSearch: (itemName: string) => void;
+        loading?: boolean;
+    }) {
+        const [searchTerm, setSearchTerm] = useState("");
+        const suggestions = useAuctionSuggestions(searchTerm);
+        return (
             <AuctionControls
-                searchTerm="검색"
-                setSearchTerm={setSearchTerm}
-                suggestions={suggestions}
-                selectedCategory={categories[0]}
-                setSelectedCategory={jest.fn()}
-                loading={false}
-                canShare={false}
-                sharing={false}
-                feedback={null}
-                onShare={jest.fn()}
-                optionFilters={optionFilters}
-                onApplyOptionFilters={onApplyOptionFilters}
-                onChangeOptionFilters={onChangeOptionFilters}
+                {...{ searchTerm, setSearchTerm, suggestions, loading }}
+                onSearch={itemName => {
+                    suggestions.dismiss();
+                    setSearchTerm(itemName);
+                    onSearch(itemName);
+                }}
+                onReset={jest.fn()}
             />
         );
-        return { setSearchTerm, setActiveIndex, setIsVisible };
     }
 
-    it("supports keyboard navigation and accessible suggestion buttons", async () => {
-        const user = userEvent.setup();
-        const model = controls();
-        const input = screen.getByPlaceholderText("아이템명");
-        fireEvent.keyDown(input, { key: "ArrowDown" });
-        const update = model.setActiveIndex.mock.calls[0][0];
-        expect(update(0)).toBe(1);
+    function setup(suggestions = ["축복의 포션", "축복의 포션 상자"]) {
+        global.fetch = jest
+            .fn()
+            .mockResolvedValue(suggestionResponse(suggestions));
+        const onSearch = jest.fn();
+        render(<Harness onSearch={onSearch} />);
+        return {
+            onSearch,
+            user: userEvent.setup(),
+            input: screen.getByRole("combobox", { name: "아이템 이름" }),
+        };
+    }
 
-        fireEvent.keyDown(input, { key: "Enter" });
-        expect(model.setSearchTerm).toHaveBeenCalledWith("첫 번째");
-        expect(model.setIsVisible).toHaveBeenCalledWith(false);
-
-        await user.click(screen.getByRole("button", { name: "두 번째" }));
-        expect(model.setSearchTerm).toHaveBeenCalledWith("두 번째");
+    it("searches the typed text on Enter when no suggestion is chosen", async () => {
+        const { user, input, onSearch } = setup();
+        await user.type(input, "축복");
+        expect(await screen.findAllByRole("option")).toHaveLength(2);
+        expect(screen.queryByRole("option", { selected: true })).toBeNull();
+        await user.keyboard("{Enter}");
+        expect(onSearch.mock.calls).toEqual([["축복"]]);
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
-    it("renders category choices as keyboard-focusable buttons", async () => {
+    it("searches a suggestion chosen with the arrow keys once and keeps the list closed", async () => {
+        const { user, input, onSearch } = setup();
+        await user.type(input, "축복");
+        await screen.findAllByRole("option");
+        await user.keyboard("{ArrowDown}{ArrowDown}");
+        expect(
+            screen.getByRole("option", { name: "축복의 포션 상자" })
+        ).toHaveAttribute("aria-selected", "true");
+        await user.keyboard("{Enter}");
+        expect(onSearch.mock.calls).toEqual([["축복의 포션 상자"]]);
+        // The chosen name is looked up again, but must not reopen the list.
+        await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+        await act(async () => {});
+        expect(input).toHaveFocus();
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("searches a clicked suggestion", async () => {
+        const { user, input, onSearch } = setup();
+        await user.type(input, "축복");
+        await user.click(
+            await screen.findByRole("option", { name: "축복의 포션" })
+        );
+        expect(onSearch.mock.calls).toEqual([["축복의 포션"]]);
+    });
+
+    it("does not search on an Enter that ends Hangul composition", () => {
+        const { input, onSearch } = setup();
+        fireEvent.compositionStart(input);
+        expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(
+            false
+        );
+        expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it("keeps the search button name while loading", () => {
+        render(<Harness onSearch={jest.fn()} loading />);
+        expect(screen.getByRole("button", { name: "찾기" })).toHaveAttribute(
+            "aria-busy",
+            "true"
+        );
+    });
+});
+
+describe("AuctionCategoryTree", () => {
+    it("opens a group and selects a category with the keyboard", async () => {
         const user = userEvent.setup();
-        const setSelectedCategory = jest.fn();
-        const suggestions = {
-            suggestions: [],
-            activeIndex: 0,
-            setActiveIndex: jest.fn(),
-            isVisible: false,
-            setIsVisible: jest.fn(),
-            inputRef: createRef<HTMLInputElement>(),
-            activeSuggestionRef: createRef<HTMLButtonElement>(),
-        };
+        const onSelect = jest.fn();
         render(
-            <AuctionControls
-                searchTerm=""
-                setSearchTerm={jest.fn()}
-                suggestions={suggestions}
-                selectedCategory={categories[0]}
-                setSelectedCategory={setSelectedCategory}
-                loading={false}
-                canShare={false}
-                sharing={false}
-                feedback={null}
-                onShare={jest.fn()}
-                optionFilters={{}}
-                onApplyOptionFilters={jest.fn()}
-                onChangeOptionFilters={jest.fn()}
-            />
+            <AuctionCategoryTree selected="모든 카테고리" onSelect={onSelect} />
         );
-        await user.click(screen.getByRole("button", { name: /^개조석$/ }));
-        expect(setSelectedCategory).toHaveBeenCalledWith(categories[1]);
+        expect(screen.queryByRole("button", { name: "포션" })).toBeNull();
+        const group = screen.getByRole("button", { name: "소모품" });
+        group.focus();
+        await user.keyboard("{Enter}");
+        expect(group).toHaveAttribute("aria-expanded", "true");
+        await user.tab();
+        expect(screen.getByRole("button", { name: "포션" })).toHaveFocus();
+        await user.keyboard("{Enter}");
+        expect(onSelect.mock.calls).toEqual([["포션"]]);
     });
 
-    it("enables sharing only for an active search", async () => {
-        const user = userEvent.setup();
-        const onShare = jest.fn();
-        const suggestions = {
-            suggestions: [],
-            activeIndex: 0,
-            setActiveIndex: jest.fn(),
-            isVisible: false,
-            setIsVisible: jest.fn(),
-            inputRef: createRef<HTMLInputElement>(),
-            activeSuggestionRef: createRef<HTMLButtonElement>(),
-        };
-        const { rerender } = render(
-            <AuctionControls
-                searchTerm="검"
-                setSearchTerm={jest.fn()}
-                suggestions={suggestions}
-                selectedCategory={categories[0]}
-                setSelectedCategory={jest.fn()}
-                loading={false}
-                canShare={false}
-                sharing={false}
-                feedback={null}
-                onShare={onShare}
-                optionFilters={{}}
-                onApplyOptionFilters={jest.fn()}
-                onChangeOptionFilters={jest.fn()}
-            />
+    it("shows the group of the selected category", () => {
+        render(<AuctionCategoryTree selected="허브" onSelect={jest.fn()} />);
+        expect(screen.getByRole("button", { name: "허브" })).toHaveAttribute(
+            "aria-current",
+            "true"
         );
-        expect(
-            screen.getByRole("button", { name: "검색 공유" })
-        ).toBeDisabled();
-
-        rerender(
-            <AuctionControls
-                searchTerm="검"
-                setSearchTerm={jest.fn()}
-                suggestions={suggestions}
-                selectedCategory={categories[0]}
-                setSelectedCategory={jest.fn()}
-                loading={false}
-                canShare
-                sharing={false}
-                feedback={null}
-                onShare={onShare}
-                optionFilters={{}}
-                onApplyOptionFilters={jest.fn()}
-                onChangeOptionFilters={jest.fn()}
-            />
-        );
-        await user.click(screen.getByRole("button", { name: "검색 공유" }));
-        expect(onShare).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("button", { name: "검" })).toBeNull();
     });
+});
 
-    it.each(["검색", "조건 적용"])(
-        "applies draft filters with %s",
-        async buttonName => {
-            const user = userEvent.setup();
-            const onApplyOptionFilters = jest.fn();
-            controls({ onApplyOptionFilters });
-
-            await user.click(
-                screen.getByText("검색 필터", { selector: "summary" })
-            );
-            await user.type(screen.getByLabelText("접두 인챈트"), "  여명  ");
-            await user.type(
-                screen.getByLabelText("세공 1 옵션 이름"),
-                "볼트  대미지"
-            );
-            await user.type(screen.getByLabelText("세공 1 최소 레벨"), "10");
-            await user.click(
-                screen.getByRole("checkbox", { name: "에르그 있음" })
-            );
-            await user.selectOptions(screen.getByLabelText("에르그 등급"), "S");
-            await user.type(screen.getByLabelText("에르그 최소 레벨"), "40");
-            await user.click(screen.getByRole("button", { name: buttonName }));
-
-            expect(onApplyOptionFilters).toHaveBeenCalledWith({
-                enchantPrefix: "여명",
-                reforges: [{ optionName: "볼트 대미지", minLevel: 10 }],
-                erg: { grade: "S", minLevel: 40 },
-            });
-        }
+it("enables sharing only for an active search", async () => {
+    const user = userEvent.setup();
+    const onShare = jest.fn();
+    const { rerender } = render(
+        <AuctionShareButton
+            canShare={false}
+            sharing={false}
+            onShare={onShare}
+        />
     );
-
-    it("explains incomplete filters without applying them", async () => {
-        const user = userEvent.setup();
-        const onApplyOptionFilters = jest.fn();
-        controls({ onApplyOptionFilters });
-
-        await user.click(
-            screen.getByText("검색 필터", { selector: "summary" })
-        );
-        await user.type(screen.getByLabelText("세공 1 옵션 이름"), "볼트");
-        await user.click(screen.getByRole("button", { name: "조건 적용" }));
-
-        expect(screen.getByRole("alert")).toHaveTextContent(
-            "세공 옵션 이름과 최소 레벨을 함께 입력해주세요."
-        );
-        expect(onApplyOptionFilters).not.toHaveBeenCalled();
-    });
-
-    it("keeps active filters visible and removes them independently", async () => {
-        const user = userEvent.setup();
-        const onChangeOptionFilters = jest.fn();
-        controls({
-            optionFilters: {
-                enchantName: "여명",
-                reforges: [{ optionName: "볼트 대미지", minLevel: 10 }],
-                erg: { grade: "S", minLevel: 40 },
-            },
-            onChangeOptionFilters,
-        });
-
-        expect(
-            within(
-                screen.getByRole("region", { name: "활성 검색 필터 조건" })
-            ).getByText(/모든 활성 조건을 만족/)
-        ).toHaveTextContent("최근 완료 거래에는 적용되지 않습니다.");
-        expect(screen.getByText("인챈트 (위치 무관): 여명")).toBeVisible();
-        expect(screen.getByText("세공: 볼트 대미지 10레벨 이상")).toBeVisible();
-        expect(
-            screen.getByText("에르그: 있음, S등급, 40레벨 이상")
-        ).toBeVisible();
-
-        await user.click(
-            screen.getByRole("button", {
-                name: "세공: 볼트 대미지 10레벨 이상 조건 제거",
-            })
-        );
-        expect(onChangeOptionFilters).toHaveBeenCalledWith({
-            enchantName: "여명",
-            erg: { grade: "S", minLevel: 40 },
-        });
-
-        await user.click(
-            screen.getByRole("button", { name: "검색 필터 조건 전체 해제" })
-        );
-        expect(onChangeOptionFilters).toHaveBeenLastCalledWith({});
-    });
+    expect(screen.getByRole("button", { name: "검색 공유" })).toBeDisabled();
+    rerender(<AuctionShareButton canShare sharing={false} onShare={onShare} />);
+    await user.click(screen.getByRole("button", { name: "검색 공유" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
 });
 
 describe("prepareAuctionResults", () => {
@@ -1203,7 +1114,7 @@ describe("useAuctionSuggestions", () => {
     it("scrolls the active suggestion through its React ref", () => {
         global.fetch = jest.fn();
         const scrollIntoView = jest.fn();
-        const button = document.createElement("button");
+        const button = document.createElement("li");
         button.scrollIntoView = scrollIntoView;
         const { result } = renderHook(() => useAuctionSuggestions(""));
         result.current.activeSuggestionRef.current = button;

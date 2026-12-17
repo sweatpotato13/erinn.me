@@ -9,6 +9,7 @@ import {
 } from "@/lib/auction-options";
 import {
     type AuctionUrlSearch,
+    DEFAULT_AUCTION_CATEGORY,
     getAuctionShareTarget,
     parseAuctionSearchParams,
     setAuctionSearchUrl,
@@ -108,6 +109,13 @@ export function useAuctionUrlState(
     const { feedback, setFeedback } = useTransientFeedback();
     const [sharing, setSharing] = useState(false);
     const restoreRef = useUrlRestoration(paramsKey, onRestore, setFeedback);
+    const navigate = (next: ReturnType<typeof setAuctionSearchUrl>) => {
+        if (next.url.href === window.location.href) {
+            restoreRef.current(next.search);
+            return;
+        }
+        window.history.pushState(null, "", next.url);
+    };
     const commit = (
         itemName: string,
         category: string,
@@ -140,12 +148,16 @@ export function useAuctionUrlState(
                 kind: "error",
             });
         }
-        if (next.url.href === window.location.href) {
-            restoreRef.current(next.search);
-            return;
-        }
-        window.history.pushState(null, "", next.url);
+        navigate(next);
     };
+    const reset = () =>
+        navigate(
+            setAuctionSearchUrl(new URL(window.location.href), {
+                itemName: "",
+                category: DEFAULT_AUCTION_CATEGORY,
+                optionFilters: {},
+            })
+        );
 
     const parsed = parseAuctionSearchParams(new URLSearchParams(paramsKey));
     const canShare =
@@ -176,6 +188,7 @@ export function useAuctionUrlState(
         canShare,
         commit,
         feedback,
+        reset,
         search: parsed.search,
         share,
         sharing,

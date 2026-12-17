@@ -167,6 +167,19 @@ describe("auction URL state", () => {
         expect(result.normalized.toString()).toBe("view=compact");
     });
 
+    it("resets the search but keeps unrelated parameters", () => {
+        window.history.replaceState(
+            null,
+            "",
+            "/auction?view=compact&q=검&category=검&option_erg=present"
+        );
+        const { result } = renderHook(() => useAuctionUrlState(jest.fn()));
+        act(() => result.current.reset());
+        expect(window.location.search).toBe("?view=compact");
+        expect(result.current.feedback).toBeNull();
+        window.history.replaceState(null, "", "/");
+    });
+
     it("skips a deferred restore after commit changes the URL", () => {
         jest.useFakeTimers();
         window.history.replaceState(null, "", "/auction");

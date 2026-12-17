@@ -1,168 +1,224 @@
 import { Loader, Share2 } from "lucide-react";
-import { type KeyboardEvent, useId } from "react";
+import { type KeyboardEvent, useId, useRef } from "react";
 
-import { AuctionOptionControls } from "@/app/auction/auction-option-controls";
+import { BUTTON, FIELD, FRAME } from "@/app/auction/auction-styles";
 import type { useAuctionSuggestions } from "@/app/auction/use-auction-suggestions";
 import type { AuctionUrlFeedback } from "@/app/auction/use-auction-url-state";
-import { categories } from "@/constant/categories";
-import type { AuctionOptionFilters } from "@/lib/auction-options";
 
 type Suggestions = ReturnType<typeof useAuctionSuggestions>;
-type InputProps = {
+type SearchInputProps = {
     searchTerm: string;
     setSearchTerm: (value: string) => void;
     suggestions: Suggestions;
+    /** Receives the name itself: `searchTerm` still holds the typed text here. */
+    onSearch: (itemName: string) => void;
 };
 
-/**
- * Handles keyboard navigation and selection for the suggestion list.
- *
- * @param event - The keyboard event to process
- * @param props - The input state and handlers used to update the search and suggestions
- */
-function handleSuggestionKey(event: KeyboardEvent, props: InputProps) {
-    const { suggestions: model, setSearchTerm } = props;
-    if (!model.isVisible && event.key === "Escape") setSearchTerm("");
-    if (!model.isVisible) return;
-    if (event.key === "ArrowDown") {
-        model.setActiveIndex(index =>
-            Math.min(index + 1, model.suggestions.length - 1)
-        );
-    } else if (event.key === "ArrowUp") {
-        model.setActiveIndex(index => Math.max(index - 1, 0));
+function moveActiveSuggestion(event: KeyboardEvent, model: Suggestions) {
+    if (model.suggestions.length === 0) return;
+    event.preventDefault();
+    model.setIsVisible(true);
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    model.setActiveIndex(index =>
+        Math.max(-1, Math.min(index + step, model.suggestions.length - 1))
+    );
+}
+
+/** Handles the suggestion list keys; a plain Enter falls through to the form. */
+function handleSearchKey(event: KeyboardEvent, props: SearchInputProps) {
+    const { suggestions: model } = props;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        moveActiveSuggestion(event, model);
     } else if (event.key === "Enter") {
-        setSearchTerm(model.suggestions[model.activeIndex]);
-        model.setIsVisible(false);
+        const chosen = model.isVisible && model.suggestions[model.activeIndex];
+        if (!chosen) return;
+        event.preventDefault();
+        props.onSearch(chosen);
     } else if (event.key === "Escape") {
-        model.setIsVisible(false);
+        if (model.isVisible) model.setIsVisible(false);
+        else props.setSearchTerm("");
     }
 }
 
-/**
- * Renders the visible autocomplete suggestions and handles suggestion selection.
- *
- * @param props - Search state and handlers used to display and select suggestions.
- * @returns The suggestion list, or `null` when no suggestions are available or visible.
- */
-function SuggestionList({ props }: { props: InputProps }) {
-    const { suggestions: model, setSearchTerm } = props;
-    if (!model.isVisible || model.suggestions.length === 0) return null;
+function SuggestionList({
+    id,
+    model,
+    onSearch,
+}: {
+    id: string;
+    model: Suggestions;
+    onSearch: (itemName: string) => void;
+}) {
     return (
-        <ul className="absolute z-10 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+        <ul
+            id={id}
+            role="listbox"
+            aria-label="아이템 이름 제안"
+            className={`absolute inset-x-0 top-full z-40 max-h-72 overflow-y-auto bg-base-100 shadow-xl ${FRAME}`}
+        >
             {model.suggestions.map((suggestion, index) => (
-                <li key={`suggestion-${suggestion}-${index}`} role="none">
-                    <button
-                        ref={
-                            index === model.activeIndex
-                                ? model.activeSuggestionRef
-                                : undefined
-                        }
-                        type="button"
-                        className={`w-full p-2 text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${index === model.activeIndex ? "bg-gray-200" : ""}`}
-                        onMouseDown={event => event.preventDefault()}
-                        onClick={() => {
-                            setSearchTerm(suggestion);
-                            model.setIsVisible(false);
-                        }}
-                    >
-                        {suggestion}
-                    </button>
+                <li
+                    key={suggestion}
+                    id={`${id}-${index}`}
+                    ref={
+                        index === model.activeIndex
+                            ? model.activeSuggestionRef
+                            : undefined
+                    }
+                    role="option"
+                    aria-selected={index === model.activeIndex}
+                    className={`cursor-pointer px-3 py-1.5 ${index === model.activeIndex ? "bg-neutral text-neutral-content" : "hover:bg-base-200"}`}
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={() => {
+                        // Leaves the input so a phone closes its keyboard.
+                        model.inputRef.current?.blur();
+                        onSearch(suggestion);
+                    }}
+                >
+                    {suggestion}
                 </li>
             ))}
         </ul>
     );
 }
 
-/**
- * Renders an item-name search input with autocomplete suggestions.
- *
- * @param props - Search state, suggestion data, and handlers used by the input
- */
-function SuggestionInput(props: InputProps) {
+function SearchInput(props: SearchInputProps) {
     const { searchTerm, setSearchTerm, suggestions: model } = props;
+    const id = useId();
+    const composing = useRef(false);
+    const open = model.isVisible && model.suggestions.length > 0;
     return (
-        <div className="relative col-span-3 w-full">
+        <div className="relative min-w-0">
+            <label htmlFor={id} className="sr-only">
+                아이템 이름
+            </label>
             <input
                 ref={model.inputRef}
-                className="input input-bordered w-full"
-                placeholder="아이템명"
-                value={searchTerm || ""}
-                onChange={event => setSearchTerm(event.target.value)}
-                onKeyDown={event => handleSuggestionKey(event, props)}
-                onBlur={() => setTimeout(() => model.setIsVisible(false), 150)}
-                onFocus={() => {
-                    if (
-                        searchTerm.length >= 2 &&
-                        model.suggestions.length > 0
-                    ) {
-                        model.setIsVisible(true);
-                    }
+                id={id}
+                className={`${FIELD} w-full`}
+                placeholder="아이템 이름을 입력하세요."
+                autoComplete="off"
+                enterKeyHint="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={open}
+                aria-controls={`${id}-list`}
+                aria-activedescendant={
+                    open && model.activeIndex >= 0
+                        ? `${id}-list-${model.activeIndex}`
+                        : undefined
+                }
+                value={searchTerm}
+                onChange={event => {
+                    model.startTyping();
+                    setSearchTerm(event.target.value);
                 }}
+                onCompositionStart={() => {
+                    composing.current = true;
+                }}
+                onCompositionEnd={() => {
+                    composing.current = false;
+                }}
+                onKeyDown={event => {
+                    if (
+                        composing.current ||
+                        event.nativeEvent.isComposing ||
+                        event.keyCode === 229
+                    ) {
+                        if (event.key === "Enter") event.preventDefault();
+                        return;
+                    }
+                    handleSearchKey(event, props);
+                }}
+                onBlur={() => model.setIsVisible(false)}
             />
-            <SuggestionList props={props} />
+            {open && (
+                <SuggestionList
+                    id={`${id}-list`}
+                    model={model}
+                    onSearch={props.onSearch}
+                />
+            )}
         </div>
     );
 }
 
-/**
- * Renders a dropdown for viewing and selecting an auction category.
- *
- * @param selectedCategory - The category currently displayed as selected
- * @param setSelectedCategory - Updates the selected category
- */
-function CategoryDropdown({
-    selectedCategory,
-    setSelectedCategory,
-}: {
-    selectedCategory: string;
-    setSelectedCategory: (category: string) => void;
-}) {
-    return (
-        <div className="col-start-1 row-start-2">
-            <details className="dropdown dropdown-start w-full md:dropdown-end">
-                <summary role="button" className="btn w-full md:w-auto">
-                    {selectedCategory}
-                </summary>
-                <ul
-                    tabIndex={0}
-                    className="max-h-80 overflow-y-auto dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow"
-                >
-                    {categories.map(category => (
-                        <li key={`category-${category}`}>
-                            <button
-                                type="button"
-                                className="w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                                onClick={event => {
-                                    setSelectedCategory(category);
-                                    event.currentTarget
-                                        .closest("details")
-                                        ?.removeAttribute("open");
-                                }}
-                            >
-                                {category}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </details>
-        </div>
-    );
-}
-
-type AuctionControlsProps = InputProps & {
-    selectedCategory: string;
-    setSelectedCategory: (category: string) => void;
+type AuctionControlsProps = SearchInputProps & {
     loading: boolean;
-    canShare: boolean;
-    sharing: boolean;
-    feedback: AuctionUrlFeedback | null;
-    onShare: () => void;
-    optionFilters: AuctionOptionFilters;
-    onApplyOptionFilters: (filters: AuctionOptionFilters) => void;
-    onChangeOptionFilters: (filters: AuctionOptionFilters) => void;
+    /** Price context shown under the input. */
+    children?: React.ReactNode;
+    onReset: () => void;
 };
 
-function AuctionFeedback({
+/** The search row: an item name, the search button, and what the search is worth. */
+export function AuctionControls(props: AuctionControlsProps) {
+    return (
+        <form
+            role="search"
+            aria-label="경매장 검색"
+            className="min-w-0"
+            onSubmit={event => {
+                event.preventDefault();
+                props.onSearch(props.searchTerm);
+            }}
+        >
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1">
+                <SearchInput {...props} />
+                <button
+                    type="submit"
+                    className={`${BUTTON} min-w-24 gap-1`}
+                    aria-busy={props.loading}
+                >
+                    {props.loading && (
+                        <Loader
+                            className="h-4 w-4 animate-spin"
+                            aria-hidden="true"
+                        />
+                    )}
+                    찾기
+                </button>
+                <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-4 px-1 text-sm">
+                    {props.children}
+                </div>
+                <button
+                    type="button"
+                    className={BUTTON}
+                    onClick={props.onReset}
+                >
+                    검색 초기화
+                </button>
+            </div>
+        </form>
+    );
+}
+
+export function AuctionShareButton({
+    canShare,
+    sharing,
+    onShare,
+}: {
+    canShare: boolean;
+    sharing: boolean;
+    onShare: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            className={`${BUTTON} min-h-9 gap-1 text-sm`}
+            disabled={!canShare || sharing}
+            onClick={onShare}
+        >
+            {sharing ? (
+                <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+            )}
+            {sharing ? "공유 중" : "검색 공유"}
+        </button>
+    );
+}
+
+export function AuctionFeedback({
     feedback,
 }: {
     feedback: AuctionUrlFeedback | null;
@@ -176,59 +232,11 @@ function AuctionFeedback({
               : "alert-info";
     return (
         <div
-            className={`alert ${kindClass} ${feedback.toast ? "fixed top-4 right-4 z-50 w-auto max-w-[calc(100vw-2rem)] shadow-lg" : "mt-2"}`}
+            className={`alert ${kindClass} ${feedback.toast ? "fixed top-4 right-4 z-50 w-auto max-w-[calc(100vw-2rem)] shadow-lg" : "m-2 mt-0 md:m-3 md:mt-0"}`}
             role={feedback.kind === "error" ? "alert" : "status"}
             aria-live={feedback.kind === "error" ? undefined : "polite"}
         >
             <span>{feedback.message}</span>
-        </div>
-    );
-}
-
-/**
- * Renders auction search controls with autocomplete, search submission, category selection, and loading feedback.
- *
- * @param props - The search, category, loading, and suggestion state used by the controls
- */
-export function AuctionControls(props: AuctionControlsProps) {
-    const filterFormId = useId();
-    return (
-        <div className="mb-2">
-            <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] gap-2 md:flex md:flex-row">
-                <SuggestionInput {...props} />
-                <button
-                    type="submit"
-                    form={filterFormId}
-                    className="btn btn-outline col-start-2 row-start-2 w-auto"
-                >
-                    {props.loading ? (
-                        <Loader className="animate-spin" />
-                    ) : (
-                        "검색"
-                    )}
-                </button>
-                <button
-                    type="button"
-                    className="btn btn-outline col-start-3 row-start-2 w-auto"
-                    disabled={!props.canShare || props.sharing}
-                    onClick={props.onShare}
-                >
-                    {props.sharing ? (
-                        <Loader className="animate-spin" aria-hidden="true" />
-                    ) : (
-                        <Share2 aria-hidden="true" />
-                    )}
-                    {props.sharing ? "공유 중" : "검색 공유"}
-                </button>
-                <CategoryDropdown {...props} />
-            </div>
-            <AuctionOptionControls
-                formId={filterFormId}
-                filters={props.optionFilters}
-                onApply={props.onApplyOptionFilters}
-                onChange={props.onChangeOptionFilters}
-            />
-            <AuctionFeedback feedback={props.feedback} />
         </div>
     );
 }

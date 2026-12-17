@@ -2,7 +2,13 @@
 
 import { Suspense, useRef, useState } from "react";
 
-import { AuctionControls } from "@/app/auction/auction-controls";
+import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
+import {
+    AuctionControls,
+    AuctionFeedback,
+    AuctionShareButton,
+} from "@/app/auction/auction-controls";
+import { AuctionOptionControls } from "@/app/auction/auction-option-controls";
 import {
     AuctionPresetsDialog,
     AuctionPresetToolbar,
@@ -11,6 +17,7 @@ import {
     AuctionResults,
     ItemOptionsDialog,
 } from "@/app/auction/auction-results";
+import { COLUMNS, FRAME } from "@/app/auction/auction-styles";
 import {
     FavoritesDialog,
     FavoriteToolbar,
@@ -58,7 +65,9 @@ type AuctionViewProps = {
     activeSearch: AuctionUrlSearch | null;
     comparison: ComparisonSelection;
     setSearchTerm: (value: string) => void;
-    setSelectedCategory: (value: string) => void;
+    onSearch: (itemName: string) => void;
+    onSelectCategory: (category: string) => void;
+    onReset: () => void;
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
     onApplyOptionFilters: (filters: AuctionOptionFilters) => void;
     onChangeOptionFilters: (filters: AuctionOptionFilters) => void;
@@ -83,33 +92,47 @@ type AuctionViewProps = {
  */
 function AuctionPageView(props: AuctionViewProps) {
     return (
-        <div className="flex min-h-screen flex-col items-center justify-start p-4 md:p-6">
-            <div className="w-full max-w-4xl flex-grow rounded-lg p-0 md:p-6">
-                <h1 className="text-2xl font-bold">
-                    마비노기 경매장 시세 조회
-                </h1>
-                <p className="mt-2 mb-6 text-base-content/70">
-                    아이템명·카테고리·세부 옵션으로 현재 매물을 검색하고 최근
-                    거래가와 비교하세요.
-                </p>
-                <div className="mb-2 flex flex-wrap gap-2 md:flex-nowrap">
-                    <FavoriteToolbar
-                        addButtonText={props.favorites.addButtonText}
-                        onAdd={() =>
-                            props.favorites.add(
-                                props.searchTerm,
-                                props.selectedCategory
-                            )
-                        }
-                        onShow={() => props.onShowFavorites(true)}
-                        showButtonRef={props.favoritesTriggerRef}
-                    />
-                    <AuctionPresetToolbar
-                        onShow={() => props.onShowPresets(true)}
-                        triggerRef={props.presetsTriggerRef}
+        <div className="mx-auto max-w-[160rem] px-2 py-4 md:px-6 md:py-6">
+            <div className={`bg-base-100 shadow-xl ${FRAME}`}>
+                <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-content/20 px-4 py-2">
+                    <h1 className="mr-auto font-bold">
+                        <span aria-hidden="true">⚖</span> 경매장
+                    </h1>
+                    {props.auction.refreshedAt && (
+                        <p className="text-sm text-base-content/70">
+                            게임 데이터는 평균 10분 뒤 반영됩니다.
+                        </p>
+                    )}
+                    <AuctionShareButton {...props} />
+                </header>
+                <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
+                    <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
+                        <FavoriteToolbar
+                            addButtonText={props.favorites.addButtonText}
+                            onAdd={() =>
+                                props.favorites.add(
+                                    props.searchTerm,
+                                    props.selectedCategory
+                                )
+                            }
+                            onShow={() => props.onShowFavorites(true)}
+                            showButtonRef={props.favoritesTriggerRef}
+                        />
+                        <AuctionPresetToolbar
+                            onShow={() => props.onShowPresets(true)}
+                            triggerRef={props.presetsTriggerRef}
+                        />
+                    </div>
+                    <AuctionControls {...props} loading={props.searchLoading} />
+                </div>
+                <AuctionFeedback feedback={props.feedback} />
+                <div className="px-2 pb-2 md:px-3 md:pb-3">
+                    <AuctionOptionControls
+                        filters={props.optionFilters}
+                        onApply={props.onApplyOptionFilters}
+                        onChange={props.onChangeOptionFilters}
                     />
                 </div>
-                <AuctionControls {...props} loading={props.searchLoading} />
                 {props.showFavorites && (
                     <FavoritesDialog
                         favorites={props.favorites.favorites}
@@ -128,20 +151,30 @@ function AuctionPageView(props: AuctionViewProps) {
                         triggerRef={props.presetsTriggerRef}
                     />
                 )}
-                <AuctionResults
-                    {...props.auction}
-                    currentPage={props.currentPage}
-                    setCurrentPage={props.setCurrentPage}
-                    onSort={props.auction.sortByPrice}
-                    onItemClick={props.onOpenItem}
-                    comparisonItems={props.comparison.items}
-                    comparisonNotice={props.comparison.notice}
-                    onToggleComparison={props.onToggleComparison}
-                    onRemoveComparison={props.onRemoveComparison}
-                    onClearComparison={props.onClearComparison}
-                    recentSales={props.recentSales}
-                    optionFilters={props.optionFilters}
-                />
+                <div
+                    className={`grid border-t border-base-content/20 ${COLUMNS}`}
+                >
+                    <AuctionCategoryTree
+                        selected={props.selectedCategory}
+                        onSelect={props.onSelectCategory}
+                    />
+                    <div className="min-w-0 p-2 md:min-h-[38rem] xl:col-span-2">
+                        <AuctionResults
+                            {...props.auction}
+                            currentPage={props.currentPage}
+                            setCurrentPage={props.setCurrentPage}
+                            onSort={props.auction.sortByPrice}
+                            onItemClick={props.onOpenItem}
+                            comparisonItems={props.comparison.items}
+                            comparisonNotice={props.comparison.notice}
+                            onToggleComparison={props.onToggleComparison}
+                            onRemoveComparison={props.onRemoveComparison}
+                            onClearComparison={props.onClearComparison}
+                            recentSales={props.recentSales}
+                            optionFilters={props.optionFilters}
+                        />
+                    </div>
+                </div>
                 {props.openItem && (
                     <ItemOptionsDialog
                         item={props.openItem}
@@ -192,6 +225,20 @@ function useAuctionSearchLifecycle(props: AuctionSearchLifecycleProps) {
         urlState.commit(favorite.itemName, favorite.category, optionFilters);
         props.setShowFavorites(false);
     };
+    const search = (itemName: string, category: string) =>
+        urlState.commit(itemName, category, optionFilters);
+    /** Lists a category at once. Relic, echostone and totem conditions name their own target. */
+    const selectCategory = (category: string) => {
+        if (category === categories[0]) {
+            props.setSelectedCategory(category);
+            return;
+        }
+        const filters = { ...optionFilters };
+        delete filters.echostone;
+        delete filters.murias;
+        delete filters.totem;
+        urlState.commit("", category, filters);
+    };
     const changeOptionFilters = (filters: AuctionOptionFilters) => {
         if (!urlState.search) return;
         urlState.commit(
@@ -205,6 +252,8 @@ function useAuctionSearchLifecycle(props: AuctionSearchLifecycleProps) {
         changeOptionFilters,
         optionFilters,
         recentSales,
+        search,
+        selectCategory,
         selectFavorite,
         urlState,
     };
@@ -232,6 +281,8 @@ function AuctionPageContent() {
         changeOptionFilters,
         optionFilters,
         recentSales,
+        search,
+        selectCategory,
         selectFavorite,
         urlState,
     } = useAuctionSearchLifecycle({
@@ -269,7 +320,13 @@ function AuctionPageContent() {
             activeSearch={urlState.canShare ? urlState.search : null}
             favoritesTriggerRef={favoritesTriggerRef}
             presetsTriggerRef={presetsTriggerRef}
-            {...{ setSearchTerm, setSelectedCategory, setCurrentPage }}
+            {...{ setSearchTerm, setCurrentPage }}
+            onSearch={itemName => {
+                suggestions.dismiss();
+                search(itemName, selectedCategory);
+            }}
+            onSelectCategory={selectCategory}
+            onReset={urlState.reset}
             onApplyOptionFilters={filters =>
                 urlState.commit(searchTerm, selectedCategory, filters)
             }
