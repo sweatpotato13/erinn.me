@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { ItemIcon } from "@/app/auction/auction-item-detail";
 import { AuctionPrice } from "@/app/auction/auction-price";
-import { FIELD } from "@/app/auction/auction-styles";
+import { BUTTON, FIELD } from "@/app/auction/auction-styles";
 import type { AuctionItem } from "@/app/auction/types";
 import type {
     AuctionSearchModel,
@@ -192,7 +192,14 @@ function BaseItemSelect({
 type AuctionResultsProps = SortProps &
     Pick<
         AuctionSearchModel,
-        "baseItemName" | "itemCounts" | "loadedItemCount" | "optionEvaluation"
+        | "baseItemName"
+        | "itemCounts"
+        | "loadedItemCount"
+        | "optionEvaluation"
+        | "canLoadMore"
+        | "loadingMore"
+        | "loadMoreFailed"
+        | "loadMore"
     > & {
         /** The current page of listings. */
         pageItems: AuctionItem[];
@@ -220,6 +227,54 @@ function OptionEvaluationNotice({
     );
 }
 
+function LoadMore({
+    loadedItemCount,
+    canLoadMore,
+    loadingMore,
+    loadMoreFailed,
+    loadMore,
+}: AuctionResultsProps) {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    useLayoutEffect(() => {
+        const button = buttonRef.current;
+        // The last batch removes the button; hand its focus to the listings.
+        return () => {
+            if (button && document.activeElement === button)
+                document
+                    .getElementById("auction-listings")
+                    ?.focus({ preventScroll: true });
+        };
+    }, [canLoadMore]);
+    if (!canLoadMore) return null;
+    return (
+        <div className="flex flex-wrap items-center gap-2 p-2 text-sm">
+            <p>
+                매물이 더 있습니다. 지금은{" "}
+                {loadedItemCount.toLocaleString("ko-KR")}개까지 불러왔습니다.
+            </p>
+            <button
+                ref={buttonRef}
+                type="button"
+                className={BUTTON}
+                // Not `disabled`, which would drop the keyboard focus.
+                aria-disabled={loadingMore}
+                onClick={() => void loadMore()}
+            >
+                {loadingMore
+                    ? "불러오는 중"
+                    : loadMoreFailed
+                      ? "다시 시도"
+                      : "더 불러오기"}
+            </button>
+            {loadMoreFailed && (
+                <p role="alert" className="text-error">
+                    매물을 더 불러오지 못했습니다.
+                </p>
+            )}
+        </div>
+    );
+}
+
 /** The listings table, or `children` (a status message) while nothing is loaded. */
 export function AuctionResults(props: AuctionResultsProps) {
     const { pageItems, itemCounts, children } = props;
@@ -231,6 +286,7 @@ export function AuctionResults(props: AuctionResultsProps) {
             className="min-w-0 scroll-mt-20 outline-none md:min-h-[38rem]"
         >
             <OptionEvaluationNotice {...props} />
+            <LoadMore {...props} />
             {children ?? (
                 <>
                     {!props.baseItemName &&

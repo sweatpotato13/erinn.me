@@ -787,6 +787,125 @@ describe("useAuctionSearch", () => {
         expect(result.current.loading).toBe(false);
     });
 
+    describe("loading more listings", () => {
+        function page(items: AuctionItem[], nextCursor: string | null) {
+            return {
+                ok: true,
+                json: () =>
+                    Promise.resolve({
+                        items,
+                        hasMore: nextCursor !== null,
+                        nextCursor,
+                        searchMode: "fallback",
+                    }),
+            } as Response;
+        }
+
+        async function searchPartly(...later: Array<Response | Error>) {
+            const fetchMock = jest
+                .fn()
+                .mockResolvedValueOnce(page([item("검", 300)], "둘째"));
+            for (const result of later)
+                if (result instanceof Error)
+                    fetchMock.mockRejectedValueOnce(result);
+                else fetchMock.mockResolvedValueOnce(result);
+            global.fetch = fetchMock;
+            const hook = renderHook(() => useAuctionSearch());
+            await act(() =>
+                hook.result.current.search(
+                    "검",
+                    categories[0],
+                    {},
+                    {
+                        price: { max: 500 },
+                    }
+                )
+            );
+            return { ...hook, fetchMock };
+        }
+
+        it("adds the next listings and keeps the loaded ones and the ranges", async () => {
+            const { result, fetchMock } = await searchPartly(
+                page([item("검", 100), item("검", 900)], null)
+            );
+            const [loaded] = result.current.items;
+            expect(result.current.canLoadMore).toBe(true);
+            await act(() => result.current.loadMore());
+
+            const { searchParams } = new URL(
+                fetchMock.mock.calls[1][0],
+                "https://erinn.me"
+            );
+            expect(Object.fromEntries(searchParams)).toEqual({
+                keyword: "검",
+                cursor: "둘째",
+                search_mode: "fallback",
+            });
+            expect(
+                result.current.items.map(
+                    listing => listing.auction_price_per_unit
+                )
+            ).toEqual([100, 300]);
+            expect(result.current.items[1]).toBe(loaded);
+            expect(result.current.loadedItemCount).toBe(3);
+            expect(result.current.summary).toMatchObject({
+                lowestUnitPrice: 100,
+                listingCount: 3,
+            });
+            expect(
+                new Set(result.current.items.map(({ listingId }) => listingId))
+            ).toHaveProperty("size", 2);
+            expect(result.current.hasMore).toBe(false);
+            expect(result.current.canLoadMore).toBe(false);
+        });
+
+        it.each([
+            ["a failed request", new Error("offline")],
+            ["a repeated cursor", page([item("검", 100)], "둘째")],
+        ])("keeps the results after %s and can retry", async (_name, bad) => {
+            jest.spyOn(console, "error").mockImplementation();
+            const { result } = await searchPartly(
+                bad,
+                page([item("검", 200)], null)
+            );
+            await act(() => result.current.loadMore());
+            expect(result.current.loadMoreFailed).toBe(true);
+            expect(result.current.errorMessage).toBeNull();
+            expect(result.current.loadedItemCount).toBe(1);
+            expect(result.current.hasMore).toBe(true);
+
+            await act(() => result.current.loadMore());
+            expect(result.current.loadMoreFailed).toBe(false);
+            expect(result.current.loadedItemCount).toBe(2);
+        });
+
+        it("drops the pending listings when another search starts", async () => {
+            const { result, fetchMock } = await searchPartly();
+            const pending = deferred<Response>();
+            fetchMock
+                .mockReturnValueOnce(pending.promise)
+                .mockResolvedValueOnce(response([item("활", 10)]));
+            let more!: Promise<void>;
+            act(() => void (more = result.current.loadMore()));
+            expect(result.current.loadingMore).toBe(true);
+            expect(result.current.items).toHaveLength(1);
+            // A second press while one is pending must not request again.
+            await act(() => result.current.loadMore());
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+
+            await act(() => result.current.search("활", categories[0]));
+            expect(fetchMock.mock.calls[1][1].signal.aborted).toBe(true);
+            await act(async () => {
+                pending.resolve(page([item("검", 1)], null));
+                await more;
+            });
+            expect(
+                result.current.items.map(({ item_name }) => item_name)
+            ).toEqual(["활"]);
+            expect(result.current.loadingMore).toBe(false);
+        });
+    });
+
     it("aborts the active request on unmount", () => {
         global.fetch = jest.fn(() => new Promise(() => undefined));
         const { result, unmount } = renderHook(() => useAuctionSearch());
@@ -1591,6 +1710,10 @@ describe("AuctionResults", () => {
         itemCounts: [["아이템", 2]] as Array<[string, number]>,
         loadedItemCount: 2,
         optionEvaluation: null,
+        canLoadMore: false,
+        loadingMore: false,
+        loadMoreFailed: false,
+        loadMore: jest.fn(() => Promise.resolve()),
         pageItems: [] as AuctionItem[],
         currentItem: null,
         comparisonItems: [],
@@ -1674,6 +1797,28 @@ describe("AuctionResults", () => {
         ]);
         rerender(<AuctionResults {...props} canSelectItem={false} />);
         expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    });
+
+    it("offers the remaining listings and a retry", async () => {
+        const user = userEvent.setup();
+        const props = {
+            ...baseProps,
+            loadedItemCount: 2500,
+            canLoadMore: true,
+        };
+        const { rerender } = render(<AuctionResults {...props} />);
+        expect(
+            screen.getByText(/매물이 더 있습니다. 지금은 2,500개까지/)
+        ).toBeVisible();
+        const button = screen.getByRole("button", { name: "더 불러오기" });
+        await user.click(button);
+        expect(baseProps.loadMore).toHaveBeenCalledTimes(1);
+        expect(button).toHaveFocus();
+        rerender(<AuctionResults {...props} loadMoreFailed />);
+        expect(screen.getByRole("alert")).toHaveTextContent(
+            "매물을 더 불러오지 못했습니다."
+        );
+        expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
     });
 
     it("explains listings whose options could not be judged", () => {
