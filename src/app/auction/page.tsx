@@ -464,8 +464,9 @@ function AuctionPageContent() {
             {model.openWindow === "register" && (
                 <FavoriteRegisterWindow
                     favorites={model.favorites}
-                    // What "찾기" would search now, with target items resolved.
+                    // The shown search, or the typed one before any search.
                     search={
+                        model.activeSearch ??
                         setAuctionSearchUrl(new URL(window.location.href), {
                             itemName: model.searchTerm,
                             category: model.selectedCategory,

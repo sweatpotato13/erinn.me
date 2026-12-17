@@ -229,7 +229,6 @@ function OptionEvaluationNotice({
 
 function LoadMore({
     loadedItemCount,
-    canLoadMore,
     loadingMore,
     loadMoreFailed,
     loadMore,
@@ -237,15 +236,14 @@ function LoadMore({
     const buttonRef = useRef<HTMLButtonElement>(null);
     useLayoutEffect(() => {
         const button = buttonRef.current;
-        // The last batch removes the button; hand its focus to the listings.
+        // The last batch removes this; hand its focus to the listings.
         return () => {
             if (button && document.activeElement === button)
                 document
                     .getElementById("auction-listings")
                     ?.focus({ preventScroll: true });
         };
-    }, [canLoadMore]);
-    if (!canLoadMore) return null;
+    }, []);
     return (
         <div className="flex flex-wrap items-center gap-2 p-2 text-sm">
             <p>
@@ -286,7 +284,7 @@ export function AuctionResults(props: AuctionResultsProps) {
             className="min-w-0 scroll-mt-20 outline-none md:min-h-[38rem]"
         >
             <OptionEvaluationNotice {...props} />
-            <LoadMore {...props} />
+            {props.canLoadMore && <LoadMore {...props} />}
             {children ?? (
                 <>
                     {!props.baseItemName &&

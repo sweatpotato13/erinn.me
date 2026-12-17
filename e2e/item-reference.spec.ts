@@ -19,13 +19,12 @@ test("selects a real snapshot suggestion and preserves its exact auction query",
         });
     });
     await page.goto("/auction", { waitUntil: "networkidle" });
-    const input = page.getByPlaceholder("아이템명");
+    const input = page.getByPlaceholder("아이템 이름을 입력하세요.");
     await input.fill("가을빛 포도나무");
-    const suggestion = page.getByRole("button", { name, exact: true });
+    const suggestion = page.getByRole("option", { name, exact: true });
     await expect(suggestion).toHaveCount(1);
     await suggestion.click();
     await expect(input).toHaveValue(name);
-    await page.getByRole("button", { name: "검색", exact: true }).click();
     await expect
         .poll(() => new URL(page.url()).searchParams.get("q"))
         .toBe(name);
