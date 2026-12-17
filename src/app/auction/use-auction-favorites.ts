@@ -13,18 +13,21 @@ import {
     normalizeOptionText,
 } from "@/lib/auction-options";
 
-export const AUCTION_PRESETS_KEY = "auctionOptionPresets";
-export const MAX_AUCTION_PRESETS = 20;
-export const MAX_PRESET_NAME_LENGTH = 50;
+export const FAVORITES_KEY = "auctionFavorites";
+/** Read once to fill `FAVORITES_KEY`, and never changed. */
+const OLD_PRESETS_KEY = "auctionOptionPresets";
+const OLD_FAVORITES_KEY = "favorites";
+export const MAX_FAVORITES = 40;
+export const MAX_FAVORITE_NAME_LENGTH = 50;
 
-export type AuctionPreset = {
+export type AuctionFavorite = {
     name: string;
     itemName: string;
     category: string;
     optionFilters: Record<string, unknown>;
 };
 
-export type PresetOperationResult = {
+export type FavoriteOperationResult = {
     success: boolean;
     kind: "success" | "warning" | "error";
     message: string;
@@ -46,7 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-export function normalizePresetName(name: string) {
+export function normalizeFavoriteName(name: string) {
     return normalizeOptionText(name);
 }
 
@@ -58,14 +61,15 @@ function parseBaseSearch(itemName: string, category: string) {
     return parsed.invalid ? null : parsed.search;
 }
 
-export function parseStoredAuctionPresets(value: string | null) {
-    if (!value) return { presets: [] as AuctionPreset[], discardedCount: 0 };
+export function parseStoredFavorites(value: string | null) {
+    if (!value)
+        return { favorites: [] as AuctionFavorite[], discardedCount: 0 };
     try {
         const parsed: unknown = JSON.parse(value);
         if (!Array.isArray(parsed)) {
-            return { presets: [] as AuctionPreset[], discardedCount: 1 };
+            return { favorites: [] as AuctionFavorite[], discardedCount: 1 };
         }
-        const presets: AuctionPreset[] = [];
+        const favorites: AuctionFavorite[] = [];
         const names = new Set<string>();
         let discardedCount = 0;
         for (const item of parsed) {
@@ -79,43 +83,92 @@ export function parseStoredAuctionPresets(value: string | null) {
                 discardedCount++;
                 continue;
             }
-            const name = normalizePresetName(item.name);
+            const name = normalizeFavoriteName(item.name);
             const search = parseBaseSearch(item.itemName, item.category);
             if (
                 !name ||
-                name.length > MAX_PRESET_NAME_LENGTH ||
+                name.length > MAX_FAVORITE_NAME_LENGTH ||
                 !search ||
                 names.has(name) ||
-                presets.length >= MAX_AUCTION_PRESETS
+                favorites.length >= MAX_FAVORITES
             ) {
                 discardedCount++;
                 continue;
             }
             names.add(name);
-            presets.push({
+            favorites.push({
                 name,
                 itemName: search.itemName,
                 category: search.category,
                 optionFilters: { ...item.optionFilters },
             });
         }
-        return { presets, discardedCount };
+        return { favorites, discardedCount };
     } catch {
-        return { presets: [] as AuctionPreset[], discardedCount: 1 };
+        return { favorites: [] as AuctionFavorite[], discardedCount: 1 };
     }
 }
 
-export function prepareAuctionPresetSearch(preset: AuctionPreset) {
+function parseOldFavorites(value: string | null) {
+    try {
+        const parsed: unknown = JSON.parse(value ?? "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed.flatMap(item => {
+            if (!isRecord(item) || typeof item.itemName !== "string") return [];
+            const search =
+                parseBaseSearch(item.itemName, String(item.category)) ??
+                parseBaseSearch(item.itemName, categories[0]);
+            return search ? [search] : [];
+        });
+    } catch {
+        return [];
+    }
+}
+
+function getFreeName(itemName: string, favorites: AuctionFavorite[]) {
+    const base = normalizeFavoriteName(itemName);
+    for (let number = 1; ; number++) {
+        const suffix = number === 1 ? "" : ` ${number}`;
+        const name = `${base.slice(0, MAX_FAVORITE_NAME_LENGTH - suffix.length).trim()}${suffix}`;
+        if (favorites.every(favorite => favorite.name !== name)) return name;
+    }
+}
+
+/** The earlier search presets, then the name-only favourites that add something. */
+export function mergeOldFavorites(
+    storedPresets: string | null,
+    storedFavorites: string | null
+) {
+    const { favorites, discardedCount } = parseStoredFavorites(storedPresets);
+    for (const { itemName, category } of parseOldFavorites(storedFavorites)) {
+        const known = favorites.some(
+            favorite =>
+                favorite.itemName === itemName &&
+                favorite.category === category &&
+                Object.keys(favorite.optionFilters).length === 0
+        );
+        if (!known)
+            favorites.push({
+                name: getFreeName(itemName || category, favorites),
+                itemName,
+                category,
+                optionFilters: {},
+            });
+    }
+    return { favorites, discardedCount };
+}
+
+export function prepareFavoriteSearch(favorite: AuctionFavorite) {
     const optionFilters: AuctionOptionFilters = {};
     const unsupportedConditions: string[] = [];
     const reforgeConflict =
-        Object.hasOwn(preset.optionFilters, "reforge") &&
-        Object.hasOwn(preset.optionFilters, "reforges");
+        Object.hasOwn(favorite.optionFilters, "reforge") &&
+        Object.hasOwn(favorite.optionFilters, "reforges");
     if (reforgeConflict)
         unsupportedConditions.push(
             "구형 세공 조건과 새 세공 조건이 함께 저장되어 있습니다."
         );
-    for (const [key, value] of Object.entries(preset.optionFilters)) {
+    for (const [key, value] of Object.entries(favorite.optionFilters)) {
         if (reforgeConflict && (key === "reforge" || key === "reforges"))
             continue;
         if (!Object.hasOwn(FILTER_LABELS, key)) {
@@ -149,8 +202,8 @@ export function prepareAuctionPresetSearch(preset: AuctionPreset) {
         );
     return {
         search: {
-            itemName: preset.itemName,
-            category: preset.category,
+            itemName: favorite.itemName,
+            category: favorite.category,
             optionFilters: complete.success ? complete.data : {},
         } satisfies AuctionUrlSearch,
         unsupportedConditions,
@@ -158,19 +211,19 @@ export function prepareAuctionPresetSearch(preset: AuctionPreset) {
 }
 
 function validateName(name: string) {
-    const normalized = normalizePresetName(name);
+    const normalized = normalizeFavoriteName(name);
     if (!normalized)
-        return { name: normalized, error: "프리셋 이름을 입력해주세요." };
-    if (normalized.length > MAX_PRESET_NAME_LENGTH) {
+        return { name: normalized, error: "즐겨찾기 이름을 입력해주세요." };
+    if (normalized.length > MAX_FAVORITE_NAME_LENGTH) {
         return {
             name: normalized,
-            error: `프리셋 이름은 ${MAX_PRESET_NAME_LENGTH}자 이하여야 합니다.`,
+            error: `즐겨찾기 이름은 ${MAX_FAVORITE_NAME_LENGTH}자 이하여야 합니다.`,
         };
     }
     return { name: normalized, error: null };
 }
 
-function result(action: string, persisted: boolean): PresetOperationResult {
+function result(action: string, persisted: boolean): FavoriteOperationResult {
     return persisted
         ? { success: true, kind: "success", message: `${action}했습니다.` }
         : {
@@ -180,32 +233,38 @@ function result(action: string, persisted: boolean): PresetOperationResult {
           };
 }
 
-export function useAuctionPresets() {
-    const [presets, setPresets] = useState<AuctionPreset[]>([]);
+export function useAuctionFavorites() {
+    const [favorites, setFavorites] = useState<AuctionFavorite[]>([]);
     const [storageWarning, setStorageWarning] = useState<string | null>(null);
 
     useEffect(() => {
         try {
-            const parsed = parseStoredAuctionPresets(
-                localStorage.getItem(AUCTION_PRESETS_KEY)
-            );
-            setPresets(parsed.presets);
-            if (parsed.discardedCount > 0) {
+            const stored = localStorage.getItem(FAVORITES_KEY);
+            const { favorites, discardedCount } =
+                stored === null
+                    ? mergeOldFavorites(
+                          localStorage.getItem(OLD_PRESETS_KEY),
+                          localStorage.getItem(OLD_FAVORITES_KEY)
+                      )
+                    : parseStoredFavorites(stored);
+            setFavorites(favorites);
+            if (discardedCount > 0)
                 setStorageWarning(
-                    `읽을 수 없는 저장 프리셋 ${parsed.discardedCount}개를 제외했습니다.`
+                    `읽을 수 없는 즐겨찾기 ${discardedCount}개를 제외했습니다.`
                 );
-            }
+            if (stored === null && favorites.length > 0)
+                localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
         } catch {
             setStorageWarning(
-                "브라우저 저장소를 사용할 수 없어 프리셋을 현재 페이지에서만 관리합니다."
+                "브라우저 저장소를 사용할 수 없어 즐겨찾기를 현재 페이지에서만 관리합니다."
             );
         }
     }, []);
 
-    const save = (next: AuctionPreset[]) => {
-        setPresets(next);
+    const save = (next: AuctionFavorite[]) => {
+        setFavorites(next);
         try {
-            localStorage.setItem(AUCTION_PRESETS_KEY, JSON.stringify(next));
+            localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
             setStorageWarning(null);
             return true;
         } catch {
@@ -219,28 +278,28 @@ export function useAuctionPresets() {
     const add = (
         rawName: string,
         activeSearch: AuctionUrlSearch | null
-    ): PresetOperationResult => {
+    ): FavoriteOperationResult => {
         if (!activeSearch) {
             return {
                 success: false,
                 kind: "error",
-                message: "먼저 저장할 경매 검색을 실행해주세요.",
+                message: "아이템 이름이나 카테고리를 먼저 정해주세요.",
             };
         }
         const { name, error } = validateName(rawName);
         if (error) return { success: false, kind: "error", message: error };
-        if (presets.some(preset => preset.name === name)) {
+        if (favorites.some(favorite => favorite.name === name)) {
             return {
                 success: false,
                 kind: "error",
-                message: "같은 이름의 프리셋이 이미 있습니다.",
+                message: "같은 이름의 즐겨찾기가 이미 있습니다.",
             };
         }
-        if (presets.length >= MAX_AUCTION_PRESETS) {
+        if (favorites.length >= MAX_FAVORITES) {
             return {
                 success: false,
                 kind: "error",
-                message: `프리셋은 최대 ${MAX_AUCTION_PRESETS}개까지 저장할 수 있습니다.`,
+                message: `즐겨찾기는 최대 ${MAX_FAVORITES}개까지 저장할 수 있습니다.`,
             };
         }
         const baseSearch = parseBaseSearch(
@@ -258,9 +317,9 @@ export function useAuctionPresets() {
             };
         }
         return result(
-            "프리셋을 저장",
+            "즐겨찾기를 저장",
             save([
-                ...presets,
+                ...favorites,
                 {
                     name,
                     itemName: baseSearch.itemName,
@@ -274,56 +333,58 @@ export function useAuctionPresets() {
     const rename = (
         currentName: string,
         rawName: string
-    ): PresetOperationResult => {
+    ): FavoriteOperationResult => {
         const { name, error } = validateName(rawName);
         if (error) return { success: false, kind: "error", message: error };
-        if (!presets.some(preset => preset.name === currentName)) {
+        if (!favorites.some(favorite => favorite.name === currentName)) {
             return {
                 success: false,
                 kind: "error",
-                message: "이름을 바꿀 프리셋을 찾지 못했습니다.",
+                message: "이름을 바꿀 즐겨찾기를 찾지 못했습니다.",
             };
         }
         if (
             name !== currentName &&
-            presets.some(preset => preset.name === name)
+            favorites.some(favorite => favorite.name === name)
         ) {
             return {
                 success: false,
                 kind: "error",
-                message: "같은 이름의 프리셋이 이미 있습니다.",
+                message: "같은 이름의 즐겨찾기가 이미 있습니다.",
             };
         }
         if (name === currentName) {
             return {
                 success: true,
                 kind: "success",
-                message: "프리셋 이름이 같습니다.",
+                message: "즐겨찾기 이름이 같습니다.",
             };
         }
         return result(
-            "프리셋 이름을 변경",
+            "즐겨찾기 이름을 변경",
             save(
-                presets.map(preset =>
-                    preset.name === currentName ? { ...preset, name } : preset
+                favorites.map(favorite =>
+                    favorite.name === currentName
+                        ? { ...favorite, name }
+                        : favorite
                 )
             )
         );
     };
 
-    const remove = (name: string): PresetOperationResult => {
-        if (!presets.some(preset => preset.name === name)) {
+    const remove = (name: string): FavoriteOperationResult => {
+        if (!favorites.some(favorite => favorite.name === name)) {
             return {
                 success: false,
                 kind: "error",
-                message: "삭제할 프리셋을 찾지 못했습니다.",
+                message: "삭제할 즐겨찾기를 찾지 못했습니다.",
             };
         }
         return result(
-            "프리셋을 삭제",
-            save(presets.filter(preset => preset.name !== name))
+            "즐겨찾기를 삭제",
+            save(favorites.filter(favorite => favorite.name !== name))
         );
     };
 
-    return { presets, storageWarning, add, rename, remove };
+    return { favorites, storageWarning, add, rename, remove };
 }

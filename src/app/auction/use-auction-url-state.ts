@@ -188,6 +188,7 @@ export function useAuctionUrlState(
         canShare,
         commit,
         feedback,
+        notify: setFeedback,
         reset,
         search: parsed.search,
         share,

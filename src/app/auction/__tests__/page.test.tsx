@@ -8,7 +8,7 @@ import {
     within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
 import {
@@ -19,10 +19,6 @@ import { ItemDetailWindow } from "@/app/auction/auction-item-detail";
 import { AuctionMarketLine } from "@/app/auction/auction-market-line";
 import { AuctionResults } from "@/app/auction/auction-results";
 import { AuctionStatus } from "@/app/auction/auction-status";
-import {
-    FavoritesDialog,
-    FavoriteToolbar,
-} from "@/app/auction/favorites-dialog";
 import { RecentSalesLauncher } from "@/app/auction/recent-sales";
 import type {
     AuctionItem,
@@ -35,10 +31,6 @@ import {
     useAuctionSearch,
 } from "@/app/auction/use-auction-search";
 import { useAuctionSuggestions } from "@/app/auction/use-auction-suggestions";
-import {
-    parseStoredFavorites,
-    useFavorites,
-} from "@/app/auction/use-favorites";
 import {
     prepareRecentSales,
     useRecentSales,
@@ -145,30 +137,6 @@ function suggestionResponse(suggestions: string[]) {
         json: () => Promise.resolve({ suggestions }),
     } as Response;
 }
-
-describe("parseStoredFavorites", () => {
-    it.each([
-        ["null input", null],
-        ["malformed JSON", "{"],
-        ["non-array JSON", JSON.stringify({ itemName: "검" })],
-        [
-            "an array containing invalid entries",
-            JSON.stringify([{ itemName: "검", category: "무기" }, null]),
-        ],
-    ])("returns an empty array for %s", (_case, value) => {
-        expect(parseStoredFavorites(value)).toEqual([]);
-    });
-
-    it("preserves valid favorites", () => {
-        const favorites = [
-            { itemName: "검", category: "무기" },
-            { itemName: "포션", category: "소모품" },
-        ];
-        expect(parseStoredFavorites(JSON.stringify(favorites))).toEqual(
-            favorites
-        );
-    });
-});
 
 describe("AuctionControls", () => {
     const originalFetch = global.fetch;
@@ -1112,34 +1080,6 @@ describe("useAuctionSuggestions", () => {
     });
 });
 
-describe("useFavorites", () => {
-    afterEach(() => jest.restoreAllMocks());
-
-    it("survives storage read and write failures", () => {
-        jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-            throw new Error("blocked");
-        });
-        jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw new Error("full");
-        });
-        const { result } = renderHook(() => useFavorites());
-        expect(result.current.favorites).toEqual([]);
-        act(() => result.current.add("검", categories[0]));
-        expect(result.current.favorites).toEqual([
-            { itemName: "검", category: categories[0] },
-        ]);
-    });
-
-    it("rejects an empty favorite without persisting it", () => {
-        const alert = jest.spyOn(window, "alert").mockImplementation();
-        const setItem = jest.spyOn(Storage.prototype, "setItem");
-        const { result } = renderHook(() => useFavorites());
-        act(() => result.current.add("", categories[0]));
-        expect(alert).toHaveBeenCalledWith("아이템 이름을 입력해주세요.");
-        expect(setItem).not.toHaveBeenCalled();
-    });
-});
-
 describe("AuctionMarketLine", () => {
     function recentSalesState(
         sales: AuctionSale[],
@@ -1838,30 +1778,6 @@ describe("AuctionStatus", () => {
     });
 });
 
-function FavoritesDialogHarness() {
-    const [open, setOpen] = useState(false);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    return (
-        <>
-            <FavoriteToolbar
-                addButtonText="즐겨찾기 등록"
-                onAdd={jest.fn()}
-                onShow={() => setOpen(true)}
-                showButtonRef={triggerRef}
-            />
-            {open && (
-                <FavoritesDialog
-                    favorites={[{ itemName: "검", category: "무기" }]}
-                    onSelect={jest.fn()}
-                    onRemove={jest.fn()}
-                    onClose={() => setOpen(false)}
-                    triggerRef={triggerRef}
-                />
-            )}
-        </>
-    );
-}
-
 function OptionsDialogHarness({
     options = [
         {
@@ -1906,26 +1822,7 @@ function OptionsDialogHarness({
 }
 
 describe("auction dialogs", () => {
-    it("traps focus, closes on Escape, and restores the favorites trigger", async () => {
-        const user = userEvent.setup();
-        render(<FavoritesDialogHarness />);
-        const trigger = screen.getByRole("button", { name: "즐겨찾기 보기" });
-        await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: "즐겨찾기 목록" });
-        expect(dialog).toHaveAttribute("aria-modal", "true");
-        const favorite = screen.getByRole("button", { name: "검 (무기)" });
-        const close = screen.getByRole("button", { name: "닫기" });
-        expect(favorite).toHaveFocus();
-        await user.tab({ shift: true });
-        expect(close).toHaveFocus();
-        await user.tab();
-        expect(favorite).toHaveFocus();
-        await user.keyboard("{Escape}");
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(trigger).toHaveFocus();
-    });
-
-    it("applies the same focus and Escape behavior to item options", async () => {
+    it("focuses the item detail, closes it on Escape and restores the trigger", async () => {
         const user = userEvent.setup();
         render(<OptionsDialogHarness />);
         const trigger = screen.getByRole("button", { name: "옵션 열기" });
