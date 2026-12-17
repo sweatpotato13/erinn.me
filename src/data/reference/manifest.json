@@ -5,17 +5,17 @@
         "site": "https://prilus.gitlab.io/",
         "region": "kr",
         "language": "kr",
-        "resourceUrl": "https://mabires9.pril.cc/resourcedata/kr/kr_resourcedata.bin.zst",
-        "versionUrl": "https://mabires9.pril.cc/resourceversion/kr/kr_resourceversion.json",
+        "resourceUrl": "https://mabires2.pril.cc/resourcedata/kr/kr_resourcedata.bin.zst",
+        "versionUrl": "https://mabires2.pril.cc/resourceversion/kr/kr_resourceversion.json",
         "decoder": "upstream-playwright-mabidb",
         "assets": [
-            "https://prilus.gitlab.io/assets/index-CYIepNmr.js"
+            "https://prilus.gitlab.io/assets/index-Bwenx2xb.js"
         ]
     },
     "sourceVersion": {
-        "CreatedAt": 1796875285
+        "CreatedAt": 1797474249
     },
-    "collectedAt": "2026-12-10T04:16:15.225Z",
+    "collectedAt": "2026-12-17T03:08:28.978Z",
     "tables": {
         "OghamWordList": {
             "count": 26,
@@ -33,39 +33,39 @@
             "sha256": "17c42c6e0be08c39ec20af9d5c002bc9aad5f85316b64526cc4592d925f217c5"
         },
         "ItemList": {
-            "count": 44051,
-            "bytes": 24189573,
-            "sha256": "a88b055266da0e84fe4519a92edc8ae8f40e3f7ccad916478fd8f1ed9305cf3f"
+            "count": 44057,
+            "bytes": 24192734,
+            "sha256": "51779d11c02ca8d994b4c3ce69492f932d06c9f23e1771aec6de27fd923acc3a"
         },
         "ItemCategoryList": {
-            "count": 8285,
-            "bytes": 3394740,
-            "sha256": "87e74275530ff28da3efb2f435c974613266e6b04639d3e13d3d42cdddb070e9"
+            "count": 8286,
+            "bytes": 3394813,
+            "sha256": "1da724f2a7d0d34a7a575f1064aec83d21a2f7868e55ee6e0dcbeadea1dea971"
         },
         "ItemCategoryGroups": {
             "count": 24,
             "bytes": 479,
-            "sha256": "886485afafe0670f5f7d7e2886a2b4762ba798e8c83a2edfeef3913bc03dc248"
+            "sha256": "2c98adf68c3a6e6a4506a6fda52565a545116248dd3b3ead1cdfe50e105b66a0"
         },
         "OptionSetList": {
             "count": 1771,
             "bytes": 1931649,
-            "sha256": "887131c1e6b4f02527c3509090801f606ff0e8634093b153587a80fa83000737"
+            "sha256": "652df7dbf447ab4066bb5348c9f10a2ff39cf8d4534908e9ddb923b7d5d8fb8b"
         },
         "StringTable": {
-            "count": 227311,
-            "bytes": 28998693,
-            "sha256": "7fbc9fedfff9ad8d6d2c19eae75baf2ae6a711b073d5ae45ac3b755806671f5c"
+            "count": 227329,
+            "bytes": 29007568,
+            "sha256": "b525a86c16c5dda9289b7e0b740f7ed4defc4e28bba175c76a8f05e1eea33d32"
         },
         "ItemExtendMetalWareList": {
-            "count": 11747,
-            "bytes": 880667,
-            "sha256": "790267d9c53d5215c090edcb6f128f5c38f2b1c5b9a83d6a78ab5530b6a93451"
+            "count": 11748,
+            "bytes": 880743,
+            "sha256": "6b0a44b62a09d7a5d63e7414f330489e31abfd32e02b96ec2fcaf16fbba2dcdc"
         },
         "MetalWareAbilityList": {
             "count": 528,
-            "bytes": 234008,
-            "sha256": "71bbbf93b1d620e42ac0f62265598474879582e5d7e0ca77a6935294295c704c"
+            "bytes": 248957,
+            "sha256": "1f7205d3f15c0aa1d367908342331035089d3a7b0d8f9e107ad9c41688e06065"
         },
         "MetalWareItemList": {
             "count": 6,
@@ -99,8 +99,8 @@
         },
         "RandomTableList": {
             "count": 19,
-            "bytes": 150969,
-            "sha256": "e8323ec2d98cdc75fbfc9cf25bfaeb38ee1df983fe7efb0a2242ed9793485045"
+            "bytes": 150967,
+            "sha256": "6a972e6271de2e71d98fe2e550b6af55364a0c99234ec7874a8612cb62d8dd2f"
         },
         "ProductionList": {
             "count": 1632,
@@ -139,8 +139,8 @@
         },
         "SkillList": {
             "count": 1216,
-            "bytes": 3756422,
-            "sha256": "11eb8c6d49304fdd5b5cec0df0d94ae863832de44ac89374293a8dd210690406"
+            "bytes": 4168603,
+            "sha256": "bbada02191ee70a3ab4ab863eee9f98353c7d597a010c822ec88ba15563bd98c"
         }
     },
     "warnings": {
