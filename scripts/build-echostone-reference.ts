@@ -93,15 +93,6 @@ const colors = data.EchoStoneList.map(color => {
                 })
                 .parse(raw);
             assert.equal(r.Min, 1, "Review new option minimum rule");
-            let maximum = r.Max;
-            if (
-                color.Id === 5 &&
-                r.Name === "하이드라 연성 마법 보호 감소 수치"
-            ) {
-                // Official cap correction predates the source update: https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893919
-                assert([10, 20].includes(r.Max), "Review Hydra maximum");
-                maximum = 10;
-            }
             const ability = abilities.get(r.MWAbilityId);
             assert(
                 ability || r.MWAbilityId === 0,
@@ -113,7 +104,7 @@ const colors = data.EchoStoneList.map(color => {
                 id: index + 1,
                 name: r.Name,
                 abilityId: r.MWAbilityId,
-                max: maximum,
+                max: r.Max,
                 weight: r.Prob,
                 effect: e
                     ? {
