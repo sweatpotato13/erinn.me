@@ -242,6 +242,27 @@ function Pagination({
     );
 }
 
+function ItemOptionsBody({ item }: { item: AuctionItem }) {
+    const options = item.item_option ?? [];
+    const price = (
+        <p className="mt-2.5 px-2 text-[#beccfe]">
+            경매장 가격 : {item.auction_price_per_unit.toLocaleString()} 골드
+        </p>
+    );
+    if (options.length === 0)
+        return (
+            <div className="px-[7px] pb-2.5 text-center">
+                <p className="p-2">옵션이 없습니다.</p>
+                {price}
+            </div>
+        );
+    return (
+        <OptionRenderer options={options} switchable>
+            {price}
+        </OptionRenderer>
+    );
+}
+
 /**
  * Displays a listing's options the way the in-game item tooltip does.
  *
@@ -256,17 +277,12 @@ export function ItemOptionsDialog({
     onClose: () => void;
 }) {
     const dialogRef = useDialogFocus(onClose);
-    const options = item.item_option ?? [];
-    const price = (
-        <p className="mt-2.5 px-2 text-[#beccfe]">
-            경매장 가격 : {item.auction_price_per_unit.toLocaleString()} 골드
-        </p>
-    );
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
             onMouseDown={event => {
-                if (event.target !== event.currentTarget) return;
+                if (event.button !== 0 || event.target !== event.currentTarget)
+                    return;
                 // Keeps the press from taking focus back off the restored trigger.
                 event.preventDefault();
                 onClose();
@@ -295,16 +311,7 @@ export function ItemOptionsDialog({
                     data-testid="item-options-scroll"
                     className="min-h-0 overflow-y-auto overscroll-contain"
                 >
-                    {options.length > 0 ? (
-                        <OptionRenderer options={options} switchable>
-                            {price}
-                        </OptionRenderer>
-                    ) : (
-                        <div className="px-[7px] pb-2.5 text-center">
-                            <p className="p-2">옵션이 없습니다.</p>
-                            {price}
-                        </div>
-                    )}
+                    <ItemOptionsBody item={item} />
                 </div>
             </div>
         </div>

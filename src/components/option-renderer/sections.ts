@@ -69,6 +69,7 @@ function createReader(options: ItemOption[]) {
 type Reader = ReturnType<typeof createReader>;
 
 // Client order: the API returns these in no useful order.
+// An empty separator marks a stat that has no second value to show.
 const STATS: Array<[type: string, separator: string]> = [
     ["공격", "~"],
     ["부상률", "~"],

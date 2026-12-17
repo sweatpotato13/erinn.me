@@ -2492,6 +2492,11 @@ describe("auction dialogs", () => {
             { target: dialog.parentElement!, keys: "[/MouseLeft]" },
         ]);
         expect(dialog).toBeInTheDocument();
+        await user.pointer({
+            target: dialog.parentElement!,
+            keys: "[MouseRight]",
+        });
+        expect(dialog).toBeInTheDocument();
         await user.click(dialog.parentElement!);
         expect(dialog).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "옵션 열기" })).toHaveFocus();

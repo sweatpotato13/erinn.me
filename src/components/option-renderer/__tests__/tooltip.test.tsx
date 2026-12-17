@@ -317,9 +317,9 @@ describe("in-game tooltip layout", () => {
         expect(swatchOf("39,46,64")).toBe(
             "background-color: rgb(39, 46, 64); background-image: none;"
         );
-        expect(
-            swatchOf('0) url("https://example.com/a.png"),0,0')
-        ).not.toContain("url");
+        expect(swatchOf("0,0,0) url(https://example.com/a.png")).not.toContain(
+            "url"
+        );
     });
 
     it("keeps known options that only carry a description", () => {
