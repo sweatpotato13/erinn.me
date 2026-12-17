@@ -8,7 +8,6 @@ import type {
     AuctionItem,
     AuctionSale,
     AuctionSummary,
-    ItemOption,
     RecentSalesState,
     RecentSalesSummary,
     SortDirection,
@@ -243,54 +242,76 @@ function Pagination({
     );
 }
 
+function ItemOptionsBody({ item }: { item: AuctionItem }) {
+    const options = item.item_option ?? [];
+    const price = (
+        <p className="mt-2.5 px-2 text-[#beccfe]">
+            경매장 가격 : {item.auction_price_per_unit.toLocaleString()} 골드
+        </p>
+    );
+    if (options.length === 0)
+        return (
+            <div className="px-[7px] pb-2.5 text-center">
+                <p className="p-2">옵션이 없습니다.</p>
+                {price}
+            </div>
+        );
+    return (
+        <OptionRenderer options={options} switchable>
+            {price}
+        </OptionRenderer>
+    );
+}
+
 /**
- * Displays an item's options in a dialog with a control to close it.
+ * Displays a listing's options the way the in-game item tooltip does.
  *
- * @param options - The options to display.
+ * @param item - The listing whose options are displayed.
  * @param onClose - Invoked when the dialog is closed.
  */
 export function ItemOptionsDialog({
-    options,
+    item,
     onClose,
 }: {
-    options: ItemOption[];
+    item: AuctionItem;
     onClose: () => void;
 }) {
     const dialogRef = useDialogFocus(onClose);
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-2 sm:items-center sm:p-4">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+            onMouseDown={event => {
+                if (event.button !== 0 || event.target !== event.currentTarget)
+                    return;
+                // Keeps the press from taking focus back off the restored trigger.
+                event.preventDefault();
+                onClose();
+            }}
+        >
             <div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="item-options-dialog-title"
+                aria-label={`${item.item_display_name} 아이템 옵션`}
                 tabIndex={-1}
-                className="flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-lg border bg-white shadow-lg outline-none sm:max-h-[calc(100dvh-2rem)] sm:max-w-2xl"
+                className="relative flex max-h-full w-[340px] max-w-full flex-col bg-[#0a0f13] text-[13px] leading-[18px] text-white shadow-2xl outline-none"
             >
-                <div className="flex shrink-0 items-center justify-between gap-4 border-b p-4">
-                    <h2
-                        id="item-options-dialog-title"
-                        className="text-lg font-bold"
-                    >
-                        아이템 옵션
-                    </h2>
-                    <button
-                        type="button"
-                        className="btn btn-outline btn-sm shrink-0"
-                        onClick={onClose}
-                    >
-                        닫기
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    aria-label="닫기"
+                    className="absolute top-0 right-0 z-10 h-9 w-9 cursor-pointer text-[#9a9a9a] hover:text-white"
+                    onClick={onClose}
+                >
+                    ✕
+                </button>
+                <h2 className="shrink-0 px-9 pt-2.5 text-center font-bold break-keep [overflow-wrap:anywhere]">
+                    {item.item_display_name}
+                </h2>
                 <div
                     data-testid="item-options-scroll"
-                    className="min-h-0 overflow-y-auto overscroll-contain break-words p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+                    className="min-h-0 overflow-y-auto overscroll-contain"
                 >
-                    {options.length > 0 ? (
-                        <OptionRenderer options={options} />
-                    ) : (
-                        <div>옵션이 없습니다.</div>
-                    )}
+                    <ItemOptionsBody item={item} />
                 </div>
             </div>
         </div>

@@ -159,6 +159,15 @@ export function parseEnchantEffect(text: string): EnchantEffect | null {
     };
 }
 
+/** Whether the game marks the effect as a drawback. Unparsed text never is. */
+export function isHarmfulEffect(text: string) {
+    const effect = parseEnchantEffect(text);
+    return (
+        effect !== null &&
+        (effect.direction === "감소") !== lowerIsBetter.has(effect.type)
+    );
+}
+
 export function referenceEffects(description: string) {
     const effects: Array<{ text: string; effect: EnchantEffect }> = [];
     let pending = "";

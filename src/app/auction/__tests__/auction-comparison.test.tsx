@@ -250,10 +250,8 @@ describe("AuctionComparison", () => {
         );
 
         await user.click(screen.getByText("인챈 매물 옵션 보기"));
-        await screen.findByText("인챈트 (접두) : 여명");
-        expect(
-            screen.getAllByText("한손무기에 인챈트 가능").length
-        ).toBeGreaterThan(0);
+        await screen.findByText("[접두] 여명");
+        expect(screen.getByText("한손무기에 인챈트 가능")).toBeInTheDocument();
         expect(screen.getByText(/최대 대미지 10 증가/)).toBeInTheDocument();
 
         await user.click(

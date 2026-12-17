@@ -15,7 +15,7 @@ import {
     FavoritesDialog,
     FavoriteToolbar,
 } from "@/app/auction/favorites-dialog";
-import type { AuctionItem, Favorite, ItemOption } from "@/app/auction/types";
+import type { AuctionItem, Favorite } from "@/app/auction/types";
 import { useAuctionPresets } from "@/app/auction/use-auction-presets";
 import { useAuctionSearch } from "@/app/auction/use-auction-search";
 import { useAuctionSuggestions } from "@/app/auction/use-auction-suggestions";
@@ -43,7 +43,7 @@ type AuctionViewProps = {
     selectedCategory: string;
     showFavorites: boolean;
     showPresets: boolean;
-    options: ItemOption[] | null;
+    openItem: AuctionItem | null;
     currentPage: number;
     suggestions: ReturnType<typeof useAuctionSuggestions>;
     favorites: ReturnType<typeof useFavorites>;
@@ -67,7 +67,7 @@ type AuctionViewProps = {
     onSelectFavorite: (favorite: Favorite) => void;
     onShowFavorites: (show: boolean) => void;
     onShowPresets: (show: boolean) => void;
-    onShowOptions: (options: ItemOption[] | null) => void;
+    onOpenItem: (item: AuctionItem | null) => void;
     onToggleComparison: (item: AuctionItem) => void;
     onRemoveComparison: (item: AuctionItem) => void;
     onClearComparison: () => void;
@@ -133,9 +133,7 @@ function AuctionPageView(props: AuctionViewProps) {
                     currentPage={props.currentPage}
                     setCurrentPage={props.setCurrentPage}
                     onSort={props.auction.sortByPrice}
-                    onItemClick={item =>
-                        props.onShowOptions(item.item_option ?? [])
-                    }
+                    onItemClick={props.onOpenItem}
                     comparisonItems={props.comparison.items}
                     comparisonNotice={props.comparison.notice}
                     onToggleComparison={props.onToggleComparison}
@@ -144,10 +142,10 @@ function AuctionPageView(props: AuctionViewProps) {
                     recentSales={props.recentSales}
                     optionFilters={props.optionFilters}
                 />
-                {props.options && (
+                {props.openItem && (
                     <ItemOptionsDialog
-                        options={props.options}
-                        onClose={() => props.onShowOptions(null)}
+                        item={props.openItem}
+                        onClose={() => props.onOpenItem(null)}
                     />
                 )}
             </div>
@@ -161,7 +159,7 @@ type AuctionSearchLifecycleProps = {
     setCurrentPage: (value: number) => void;
     setShowFavorites: (value: boolean) => void;
     setShowPresets: (value: boolean) => void;
-    setOptions: (value: ItemOption[] | null) => void;
+    setOpenItem: (value: AuctionItem | null) => void;
     clearComparison: () => void;
 };
 
@@ -176,7 +174,7 @@ function useAuctionSearchLifecycle(props: AuctionSearchLifecycleProps) {
         props.setCurrentPage(1);
         props.setShowFavorites(false);
         props.setShowPresets(false);
-        props.setOptions(null);
+        props.setOpenItem(null);
         props.clearComparison();
         if (!search) {
             auction.reset();
@@ -221,7 +219,7 @@ function AuctionPageContent() {
     const [searchTerm, setSearchTerm] = useState("");
     const [showFavorites, setShowFavorites] = useState(false);
     const [showPresets, setShowPresets] = useState(false);
-    const [options, setOptions] = useState<ItemOption[] | null>(null);
+    const [openItem, setOpenItem] = useState<AuctionItem | null>(null);
     const { comparison, toggleComparison, removeComparison, clearComparison } =
         useComparisonSelection();
     const favoritesTriggerRef = useRef<HTMLButtonElement>(null);
@@ -242,7 +240,7 @@ function AuctionPageContent() {
         setCurrentPage,
         setShowFavorites,
         setShowPresets,
-        setOptions,
+        setOpenItem,
         clearComparison,
     });
     return (
@@ -252,7 +250,7 @@ function AuctionPageContent() {
                 selectedCategory,
                 showFavorites,
                 showPresets,
-                options,
+                openItem,
             }}
             {...{
                 currentPage,
@@ -293,7 +291,7 @@ function AuctionPageContent() {
                 setShowPresets(show);
                 if (show) setShowFavorites(false);
             }}
-            onShowOptions={setOptions}
+            onOpenItem={setOpenItem}
             onToggleComparison={toggleComparison}
             onRemoveComparison={removeComparison}
             onClearComparison={clearComparison}

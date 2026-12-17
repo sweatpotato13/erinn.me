@@ -21,6 +21,7 @@ import {
 import type {
     AuctionItem,
     AuctionSale,
+    ItemOption,
     RecentSalesState,
 } from "@/app/auction/types";
 import {
@@ -2323,7 +2324,23 @@ function FavoritesDialogHarness() {
     );
 }
 
-function OptionsDialogHarness() {
+function OptionsDialogHarness({
+    options = [
+        {
+            option_type: "인챈트",
+            option_sub_type: "접두",
+            option_value: "여명",
+            option_desc: "최대 대미지 10 증가, 수리비 5% 증가",
+        },
+        {
+            option_type: "인챈트 종류",
+            option_sub_type: "접두",
+            option_value: "여명",
+        },
+    ],
+}: {
+    options?: ItemOption[];
+}) {
     const [open, setOpen] = useState(false);
     return (
         <>
@@ -2332,19 +2349,15 @@ function OptionsDialogHarness() {
             </button>
             {open && (
                 <ItemOptionsDialog
-                    options={[
-                        {
-                            option_type: "인챈트",
-                            option_sub_type: "접두",
-                            option_value: "여명",
-                            option_desc: "최대 대미지 10 증가, 수리비 5% 증가",
-                        },
-                        {
-                            option_type: "인챈트 종류",
-                            option_sub_type: "접두",
-                            option_value: "여명",
-                        },
-                    ]}
+                    item={{
+                        listingId: "1",
+                        item_name: "롱 소드",
+                        item_display_name: "여명 롱 소드",
+                        item_count: 1,
+                        auction_price_per_unit: 1234567,
+                        date_auction_expire: "2026-12-18T00:00:00Z",
+                        item_option: options,
+                    }}
                     onClose={() => setOpen(false)}
                 />
             )}
@@ -2378,16 +2391,114 @@ describe("auction dialogs", () => {
         const trigger = screen.getByRole("button", { name: "옵션 열기" });
         await user.click(trigger);
         const dialog = await screen.findByRole("dialog", {
-            name: "아이템 옵션",
+            name: "여명 롱 소드 아이템 옵션",
         });
         expect(dialog).toHaveAttribute("aria-modal", "true");
-        await within(dialog).findByText("인챈트 (접두) : 여명");
+        await within(dialog).findByText("[접두] 여명");
         expect(
-            within(dialog).getAllByText("한손무기에 인챈트 가능").length
-        ).toBeGreaterThan(0);
+            within(dialog).getByText("한손무기에 인챈트 가능")
+        ).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "닫기" })).toHaveFocus();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
+    });
+
+    it("shows the item name and price like the in-game tooltip", async () => {
+        const user = userEvent.setup();
+        render(<OptionsDialogHarness options={[]} />);
+        await user.click(screen.getByRole("button", { name: "옵션 열기" }));
+        const dialog = screen.getByRole("dialog");
+        expect(
+            within(dialog).getByRole("heading", { name: "여명 롱 소드" })
+        ).toBeInTheDocument();
+        expect(dialog).toHaveTextContent("경매장 가격 : 1,234,567 골드");
+        expect(dialog).toHaveTextContent("옵션이 없습니다.");
+        expect(
+            within(dialog).queryByRole("button", { name: /보기/ })
+        ).not.toBeInTheDocument();
+    });
+
+    it("switches between detailed and compact options by button or Alt", async () => {
+        const user = userEvent.setup();
+        render(
+            <OptionsDialogHarness
+                options={[
+                    {
+                        option_type: "세공 옵션",
+                        option_sub_type: "1",
+                        option_value: "체력(20레벨:30.00 증가)",
+                    },
+                    {
+                        option_type: "인챈트",
+                        option_sub_type: "접미",
+                        option_value: "미티어로이드 (랭크 4)",
+                        option_desc: "배쉬 랭크 1 이상일 때 최대대미지 42 증가",
+                    },
+                ]}
+            />
+        );
+        await user.click(screen.getByRole("button", { name: "옵션 열기" }));
+        const dialog = screen.getByRole("dialog");
+        await within(dialog).findByText("30.00 증가");
+        expect(dialog).toHaveTextContent(
+            "배쉬 랭크 1 이상일 때 최대대미지 42 증가 (22~48)"
+        );
+
+        await user.click(
+            within(dialog).getByRole("button", { name: "간략히 보기(Alt)" })
+        );
+        expect(dialog).toHaveTextContent("체력(20 레벨)");
+        expect(dialog).not.toHaveTextContent("30.00 증가");
+        expect(dialog).toHaveTextContent("최대대미지 42 증가");
+        expect(dialog).not.toHaveTextContent("배쉬 랭크");
+
+        await user.keyboard("{Alt}");
+        expect(dialog).toHaveTextContent("30.00 증가");
+        expect(
+            within(dialog).getByRole("button", { name: "간략히 보기(Alt)" })
+        ).toBeInTheDocument();
+    });
+
+    it("offers no toggle when the compact view would be identical", async () => {
+        const user = userEvent.setup();
+        render(
+            <OptionsDialogHarness
+                options={[
+                    {
+                        option_type: "에코스톤 각성 능력",
+                        option_value: "최대생명력 13 레벨",
+                    },
+                ]}
+            />
+        );
+        await user.click(screen.getByRole("button", { name: "옵션 열기" }));
+        await screen.findByText("최대생명력(13 레벨)");
+        expect(
+            screen.queryByRole("button", { name: /보기/ })
+        ).not.toBeInTheDocument();
+    });
+
+    it("closes item options when the backdrop is clicked", async () => {
+        const user = userEvent.setup();
+        render(<OptionsDialogHarness />);
+        await user.click(screen.getByRole("button", { name: "옵션 열기" }));
+        const dialog = screen.getByRole("dialog");
+        await user.click(dialog);
+        expect(dialog).toBeInTheDocument();
+        // Dragging out of the dialog, as when selecting text, is not a dismissal.
+        await user.pointer([
+            { target: dialog, keys: "[MouseLeft>]" },
+            { target: dialog.parentElement!, keys: "[/MouseLeft]" },
+        ]);
+        expect(dialog).toBeInTheDocument();
+        await user.pointer({
+            target: dialog.parentElement!,
+            keys: "[MouseRight]",
+        });
+        expect(dialog).toBeInTheDocument();
+        await user.click(dialog.parentElement!);
+        expect(dialog).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "옵션 열기" })).toHaveFocus();
     });
 });

@@ -1244,7 +1244,7 @@ test("long item options keep the dialog close control visible", async ({
     const dialog = page.getByRole("dialog", { name: "아이템 옵션" });
     const close = dialog.getByRole("button", { name: "닫기" });
     const scroll = dialog.getByTestId("item-options-scroll");
-    await expect(scroll.getByText("• 60", { exact: true })).toBeVisible();
+    await expect(scroll.getByText("60", { exact: true })).toBeVisible();
     const viewport = page.viewportSize()!;
     const dialogBox = (await dialog.boundingBox())!;
     const closeBoxBefore = (await close.boundingBox())!;

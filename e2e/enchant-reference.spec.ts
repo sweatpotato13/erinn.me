@@ -60,30 +60,23 @@ test("equipment and scrolls use local references and annotate only variable roll
     await page.getByRole("button", { name: "검색", exact: true }).click();
     await page.getByText("굴레 대형 낫", { exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "아이템 옵션" });
-    await expect(dialog.getByText(/• 마법 공격력 50 증가/)).toContainText(
-        "최대치 -5"
-    );
-    await expect(dialog.getByText(/• 피어싱 레벨 2 증가/)).toContainText(
-        "최대치 -1"
-    );
-    await expect(dialog.getByText(/• 지력 30 증가/)).not.toContainText(
-        "최대치"
-    );
-    await expect(dialog.getByText(/• 수리비 200% 증가/)).not.toContainText(
-        "최대치"
-    );
-    await dialog.locator("summary").click();
     await expect(
-        dialog.getByText(
-            "스핀 스퍼트 랭크 3단 이상일 때 마법 공격력 40~55 증가"
-        )
-    ).toBeVisible();
+        dialog.getByRole("group", { name: "인챈트" }).getByRole("listitem")
+    ).toHaveText([
+        /^\[접미\] 굴레/,
+        "피어싱 레벨 2 증가 (2~3)",
+        "마법 공격력 50 증가 (40~55)",
+        "지력 30 증가",
+        "수리비 200% 증가",
+    ]);
     await dialog.getByRole("button", { name: "닫기" }).click();
     await page.getByText("어스름한 인챈트 스크롤", { exact: true }).click();
-    await expect(dialog.getByText("접두 · 6 랭크")).toBeVisible();
+    await expect(dialog.getByText("어스름한 (접두:랭크 6)")).toBeVisible();
     await expect(
         dialog.getByText("아이스볼트 랭크 3단 이상일 때 마법 공격력 50~65 증가")
     ).toBeVisible();
-    await expect(dialog.getByText("[수리비 200% 증가]")).toBeVisible();
+    await expect(
+        dialog.getByText("수리비 200% 증가", { exact: true })
+    ).toBeVisible();
     expect(referenceRequests).toEqual([]);
 });
