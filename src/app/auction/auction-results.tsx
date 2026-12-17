@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 
 import { AuctionComparison } from "@/app/auction/auction-comparison";
 import { AuctionResultControls } from "@/app/auction/auction-result-controls";
@@ -242,8 +242,6 @@ function Pagination({
     );
 }
 
-const CONDENSED_OPTION_TYPES = ["인챈트", "세공 옵션", "에코스톤 각성 능력"];
-
 /**
  * Displays a listing's options the way the in-game item tooltip does.
  *
@@ -258,22 +256,12 @@ export function ItemOptionsDialog({
     onClose: () => void;
 }) {
     const dialogRef = useDialogFocus(onClose);
-    const [compact, setCompact] = useState(false);
     const options = item.item_option ?? [];
-    // Plain items read the same either way, so the game offers no toggle.
-    const condensable = options.some(option =>
-        CONDENSED_OPTION_TYPES.includes(option.option_type)
+    const price = (
+        <p className="mt-2.5 px-2 text-[#beccfe]">
+            경매장 가격 : {item.auction_price_per_unit.toLocaleString()} 골드
+        </p>
     );
-    useEffect(() => {
-        if (!condensable) return;
-        const toggleOnAlt = (event: KeyboardEvent) => {
-            if (event.key !== "Alt" || event.repeat) return;
-            event.preventDefault();
-            setCompact(value => !value);
-        };
-        document.addEventListener("keydown", toggleOnAlt);
-        return () => document.removeEventListener("keydown", toggleOnAlt);
-    }, [condensable]);
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
@@ -285,7 +273,7 @@ export function ItemOptionsDialog({
                 aria-modal="true"
                 aria-label={`${item.item_display_name} 아이템 옵션`}
                 tabIndex={-1}
-                className="relative flex max-h-full w-[340px] max-w-full flex-col border border-[#717273] bg-[#0a0f13] text-[13px] leading-[18px] text-white shadow-2xl outline-none"
+                className="relative flex max-h-full w-[340px] max-w-full flex-col bg-[#0a0f13] text-[13px] leading-[18px] text-white shadow-2xl outline-none"
             >
                 <button
                     type="button"
@@ -303,24 +291,16 @@ export function ItemOptionsDialog({
                     className="min-h-0 overflow-y-auto overscroll-contain"
                 >
                     {options.length > 0 ? (
-                        <OptionRenderer options={options} compact={compact} />
+                        <OptionRenderer options={options} switchable>
+                            {price}
+                        </OptionRenderer>
                     ) : (
-                        <p className="p-4 text-center">옵션이 없습니다.</p>
+                        <div className="px-[7px] pb-2.5 text-center">
+                            <p className="p-2">옵션이 없습니다.</p>
+                            {price}
+                        </div>
                     )}
-                    <p className="px-4 pb-2.5 text-[#beccfe]">
-                        경매장 가격 :{" "}
-                        {item.auction_price_per_unit.toLocaleString()} 골드
-                    </p>
                 </div>
-                {condensable && (
-                    <button
-                        type="button"
-                        className="shrink-0 cursor-pointer bg-black py-2 hover:text-[#ff6a00]"
-                        onClick={() => setCompact(value => !value)}
-                    >
-                        {compact ? "상세히 보기(Alt)" : "간략히 보기(Alt)"}
-                    </button>
-                )}
             </div>
         </div>
     );

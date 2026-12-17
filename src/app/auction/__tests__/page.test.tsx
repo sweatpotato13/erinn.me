@@ -2460,6 +2460,25 @@ describe("auction dialogs", () => {
         ).toBeInTheDocument();
     });
 
+    it("offers no toggle when the compact view would be identical", async () => {
+        const user = userEvent.setup();
+        render(
+            <OptionsDialogHarness
+                options={[
+                    {
+                        option_type: "에코스톤 각성 능력",
+                        option_value: "최대생명력 13 레벨",
+                    },
+                ]}
+            />
+        );
+        await user.click(screen.getByRole("button", { name: "옵션 열기" }));
+        await screen.findByText("최대생명력(13 레벨)");
+        expect(
+            screen.queryByRole("button", { name: /보기/ })
+        ).not.toBeInTheDocument();
+    });
+
     it("closes item options when the backdrop is clicked", async () => {
         const user = userEvent.setup();
         render(<OptionsDialogHarness />);

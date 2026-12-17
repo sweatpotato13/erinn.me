@@ -170,8 +170,8 @@ it("does not fabricate comparisons for missing and ambiguous names", () => {
     );
     expect(container).toHaveTextContent("최대대미지 1 증가");
     expect(
-        screen.getByText("인챈트 기준 정보를 확인할 수 없습니다.")
-    ).toBeInTheDocument();
+        screen.getAllByText("인챈트 기준 정보를 확인할 수 없습니다.")
+    ).toHaveLength(2);
     expect(rolledRanges(container)).toEqual([]);
 });
 

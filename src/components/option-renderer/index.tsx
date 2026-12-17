@@ -1,8 +1,11 @@
+import { type ReactNode, useEffect, useState } from "react";
+
 import type { ItemOption } from "@/types/item-option";
 
 import {
     buildSections,
     type DyePart,
+    isCondensable,
     type Line,
     type Section,
     type Tone,
@@ -28,8 +31,8 @@ function TooltipLine({ line, compact }: { line: Line; compact: boolean }) {
     // As in the client, the compact view drops conditions, ranges and sub-lines.
     if (compact && line.mark === "sub") return null;
     const parts: Line["parts"] =
-        compact && line.compact
-            ? [[line.compact, line.parts[0][1]]]
+        compact && line.compactText
+            ? [[line.compactText, line.parts[0][1]]]
             : line.parts;
     return (
         <li
@@ -93,20 +96,55 @@ function Frame({ section, compact }: { section: Section; compact: boolean }) {
 
 interface OptionRendererProps {
     options: ItemOption[];
-    compact?: boolean;
+    /** Offers the client's compact/detailed switch, also bound to Alt. */
+    switchable?: boolean;
+    /** Shown below the frames. */
+    children?: ReactNode;
 }
 
 /** Shows auction options the way the in-game item tooltip does. */
-function OptionRenderer({ options, compact = false }: OptionRendererProps) {
+function OptionRenderer({
+    options,
+    switchable = false,
+    children,
+}: OptionRendererProps) {
+    const [compact, setCompact] = useState(false);
+    const sections = buildSections(options);
+    // Plain items read the same either way, so the client offers no switch.
+    const hasSwitch =
+        switchable &&
+        sections.some(section => section.lines.some(isCondensable));
+    useEffect(() => {
+        if (!hasSwitch) return;
+        const switchOnAlt = (event: KeyboardEvent) => {
+            if (event.key !== "Alt" || event.repeat) return;
+            event.preventDefault();
+            setCompact(value => !value);
+        };
+        document.addEventListener("keydown", switchOnAlt);
+        return () => document.removeEventListener("keydown", switchOnAlt);
+    }, [hasSwitch]);
     return (
-        <div className="flow-root bg-[#0a0f13] px-[7px] pb-2.5 text-[13px] leading-[18px] text-white">
-            {buildSections(options).map(section => (
-                <Frame
-                    key={section.title}
-                    section={section}
-                    compact={compact}
-                />
-            ))}
+        <div className="flow-root bg-[#0a0f13] text-[13px] leading-[18px] text-white">
+            <div className="px-[7px] pb-2.5">
+                {sections.map(section => (
+                    <Frame
+                        key={section.title}
+                        section={section}
+                        compact={compact}
+                    />
+                ))}
+                {children}
+            </div>
+            {hasSwitch && (
+                <button
+                    type="button"
+                    className="sticky bottom-0 w-full cursor-pointer bg-black py-2 hover:text-[#ff6a00]"
+                    onClick={() => setCompact(value => !value)}
+                >
+                    {compact ? "상세히 보기(Alt)" : "간략히 보기(Alt)"}
+                </button>
+            )}
         </div>
     );
 }

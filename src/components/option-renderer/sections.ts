@@ -1,3 +1,7 @@
+import {
+    parseEnchantContext,
+    parseEnchantName,
+} from "@/lib/auction-option-text";
 import { parseReforgeOptionValue } from "@/lib/auction-options";
 import {
     compareEnchantEffect,
@@ -18,7 +22,7 @@ export interface Line {
     /** Leaves space above, separating one enchant from what precedes it. */
     gap?: boolean;
     /** Shorter text for the compact view. */
-    compact?: string;
+    compactText?: string;
 }
 
 export interface DyePart {
@@ -41,24 +45,32 @@ const withDetail = (name: string, detail?: string): Line[] => [
 ];
 const dot = (...parts: Part[]): Line => ({ parts, mark: "dot" });
 
-/** Hands out options by type; whatever nobody takes ends up in 기타 정보. */
+/** Hands out options by type; whatever nobody shows ends up in 기타 정보. */
 function createReader(options: ItemOption[]) {
-    const known = new Set<string>();
+    const shown = new Set<ItemOption>();
+    const take = (type: string) => {
+        const taken = options.filter(option => option.option_type === type);
+        taken.forEach(option => shown.add(option));
+        return taken;
+    };
     return {
-        take: (type: string) => {
-            known.add(type);
-            return options.filter(option => option.option_type === type);
-        },
+        take,
         /** Same as `take`, limited to options that carry a value. */
-        values: (type: string) => {
-            known.add(type);
-            return options.flatMap(option =>
-                option.option_type === type && option.option_value
-                    ? [{ ...option, option_value: option.option_value }]
-                    : []
-            );
-        },
-        rest: () => options.filter(option => !known.has(option.option_type)),
+        values: (type: string) =>
+            options.flatMap(option => {
+                if (option.option_type !== type || !option.option_value)
+                    return [];
+                shown.add(option);
+                return [{ ...option, option_value: option.option_value }];
+            }),
+        rest: () =>
+            options.filter(
+                option =>
+                    !shown.has(option) &&
+                    (option.option_value ||
+                        option.option_value2 ||
+                        option.option_desc)
+            ),
     };
 }
 type Reader = ReturnType<typeof createReader>;
@@ -87,23 +99,21 @@ const ENCHANT_POSITIONS: Record<number, string> = {
     12: "유물 접미",
 };
 
+const NO_REFERENCE = line("인챈트 기준 정보를 확인할 수 없습니다.", "gray");
+
 function readEnchant(option: ItemOption) {
     const reference = findEnchantReference(
         option.option_value,
         option.option_sub_type
     );
-    const value = option.option_value ?? "";
-    const rankAt = value.lastIndexOf("(랭크");
+    const { rank } = parseEnchantContext(
+        option.option_value,
+        option.option_sub_type
+    );
     return {
         reference,
-        name: (rankAt < 0 ? value : value.slice(0, rankAt)).trim(),
-        rank:
-            rankAt < 0
-                ? reference?.rank
-                : value
-                      .slice(rankAt + 3)
-                      .replace(")", "")
-                      .trim(),
+        name: parseEnchantName(option.option_value) ?? "",
+        rank: rank ?? reference?.rank,
         position: reference
             ? ENCHANT_POSITIONS[reference.usage]
             : option.option_sub_type,
@@ -124,6 +134,7 @@ function enchantLines(option: ItemOption): Line[] {
             ],
             gap: true,
         },
+        ...(reference ? [] : [NO_REFERENCE]),
         ...effects.map(text => {
             const comparison =
                 reference && compareEnchantEffect(text, reference.description);
@@ -134,7 +145,7 @@ function enchantLines(option: ItemOption): Line[] {
                     [text, isHarmfulEffect(text) ? "red" : "blue"],
                     [range ? ` (${range.min}~${range.max})` : "", "range"]
                 ),
-                compact: text.replace(/^.*(?:때|경우)\s+/, ""),
+                compactText: text.replace(/^.*(?:때|경우)\s+/, ""),
             };
         }),
     ];
@@ -151,22 +162,19 @@ function scrollLines(option: ItemOption): Line[] {
         ),
         gap: true,
     };
-    if (!reference)
-        return [title, line("인챈트 기준 정보를 확인할 수 없습니다.", "gray")];
+    if (!reference) return [title, NO_REFERENCE];
     if (!reference.description)
         return [title, line("효과 설명을 확인할 수 없습니다.", "gray")];
-    // The source brackets drawbacks; one bracket can span several lines.
+    // The source brackets drawbacks; a bracket can span lines or be unbalanced.
     let drawback = false;
     return [
         title,
-        ...enchantDescriptionLines(reference.description).map(text => {
-            drawback ||= text.startsWith("[");
-            const tone = drawback ? "red" : "blue";
-            if (text.endsWith("]")) drawback = false;
-            return line(
-                tone === "red" ? text.replace(/^\[|\]$/g, "") : text,
-                tone
-            );
+        ...enchantDescriptionLines(reference.description).map(raw => {
+            drawback ||= raw.startsWith("[");
+            const text = raw.replace(/^\[|\]+$/g, "");
+            const tone = drawback || isHarmfulEffect(text) ? "red" : "blue";
+            if (raw.endsWith("]")) drawback = false;
+            return line(text, tone);
         }),
     ];
 }
@@ -180,15 +188,17 @@ const COUNTS: Array<[type: string, label: string]> = [
 /** Plain items have no frames of their own; the client lists these as attributes. */
 function plainItemLines({ values }: Reader): Line[] {
     return [
-        ...values("토템 효과").map(o =>
-            line(`${o.option_sub_type ?? ""} ${o.option_value}`.trim(), "white")
-        ),
         ...values("에코스톤 등급").map(o =>
             line(`${o.option_value} 등급`, "yellow")
         ),
-        ...values("에코스톤 고유 능력").map(o =>
-            line(`${o.option_sub_type ?? ""} ${o.option_value}`.trim(), "white")
-        ),
+        ...["토템 효과", "에코스톤 고유 능력"]
+            .flatMap(values)
+            .map(o =>
+                line(
+                    `${o.option_sub_type ?? ""} ${o.option_value}`.trim(),
+                    "white"
+                )
+            ),
         ...values("에코스톤 각성 능력").flatMap(o => {
             // "파티 힐링 생명력 회복 20 레벨 \n(50.00 )", amount optional
             const [ability, amount] = o.option_value.split("\n");
@@ -361,6 +371,15 @@ function otherLines({ rest }: Reader): Line[] {
     );
 }
 
+/** Whether the compact view shows this line differently. */
+export function isCondensable({ mark, compactText, parts }: Line) {
+    return (
+        mark === "sub" ||
+        (compactText !== undefined &&
+            compactText !== parts.map(([text]) => text).join(""))
+    );
+}
+
 /** Groups auction options into the frames of the in-game item tooltip. */
 export function buildSections(options: ItemOption[]): Section[] {
     const reader = createReader(options);
@@ -371,10 +390,13 @@ export function buildSections(options: ItemOption[]): Section[] {
         { title: "세공", lines: reforgeLines(reader) },
         { title: "에르그", lines: ergLines(reader) },
         { title: "세트아이템", lines: setLines(reader) },
-        { title: "아이템 색상", lines: [], dyes: dyeParts(reader) },
     ];
+    const dyes = dyeParts(reader);
+    // Last reader call: it collects what nothing above has shown.
+    const others = otherLines(reader);
     return [
         ...sections,
-        { title: "기타 정보", lines: otherLines(reader) },
+        { title: "기타 정보", lines: others },
+        { title: "아이템 색상", lines: [], dyes },
     ].filter(section => section.lines.length > 0 || section.dyes?.length);
 }

@@ -262,4 +262,45 @@ describe("in-game tooltip layout", () => {
             "색상R:39G:46B:64",
         ]);
     });
+
+    it("keeps known options that only carry a description", () => {
+        render(
+            <OptionRenderer
+                options={[
+                    option("인챈트", null, { option_desc: "체력 5 증가" }),
+                    option("품질", null, { option_desc: "(특급)" }),
+                    option("아이템 색상", "1,2,3"),
+                ]}
+            />
+        );
+        expect(frames()).toEqual(["기타 정보", "아이템 색상"]);
+        expect(lines("기타 정보")).toEqual([
+            "인챈트 체력 5 증가",
+            "품질 (특급)",
+        ]);
+    });
+
+    it.each([
+        ["명상적인 (랭크 F)", "접두", "체력 30 감소"],
+        [
+            "가시연꽃 (랭크 5)",
+            "접미",
+            "포션 조제 랭크 5 이상일 때 행운 8~14 증가",
+        ],
+    ])(
+        "drops unbalanced source brackets from %s",
+        (value, position, effect) => {
+            const { container } = render(
+                <OptionRenderer
+                    options={[
+                        option("인챈트 종류", value, {
+                            option_sub_type: position,
+                        }),
+                    ]}
+                />
+            );
+            expect(lines("아이템 속성")).toContain(effect);
+            expect(container).not.toHaveTextContent(/[[\]]/);
+        }
+    );
 });
