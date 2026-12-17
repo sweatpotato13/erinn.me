@@ -13,6 +13,8 @@ function handleDialogKeyDown(
     dialog: HTMLElement,
     onClose: () => void
 ) {
+    // A field inside may claim the key first, such as an open suggestion list.
+    if (event.defaultPrevented || event.isComposing) return;
     if (event.key === "Escape") {
         event.preventDefault();
         onClose();

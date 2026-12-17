@@ -3,6 +3,7 @@ import type {
     AuctionSummary,
     RecentSalesSummary,
 } from "@/app/auction/types";
+import type { ItemOption } from "@/types/item-option";
 
 type AuctionListing = {
     auction_price_per_unit: number;
@@ -24,6 +25,78 @@ export function formatAuctionNumber(value: number): string {
 
 export function formatAuctionDateTime(value: string | Date): string {
     return AUCTION_DATE_TIME_FORMATTER.format(new Date(value));
+}
+
+/** Prints every digit the way the client does: 8333만3333. */
+export function formatAuctionPrice(value: number): string {
+    const gold = Math.floor(value);
+    return (
+        [
+            [Math.floor(gold / 1e8), "억"],
+            [Math.floor(gold / 1e4) % 1e4, "만"],
+            [gold % 1e4, ""],
+        ]
+            .filter(([amount]) => amount)
+            .map(([amount, unit]) => `${amount}${unit}`)
+            .join("") || "0"
+    );
+}
+
+export function formatAuctionTimeLeft(expire: string, now = Date.now()) {
+    const left = Date.parse(expire) - now;
+    if (Number.isNaN(left)) return "알 수 없음";
+    if (left <= 0) return "만료됨";
+    const minutes = Math.floor(left / 60_000);
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    if (days) return `${days}일 ${hours}시간`;
+    if (hours) return `${hours}시간 ${minutes % 60}분`;
+    return minutes ? `${minutes}분` : "1분 미만";
+}
+
+/** Ranges checked on loaded listings only; the open API cannot search by them. */
+export const AUCTION_RANGE_LABELS = {
+    price: "개당 가격(Gold)",
+    maxDamage: "최대 공격력",
+    critical: "크리티컬",
+    balance: "밸런스",
+    defense: "방어",
+    protection: "보호",
+} as const;
+export type AuctionRangeKey = keyof typeof AUCTION_RANGE_LABELS;
+export type AuctionRanges = Partial<
+    Record<AuctionRangeKey, { min?: number; max?: number }>
+>;
+const RANGE_OPTION_TYPES: Record<Exclude<AuctionRangeKey, "price">, string> = {
+    maxDamage: "공격",
+    critical: "크리티컬",
+    balance: "밸런스",
+    defense: "방어력",
+    protection: "보호",
+};
+
+type RangedListing = {
+    auction_price_per_unit: number;
+    item_option?: ItemOption[] | null;
+};
+
+function readRangeValue(item: RangedListing, key: AuctionRangeKey) {
+    if (key === "price") return item.auction_price_per_unit;
+    const option = item.item_option?.find(
+        ({ option_type }) => option_type === RANGE_OPTION_TYPES[key]
+    );
+    return parseFloat(option?.option_value2 || option?.option_value || "");
+}
+
+/** A listing without the value never matches: NaN fails every comparison. */
+export function matchesAuctionRanges(
+    item: RangedListing,
+    ranges: AuctionRanges
+) {
+    return Object.entries(ranges).every(([key, { min, max }]) => {
+        const value = readRangeValue(item, key as AuctionRangeKey);
+        return value >= (min ?? -Infinity) && value <= (max ?? Infinity);
+    });
 }
 
 export function prepareAuctionResults<T extends AuctionListing>(items: T[]) {

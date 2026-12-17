@@ -15,14 +15,15 @@ import {
     AuctionControls,
     AuctionShareButton,
 } from "@/app/auction/auction-controls";
-import {
-    AuctionResults,
-    ItemOptionsDialog,
-} from "@/app/auction/auction-results";
+import { ItemDetailWindow } from "@/app/auction/auction-item-detail";
+import { AuctionMarketLine } from "@/app/auction/auction-market-line";
+import { AuctionResults } from "@/app/auction/auction-results";
+import { AuctionStatus } from "@/app/auction/auction-status";
 import {
     FavoritesDialog,
     FavoriteToolbar,
 } from "@/app/auction/favorites-dialog";
+import { RecentSalesLauncher } from "@/app/auction/recent-sales";
 import type {
     AuctionItem,
     AuctionSale,
@@ -423,135 +424,118 @@ describe("useAuctionSearch", () => {
         expect(result.current.summary).toBeNull();
         expect(result.current.errorMessage).toBeNull();
         expect(result.current.loading).toBe(false);
-        expect(result.current.sortDirection).toBeNull();
         await act(async () => pendingSearch);
     });
 
-    it("sorts loaded prices in both directions", async () => {
-        global.fetch = jest
-            .fn()
-            .mockResolvedValue(
-                response([item("비싼 아이템", 20), item("싼 아이템", 10)])
-            );
-        const { result } = renderHook(() => useAuctionSearch());
-        await act(async () => result.current.search("아이템", categories[0]));
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([10, 20]);
-        expect(result.current.items.map(value => value.listingId)).toEqual([
-            "1-1",
-            "1-0",
-        ]);
-
-        act(() => result.current.sortByPrice());
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([10, 20]);
-        act(() => result.current.sortByPrice());
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([20, 10]);
-        act(() => result.current.sortByPrice());
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([10, 20]);
-    });
-
-    async function searchFilterableItems() {
-        const items = [
-            item("철 검", 100, 2, "철 검 +1"),
-            item("철 검", 200, 3, "철 검 +2"),
-            item("가죽 장갑", 200, 4),
-            item("", 300, 5, "이름 없는 매물"),
-        ];
+    async function searchLoaded(itemName: string, items: AuctionItem[]) {
         const fetchMock = jest.fn().mockResolvedValue(response(items));
         global.fetch = fetchMock;
         const { result } = renderHook(() => useAuctionSearch());
-        await act(async () => result.current.search("장비", categories[0]));
-        return { result, fetchMock };
+        await act(async () => result.current.search(itemName, categories[0]));
+        const prices = () =>
+            result.current.items.map(value => value.auction_price_per_unit);
+        return { result, prices, fetchMock };
     }
 
-    it("filters the loaded snapshot by exact name and inclusive price", async () => {
-        const { result, fetchMock } = await searchFilterableItems();
-        expect(result.current.loadedItemCount).toBe(4);
-        expect(result.current.exactItemNames).toEqual(["가죽 장갑", "철 검"]);
-        act(() =>
-            result.current.applyResultFilters({
-                exactItemName: "철 검",
-                minUnitPrice: 100,
-                maxUnitPrice: 200,
-            })
+    it("lists the cheapest first, then reverses or sorts by time left", async () => {
+        const { result, prices } = await searchLoaded("검", [
+            { ...item("검", 20), date_auction_expire: "2026-01-01T03:00:00Z" },
+            { ...item("검", 10), date_auction_expire: "2026-01-01T02:00:00Z" },
+            { ...item("검", 30), date_auction_expire: "2026-01-01T01:00:00Z" },
+        ]);
+        expect(result.current.sort).toEqual({ key: "price", direction: "asc" });
+        expect(prices()).toEqual([10, 20, 30]);
+        act(() => result.current.sortBy("price"));
+        expect(prices()).toEqual([30, 20, 10]);
+        act(() => result.current.sortBy("time"));
+        expect(result.current.sort).toEqual({ key: "time", direction: "asc" });
+        expect(prices()).toEqual([30, 10, 20]);
+        act(() => result.current.sortBy("time"));
+        expect(prices()).toEqual([20, 10, 30]);
+    });
+
+    const mixedItems = () => [
+        item("철 검", 100, 2, "철 검 +1"),
+        item("철 검", 200, 3, "철 검 +2"),
+        item("철 검 조각", 1, 9),
+        item("", 300, 5, "이름 없는 매물"),
+    ];
+
+    it("uses the exactly named item as the base of the market summary", async () => {
+        const { result, prices, fetchMock } = await searchLoaded(
+            " 철 검 ",
+            mixedItems()
         );
-        expect(
-            result.current.items.map(value => value.item_display_name)
-        ).toEqual(["철 검 +1", "철 검 +2"]);
-        expect(result.current.summary).toEqual({
+        expect(result.current.baseItemName).toBe("철 검");
+        expect(prices()).toEqual([100, 200]);
+        const summary = {
             lowestUnitPrice: 100,
             medianUnitPrice: 150,
             listingCount: 2,
             totalQuantity: 5,
-        });
+        };
+        expect(result.current.summary).toEqual(summary);
+        act(() => result.current.setExactNameOnly(false));
+        expect(prices()).toEqual([1, 100, 200, 300]);
+        expect(result.current.summary).toEqual(summary);
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("supports minimum, maximum, and equal price boundaries", async () => {
-        const { result } = await searchFilterableItems();
-        act(() => result.current.applyResultFilters({ minUnitPrice: 200 }));
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([200, 200, 300]);
-        act(() => result.current.applyResultFilters({ maxUnitPrice: 200 }));
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([100, 200, 200]);
-        act(() =>
-            result.current.applyResultFilters({
-                minUnitPrice: 200,
-                maxUnitPrice: 200,
-            })
-        );
-        expect(result.current.items).toHaveLength(2);
-    });
-
-    it("keeps the selected sort when result filters are cleared", async () => {
-        const { result } = await searchFilterableItems();
-        act(() => result.current.applyResultFilters({ maxUnitPrice: 200 }));
-        act(() => result.current.sortByPrice());
-        act(() => result.current.sortByPrice());
-        act(() => result.current.clearResultFilters());
-        expect(
-            result.current.items.map(value => value.auction_price_per_unit)
-        ).toEqual([300, 200, 200, 100]);
-    });
-
-    it("returns an empty summary when local filters match nothing", async () => {
-        const { result, fetchMock } = await searchFilterableItems();
-        act(() => result.current.applyResultFilters({ minUnitPrice: 999 }));
-        expect(result.current.items).toEqual([]);
+    it("offers item names instead of a summary when no name matches exactly", async () => {
+        const { result, prices } = await searchLoaded("철", mixedItems());
+        expect(result.current.baseItemName).toBeNull();
         expect(result.current.summary).toBeNull();
+        expect(result.current.itemCounts).toEqual([
+            ["철 검", 2],
+            ["철 검 조각", 1],
+        ]);
+        expect(prices()).toEqual([1, 100, 200, 300]);
+    });
+
+    it("tells option-free base items apart from equipment", async () => {
+        const potion = await searchLoaded("포션", [item("포션", 1)]);
+        expect(potion.result.current.baseItemPlain).toBe(true);
+        const sword = await searchLoaded("검", [
+            item("검", 1),
+            {
+                ...item("검", 2),
+                item_option: [{ option_type: "공격", option_value: "1" }],
+            },
+        ]);
+        expect(sword.result.current.baseItemPlain).toBe(false);
+    });
+
+    it("narrows loaded listings by range without fetching or moving the summary", async () => {
+        const { result, prices, fetchMock } = await searchLoaded(
+            "철 검",
+            mixedItems()
+        );
+        const { summary } = result.current;
+        act(() => result.current.applyRanges({ price: { min: 101 } }));
+        expect(prices()).toEqual([200]);
+        expect(result.current.summary).toEqual(summary);
+        act(() => result.current.applyRanges({}));
+        expect(prices()).toEqual([100, 200]);
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("clears result filters for a new search and reset", async () => {
-        global.fetch = jest
-            .fn()
-            .mockResolvedValueOnce(response([item("첫 결과", 100)]))
-            .mockResolvedValueOnce(response([item("다음 결과", 200)]));
-        const { result } = renderHook(() => useAuctionSearch());
-
-        await act(async () => result.current.search("첫 검색", categories[0]));
-        act(() => result.current.applyResultFilters({ minUnitPrice: 100 }));
-        expect(result.current.resultFilters).toEqual({ minUnitPrice: 100 });
-
+    it("clears ranges for a new search unless the search carries its own", async () => {
+        const { result } = await searchLoaded("철 검", mixedItems());
+        act(() => result.current.applyRanges({ price: { min: 101 } }));
         await act(async () =>
-            result.current.search("다음 검색", categories[0])
+            result.current.search(
+                "철 검",
+                categories[0],
+                {},
+                { price: { max: 1 } }
+            )
         );
-        expect(result.current.resultFilters).toEqual({});
-        expect(result.current.items[0].item_name).toBe("다음 결과");
-
-        act(() => result.current.applyResultFilters({ maxUnitPrice: 200 }));
+        expect(result.current.ranges).toEqual({ price: { max: 1 } });
+        await act(async () => result.current.search("철 검", categories[0]));
+        expect(result.current.ranges).toEqual({});
+        act(() => result.current.applyRanges({ price: { min: 101 } }));
         act(() => result.current.reset());
-        expect(result.current.resultFilters).toEqual({});
+        expect(result.current.ranges).toEqual({});
         expect(result.current.loadedItemCount).toBe(0);
     });
 
@@ -562,14 +546,16 @@ describe("useAuctionSearch", () => {
             .fn()
             .mockResolvedValueOnce(
                 response(
-                    [item("첫 아이템", 100, 2), item("둘째 아이템", 300, 4)],
+                    [item("첫 아이템", 100, 2), item("첫 아이템", 300, 4)],
                     true
                 )
             )
             .mockResolvedValueOnce(response([item("최신 아이템", 500, 3)]));
         const { result } = renderHook(() => useAuctionSearch());
 
-        await act(async () => result.current.search("첫 검색", categories[0]));
+        await act(async () =>
+            result.current.search("첫 아이템", categories[0])
+        );
         expect(result.current.summary).toEqual({
             lowestUnitPrice: 100,
             medianUnitPrice: 200,
@@ -581,7 +567,7 @@ describe("useAuctionSearch", () => {
 
         jest.setSystemTime(new Date("2026-08-19T02:00:00.000Z"));
         await act(async () =>
-            result.current.search("다음 검색", categories[0])
+            result.current.search("최신 아이템", categories[0])
         );
         expect(result.current.summary).toEqual({
             lowestUnitPrice: 500,
@@ -762,7 +748,7 @@ describe("useAuctionSearch", () => {
         const pendingRequest = deferred<Response>();
         global.fetch = jest
             .fn()
-            .mockResolvedValueOnce(response([item("이전 결과", 100)], true))
+            .mockResolvedValueOnce(response([item("이전", 100)], true))
             .mockReturnValueOnce(pendingRequest.promise);
         const log = jest
             .spyOn(console, "error")
@@ -1154,34 +1140,7 @@ describe("useFavorites", () => {
     });
 });
 
-describe("AuctionResults", () => {
-    const baseProps = {
-        currentPage: 1,
-        sortDirection: null,
-        summary: null,
-        hasMore: false,
-        refreshedAt: null,
-        errorMessage: null,
-        loading: false,
-        optionEvaluation: null,
-        optionFilters: {},
-        loadedItemCount: 0,
-        exactItemNames: [],
-        resultFilters: {},
-        applyResultFilters: jest.fn(),
-        clearResultFilters: jest.fn(),
-        onSort: jest.fn(),
-        onItemClick: jest.fn(),
-        comparisonItems: [],
-        comparisonNotice: null,
-        onToggleComparison: jest.fn(),
-        onRemoveComparison: jest.fn(),
-        onClearComparison: jest.fn(),
-        setCurrentPage: jest.fn(),
-        recentSales: emptyRecentSales,
-    };
-    const refreshedAt = "2026-08-19T01:00:00.000Z";
-
+describe("AuctionMarketLine", () => {
     function recentSalesState(
         sales: AuctionSale[],
         overrides: Partial<RecentSalesState> = {}
@@ -1201,158 +1160,97 @@ describe("AuctionResults", () => {
         );
     }
 
-    function renderComparison({
+    function renderMarketLine({
         lowest = 100,
         recentSales = recentSalesState(comparisonSales()),
         hasMore = false,
         optionFilters = {},
-        resultFilters = {},
+        baseItemPlain = true,
     }: {
         lowest?: number;
         recentSales?: RecentSalesState;
         hasMore?: boolean;
         optionFilters?: AuctionOptionFilters;
-        resultFilters?: typeof baseProps.resultFilters;
+        baseItemPlain?: boolean;
     } = {}) {
         render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("비교 아이템", lowest)]}
-                summary={{
-                    lowestUnitPrice: lowest,
-                    medianUnitPrice: lowest,
-                    listingCount: 1,
-                    totalQuantity: 1,
+            <AuctionMarketLine
+                auction={{
+                    summary: {
+                        lowestUnitPrice: lowest,
+                        medianUnitPrice: 250,
+                        listingCount: 1,
+                        totalQuantity: 1,
+                    },
+                    itemCounts: [["비교 아이템", 1]],
+                    baseItemPlain,
+                    hasMore,
+                    loading: false,
                 }}
-                hasMore={hasMore}
-                refreshedAt={refreshedAt}
                 recentSales={recentSales}
                 optionFilters={optionFilters}
-                resultFilters={resultFilters}
             />
         );
-        return within(screen.getByRole("region", { name: "현재 등록 매물" }));
+        return screen;
     }
 
-    async function openRecentSalesChart(sales: AuctionSale[]) {
-        const user = userEvent.setup();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                recentSales={recentSalesState(sales)}
-            />
-        );
-        expect(
-            screen.queryByRole("img", {
-                name: "최근 1시간 완료 거래 단가 추이",
-            })
-        ).not.toBeInTheDocument();
-        await user.click(
-            screen.getByRole("button", {
-                name: `최근 1시간 완료 거래 ${sales.length}건 보기`,
-            })
-        );
-        return within(
-            screen.getByRole("dialog", { name: "최근 1시간 완료 거래" })
-        );
-    }
-
-    it("does not link results to a price page", () => {
-        render(<AuctionResults {...baseProps} items={[item("불타래", 100)]} />);
-        expect(
-            screen.queryByRole("link", { name: "시세 페이지" })
-        ).not.toBeInTheDocument();
-    });
-
-    function renderCurrentMarketSnapshot() {
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("아이템", 100, 6)]}
-                summary={{
-                    lowestUnitPrice: 100,
-                    medianUnitPrice: 200,
-                    listingCount: 3,
-                    totalQuantity: 6,
+    it("shows the lowest price, one-hour sales and listing median of the base item", () => {
+        const { container } = render(
+            <AuctionMarketLine
+                auction={{
+                    summary: {
+                        lowestUnitPrice: 64_200,
+                        medianUnitPrice: 70_000,
+                        listingCount: 3,
+                        totalQuantity: 6,
+                    },
+                    itemCounts: [["비교 아이템", 3]],
+                    baseItemPlain: false,
+                    hasMore: false,
+                    loading: false,
                 }}
-                refreshedAt={refreshedAt}
+                recentSales={recentSalesState(comparisonSales())}
+                optionFilters={{}}
             />
         );
-        const snapshot = screen.getByRole("region", {
-            name: "경매 시장 현황",
-        });
-        const currentListings = within(snapshot).getByRole("region", {
-            name: "현재 등록 매물",
-        });
-        return { snapshot, currentListings };
-    }
-
-    function expectMetric(
-        currentListings: HTMLElement,
-        label: string,
-        value: string
-    ) {
-        const metric = within(currentListings).getByText(label).closest("div");
-        expect(within(metric!).getByText(value)).toBeInTheDocument();
-    }
-
-    it("does not render or mutate pagination for empty results", () => {
-        render(<AuctionResults {...baseProps} items={[]} />);
-        expect(screen.getByText("결과가 없습니다.")).toBeInTheDocument();
-        expect(
-            screen.queryByRole("region", { name: "경매 시장 현황" })
-        ).not.toBeInTheDocument();
-        expect(screen.queryByLabelText("다음 페이지")).not.toBeInTheDocument();
-        expect(baseProps.setCurrentPage).not.toHaveBeenCalled();
+        expect(container).toHaveTextContent("등록 최저가 6만4200 Gold");
+        expect(container).toHaveTextContent("최근 1시간 거래가 200 Gold (3건)");
+        expect(container).toHaveTextContent("매물 중앙값 7만 Gold");
     });
 
-    it("renders the named market snapshot with distinct data sources", () => {
-        const { snapshot, currentListings } = renderCurrentMarketSnapshot();
-        expect(
-            within(snapshot).getByText(
-                "현재 매물은 판매자의 제시 가격이며, 최근 거래는 최근 1시간 동안 실제 완료된 가격입니다."
-            )
-        ).toBeInTheDocument();
-        expect(
-            within(snapshot).getByRole("heading", {
-                level: 2,
-                name: "경매 시장 현황",
-            })
-        ).toBeInTheDocument();
-        expect(
-            within(currentListings).getByRole("heading", {
-                level: 3,
-                name: "현재 등록 매물",
-            })
-        ).toBeInTheDocument();
-        expect(
-            within(currentListings).getByText(
-                "판매자가 현재 제시한 매물의 가격과 수량입니다."
-            )
-        ).toBeInTheDocument();
+    it.each([
+        [{ optionFilters: { enchantPrefix: "여명" } }, "조건에 맞는 최저가"],
+        [{ hasMore: true }, "불러온 매물 중 최저가"],
+    ])("names the lowest price after its source", (props, label) => {
+        renderMarketLine(props);
+        expect(screen.getByText(new RegExp(`^${label}`))).toBeVisible();
+        expect(screen.queryByText(/등록 최저가/)).not.toBeInTheDocument();
     });
 
-    it("renders current listing metrics and refresh metadata", () => {
-        const { currentListings } = renderCurrentMarketSnapshot();
-        expectMetric(currentListings, "최저 단가", "100 Gold");
-        expectMetric(currentListings, "매물 단가 중앙값", "200 Gold");
-        expectMetric(currentListings, "매물 수", "3개");
-        expectMetric(currentListings, "총 수량", "6개");
-        const panel = within(currentListings);
-        expect(panel.getByText(/조회 완료:/)).toBeInTheDocument();
-        expect(
-            panel.getByText(/조회 완료:/).querySelector("time")
-        ).toHaveAttribute("datetime", refreshedAt);
-        expect(
-            panel.queryByText(
-                "필터 선택지와 요약은 현재 불러온 일부 매물만 반영합니다."
-            )
-        ).not.toBeInTheDocument();
-        expect(panel.getByRole("button", { name: "아이템" })).toBeVisible();
-        expect(
-            panel.getByText("최저 단가").closest(".rounded-lg")
-        ).not.toContainElement(panel.getByRole("table"));
+    it("asks for one item instead of pricing mixed listings", () => {
+        const { container } = render(
+            <AuctionMarketLine
+                auction={{
+                    summary: null,
+                    itemCounts: [
+                        ["나이트브링어 워로드", 67],
+                        ["나이트브링어 팔라딘", 40],
+                    ],
+                    baseItemPlain: true,
+                    hasMore: false,
+                    loading: false,
+                }}
+                recentSales={{
+                    ...emptyRecentSales,
+                    queriedItemName: "나이트브링어",
+                    noticeMessage: "정확한 아이템명을 선택해 주세요.",
+                }}
+                optionFilters={{}}
+            />
+        );
+        expect(container).toHaveTextContent(
+            /^아이템 이름을 하나로 정하면 시세가 나옵니다\.$/
+        );
     });
 
     it.each([
@@ -1364,22 +1262,20 @@ describe("AuctionResults", () => {
     ] as Array<[number, number[], string]>)(
         "shows a neutral one-hour comparison for lowest %d",
         (lowest, prices, expected) => {
-            const panel = renderComparison({
+            const panel = renderMarketLine({
                 lowest,
                 recentSales: recentSalesState(comparisonSales(prices)),
             });
-            const metric = panel.getByText("최저 단가").closest("div");
-            const badge = within(metric!).getByText(
-                `최근 1시간 거래 중앙값 대비 ${expected}`
-            );
-
-            expect(badge).toHaveClass("badge-outline");
             expect(
-                within(metric!).getByText(`${lowest.toLocaleString()} Gold`)
-            ).toBeInTheDocument();
-            expect(badge).not.toHaveTextContent(/저렴|비쌈|추천|구매/);
+                panel.getByText(`· 거래 중앙값 대비 ${expected}`)
+            ).toBeVisible();
         }
     );
+
+    it("hides the percentage for items whose options set their price", () => {
+        const panel = renderMarketLine({ baseItemPlain: false });
+        expect(panel.queryByText(/거래 중앙값 대비/)).not.toBeInTheDocument();
+    });
 
     it.each([
         ["enchantment", { enchantName: "여명" }],
@@ -1396,9 +1292,9 @@ describe("AuctionResults", () => {
     ] as Array<[string, AuctionOptionFilters]>)(
         "hides the comparison for the %s filter",
         (_name, optionFilters) => {
-            const panel = renderComparison({ optionFilters });
+            const panel = renderMarketLine({ optionFilters });
             expect(
-                panel.queryByText(/최근 1시간 거래 중앙값 대비/)
+                panel.queryByText(/거래 중앙값 대비/)
             ).not.toBeInTheDocument();
         }
     );
@@ -1406,25 +1302,16 @@ describe("AuctionResults", () => {
     it.each([0, 1, 2])(
         "hides the comparison for %i valid recent sales",
         count => {
-            const panel = renderComparison({
+            const panel = renderMarketLine({
                 recentSales: recentSalesState(
                     comparisonSales().slice(0, count)
                 ),
             });
             expect(
-                panel.queryByText(/최근 1시간 거래 중앙값 대비/)
+                panel.queryByText(/거래 중앙값 대비/)
             ).not.toBeInTheDocument();
         }
     );
-
-    it("hides the recent-sales comparison for local result filters", () => {
-        const panel = renderComparison({
-            resultFilters: { minUnitPrice: 90 },
-        });
-        expect(
-            panel.queryByText(/최근 1시간 거래 중앙값 대비/)
-        ).not.toBeInTheDocument();
-    });
 
     it.each([
         ["partial current listings", { hasMore: true }],
@@ -1461,409 +1348,61 @@ describe("AuctionResults", () => {
             },
         ],
     ] as const)("hides the comparison for %s", (_name, props) => {
-        const panel = renderComparison(props);
-        expect(
-            panel.queryByText(/최근 1시간 거래 중앙값 대비/)
-        ).not.toBeInTheDocument();
+        const panel = renderMarketLine(props);
+        expect(panel.queryByText(/거래 중앙값 대비/)).not.toBeInTheDocument();
     });
+});
 
-    it("renders empty and incomplete states without zero-valued statistics", () => {
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                hasMore={true}
-                refreshedAt="2026-08-19T01:00:00.000Z"
-            />
-        );
-        const summary = within(
-            screen.getByRole("region", { name: "현재 등록 매물" })
-        );
-        expect(
-            summary.getByText("현재 검색 조건에 유효한 매물이 없습니다.")
-        ).toBeInTheDocument();
-        expect(
-            summary.getByText(
-                "필터 선택지와 요약은 현재 불러온 일부 매물만 반영합니다."
-            )
-        ).toBeInTheDocument();
-        expect(summary.queryByText(/0 Gold/)).not.toBeInTheDocument();
-    });
+describe("RecentSalesLauncher", () => {
+    function recentSalesState(sales: AuctionSale[]): RecentSalesState {
+        return {
+            ...emptyRecentSales,
+            ...prepareRecentSales(sales),
+            refreshedAt: "2026-08-20T04:00:00Z",
+            queriedItemName: "비교 아이템",
+        };
+    }
 
-    it("explains complete option-filter evaluation", () => {
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("필터 결과", 100)]}
-                summary={{
-                    lowestUnitPrice: 100,
-                    medianUnitPrice: 100,
-                    listingCount: 1,
-                    totalQuantity: 1,
-                }}
-                refreshedAt="2026-08-20T04:00:00Z"
-                optionEvaluation={{
-                    scannedCount: 1234,
-                    unevaluableCount: 1000,
-                    sourceComplete: true,
-                }}
-            />
-        );
-
-        expect(
-            screen.getByText(
-                /검색 필터 조건으로 전체 1,234개 매물을 확인했습니다/
-            )
-        ).toHaveTextContent(
-            "옵션 값을 판정할 수 없는 1,000개 매물은 결과에서 제외했습니다."
-        );
-    });
-
-    it("uses buttons for sorting, item options, and non-empty pagination", async () => {
+    async function openRecentSalesChart(sales: AuctionSale[]) {
         const user = userEvent.setup();
-        const onSort = jest.fn();
-        const onItemClick = jest.fn();
-        const onToggleComparison = jest.fn();
-        const setCurrentPage = jest.fn();
-        const items = Array.from({ length: 11 }, (_, index) =>
-            item(`아이템 ${index}`, index)
-        );
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={items}
-                onSort={onSort}
-                onItemClick={onItemClick}
-                onToggleComparison={onToggleComparison}
-                setCurrentPage={setCurrentPage}
-                refreshedAt="2026-08-20T04:00:00Z"
-            />
-        );
+        render(<RecentSalesLauncher recentSales={recentSalesState(sales)} />);
         await user.click(
-            screen.getByRole("button", { name: "가격 기준 정렬" })
+            screen.getByRole("button", { name: /^최근 1시간 거래/ })
         );
-        expect(onSort).toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: "아이템 0" }));
-        expect(onItemClick).toHaveBeenCalledWith(items[0]);
-        await user.click(
-            screen.getByRole("checkbox", { name: /아이템 0.*비교 선택/ })
+        return within(
+            screen.getByRole("dialog", { name: "최근 1시간 완료 거래" })
         );
-        expect(onToggleComparison).toHaveBeenCalledWith(items[0]);
-        await user.click(screen.getByLabelText("다음 페이지"));
-        expect(setCurrentPage.mock.calls[0][0](1)).toBe(2);
+    }
+
+    it("states when there were no sales", () => {
+        const { container } = render(
+            <RecentSalesLauncher recentSales={recentSalesState([])} />
+        );
+        expect(container).toHaveTextContent("최근 1시간 거래 없음");
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
-    it("applies a validated result filter and restores trigger focus", async () => {
-        const user = userEvent.setup();
-        const applyResultFilters = jest.fn();
-        const setCurrentPage = jest.fn();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("철 검", 100), item("가죽 장갑", 200)]}
-                loadedItemCount={2}
-                exactItemNames={["가죽 장갑", "철 검"]}
-                refreshedAt={refreshedAt}
-                applyResultFilters={applyResultFilters}
-                setCurrentPage={setCurrentPage}
-            />
+    it("reports recent-sales loading, guidance, and error states", () => {
+        const state = { ...emptyRecentSales, queriedItemName: "아이템" };
+        const { container, rerender } = render(
+            <RecentSalesLauncher recentSales={{ ...state, loading: true }} />
         );
-
-        const trigger = screen.getByRole("button", { name: "결과 필터" });
-        await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: "결과 필터" });
-        expect(dialog).toHaveAttribute("aria-modal", "true");
-        expect(
-            within(dialog).getByRole("button", { name: "닫기" })
-        ).toHaveFocus();
-        await user.selectOptions(
-            within(dialog).getByLabelText("정확한 아이템"),
-            "철 검"
+        expect(container).toHaveTextContent(
+            "최근 1시간 거래를 불러오는 중입니다."
         );
-        await user.type(within(dialog).getByLabelText("최소 단가"), "100");
-        await user.type(within(dialog).getByLabelText("최대 단가"), "200");
-        await user.click(within(dialog).getByRole("button", { name: "적용" }));
-
-        expect(applyResultFilters).toHaveBeenCalledWith({
-            exactItemName: "철 검",
-            minUnitPrice: 100,
-            maxUnitPrice: 200,
-        });
-        expect(setCurrentPage.mock.calls[0][0](9)).toBe(1);
-        expect(trigger).toHaveFocus();
-    });
-
-    it("shows one logical range count, clears it, and resets pagination", async () => {
-        const user = userEvent.setup();
-        const clearResultFilters = jest.fn();
-        const setCurrentPage = jest.fn();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("철 검", 100)]}
-                loadedItemCount={1}
-                exactItemNames={["가죽 장갑", "철 검"]}
-                resultFilters={{
-                    exactItemName: "철 검",
-                    minUnitPrice: 100,
-                    maxUnitPrice: 200,
-                }}
-                refreshedAt={refreshedAt}
-                clearResultFilters={clearResultFilters}
-                setCurrentPage={setCurrentPage}
-            />
-        );
-
-        expect(
-            screen.getByRole("button", { name: "결과 필터, 2개 적용" })
-        ).toBeVisible();
-        await user.click(
-            screen.getByRole("button", { name: "결과 필터 전체 해제" })
-        );
-        expect(clearResultFilters).toHaveBeenCalledTimes(1);
-        expect(setCurrentPage.mock.calls[0][0](3)).toBe(1);
-    });
-
-    it("omits a redundant exact-item selector and discards a closed draft", async () => {
-        const user = userEvent.setup();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("철 검", 100)]}
-                loadedItemCount={1}
-                exactItemNames={["철 검"]}
-                resultFilters={{ minUnitPrice: 100 }}
-                refreshedAt={refreshedAt}
-            />
-        );
-
-        const trigger = screen.getByRole("button", {
-            name: "결과 필터, 1개 적용",
-        });
-        await user.click(trigger);
-        expect(
-            screen.queryByLabelText("정확한 아이템")
-        ).not.toBeInTheDocument();
-        const minimum = screen.getByLabelText("최소 단가");
-        expect(minimum).toHaveValue(100);
-        await user.clear(minimum);
-        await user.type(minimum, "200");
-        await user.click(screen.getByRole("button", { name: "닫기" }));
-        await user.click(trigger);
-        expect(screen.getByLabelText("최소 단가")).toHaveValue(100);
-    });
-
-    it.each(["0", "-1", "1.5", "9007199254740992"])(
-        "rejects invalid unit price %s without applying",
-        async value => {
-            const user = userEvent.setup();
-            const applyResultFilters = jest.fn();
-            render(
-                <AuctionResults
-                    {...baseProps}
-                    items={[item("철 검", 100)]}
-                    loadedItemCount={1}
-                    exactItemNames={["철 검"]}
-                    refreshedAt={refreshedAt}
-                    applyResultFilters={applyResultFilters}
-                />
-            );
-            await user.click(screen.getByRole("button", { name: "결과 필터" }));
-            await user.type(screen.getByLabelText("최소 단가"), value);
-            await user.click(screen.getByRole("button", { name: "적용" }));
-
-            expect(screen.getByRole("alert")).toHaveTextContent(
-                "단가는 1 이상의 정수로 입력해주세요."
-            );
-            expect(applyResultFilters).not.toHaveBeenCalled();
-        }
-    );
-
-    it("rejects bad native numeric input and reversed ranges", async () => {
-        const user = userEvent.setup();
-        const applyResultFilters = jest.fn();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("철 검", 100)]}
-                loadedItemCount={1}
-                exactItemNames={["철 검"]}
-                refreshedAt={refreshedAt}
-                applyResultFilters={applyResultFilters}
-            />
-        );
-        await user.click(screen.getByRole("button", { name: "결과 필터" }));
-        const minimum = screen.getByLabelText("최소 단가");
-        fireEvent.change(minimum, { target: { value: "1e3" } });
-        fireEvent.submit(minimum.closest("form")!);
-        expect(screen.getByRole("alert")).toHaveTextContent(
-            "단가는 1 이상의 정수로 입력해주세요."
-        );
-        expect(applyResultFilters).not.toHaveBeenCalled();
-
-        fireEvent.change(minimum, { target: { value: "" } });
-        Object.defineProperty(minimum, "validity", {
-            configurable: true,
-            value: { badInput: true },
-        });
-        fireEvent.submit(minimum.closest("form")!);
-        expect(screen.getByRole("alert")).toHaveTextContent(
-            "단가는 1 이상의 정수로 입력해주세요."
-        );
-        expect(applyResultFilters).not.toHaveBeenCalled();
-
-        Object.defineProperty(minimum, "validity", {
-            configurable: true,
-            value: { badInput: false },
-        });
-        await user.type(minimum, "200");
-        await user.type(screen.getByLabelText("최대 단가"), "100");
-        await user.click(screen.getByRole("button", { name: "적용" }));
-        expect(screen.getByRole("alert")).toHaveTextContent(
-            "최소 단가는 최대 단가보다 클 수 없습니다."
-        );
-        expect(applyResultFilters).not.toHaveBeenCalled();
-    });
-
-    it("traps filter focus and closes on Escape", async () => {
-        const user = userEvent.setup();
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[item("철 검", 100), item("가죽 장갑", 200)]}
-                loadedItemCount={2}
-                exactItemNames={["가죽 장갑", "철 검"]}
-                refreshedAt={refreshedAt}
-            />
-        );
-        const trigger = screen.getByRole("button", { name: "결과 필터" });
-        await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: "결과 필터" });
-        const close = within(dialog).getByRole("button", { name: "닫기" });
-        const apply = within(dialog).getByRole("button", { name: "적용" });
-        expect(close).toHaveFocus();
-        await user.tab({ shift: true });
-        expect(apply).toHaveFocus();
-        await user.tab();
-        expect(close).toHaveFocus();
-        await user.keyboard("{Escape}");
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(trigger).toHaveFocus();
-    });
-
-    it("shows a filtered no-match state and separate price and quantity", () => {
-        const largeItem = item("대량", 1_000_000, 2_000);
-        const { rerender } = render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                loadedItemCount={2}
-                exactItemNames={["가죽 장갑", "철 검"]}
-                resultFilters={{ minUnitPrice: 999 }}
-                refreshedAt={refreshedAt}
-            />
-        );
-        expect(
-            screen.getByText("적용한 결과 필터와 일치하는 매물이 없습니다.")
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole("button", { name: "결과 필터 전체 해제" })
-        ).toBeVisible();
-
         rerender(
-            <AuctionResults
-                {...baseProps}
-                items={[item("한 개", 100), largeItem]}
-                loadedItemCount={2}
-                refreshedAt={refreshedAt}
-            />
-        );
-        const singleRow = screen
-            .getByRole("button", { name: "한 개" })
-            .closest("tr")!;
-        expect(within(singleRow).getByText("100 Gold")).toBeInTheDocument();
-        expect(within(singleRow).getByText("1")).toBeInTheDocument();
-        const largeRow = screen
-            .getByRole("button", { name: "대량" })
-            .closest("tr")!;
-        expect(
-            within(largeRow).getByText("1,000,000 Gold")
-        ).toBeInTheDocument();
-        expect(within(largeRow).getByText("2000")).toBeInTheDocument();
-        expect(
-            screen.getByRole("checkbox", {
-                name: /대량, 1,000,000 Gold, 2000개/,
-            })
-        ).toBeVisible();
-        expect(screen.getAllByRole("columnheader")).toHaveLength(6);
-    });
-
-    it("renders the dedicated empty recent-sales state", () => {
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
+            <RecentSalesLauncher
                 recentSales={{
-                    ...baseProps.recentSales,
-                    summary: {
-                        transactionCount: 0,
-                        totalQuantity: 0,
-                        medianUnitPrice: null,
-                    },
-                    refreshedAt: "2026-08-20T04:00:00Z",
-                    queriedItemName: "거래 없음",
-                }}
-            />
-        );
-        const trigger = screen.getByRole("button", {
-            name: "최근 1시간 완료 거래 없음",
-        });
-        expect(trigger).toBeDisabled();
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(screen.queryByText(/0 Gold/)).not.toBeInTheDocument();
-    });
-
-    it("announces recent-sales loading, guidance, and error states", () => {
-        const { rerender } = render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                recentSales={{
-                    ...emptyRecentSales,
-                    queriedItemName: "조회 중",
-                    loading: true,
-                }}
-            />
-        );
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "최근 1시간 완료 거래를 불러오는 중입니다."
-        );
-
-        rerender(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                recentSales={{
-                    ...emptyRecentSales,
-                    queriedItemName: "부분 이름",
+                    ...state,
                     noticeMessage: "정확한 아이템명을 선택해 주세요.",
                 }}
             />
         );
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "정확한 아이템명을 선택해 주세요."
-        );
+        expect(container).toHaveTextContent("정확한 아이템명을 선택해 주세요.");
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-
         rerender(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                recentSales={{
-                    ...emptyRecentSales,
-                    queriedItemName: "오류",
-                    errorMessage: "요청 실패",
-                }}
+            <RecentSalesLauncher
+                recentSales={{ ...state, errorMessage: "요청 실패" }}
             />
         );
         expect(screen.getByRole("alert")).toHaveTextContent("요청 실패");
@@ -1984,16 +1523,10 @@ describe("AuctionResults", () => {
                 `2026-08-20T${String(index).padStart(2, "0")}:00:00Z`
             )
         );
-        render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                recentSales={recentSalesState(sales)}
-            />
-        );
+        render(<RecentSalesLauncher recentSales={recentSalesState(sales)} />);
         await user.click(
             screen.getByRole("button", {
-                name: "최근 1시간 완료 거래 11건 보기",
+                name: /^최근 1시간 거래.*11건/,
             })
         );
         const dialog = within(
@@ -2016,11 +1549,9 @@ describe("AuctionResults", () => {
         const user = userEvent.setup();
         const sales = [sale("first", 100, 2), sale("second", 300, 4)];
         render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
+            <RecentSalesLauncher
                 recentSales={{
-                    ...baseProps.recentSales,
+                    ...emptyRecentSales,
                     sales,
                     summary: prepareRecentSales(sales).summary,
                     refreshedAt: "2026-08-20T04:00:00Z",
@@ -2030,7 +1561,7 @@ describe("AuctionResults", () => {
         );
         await user.click(
             screen.getByRole("button", {
-                name: "최근 1시간 완료 거래 2건 보기",
+                name: /^최근 1시간 거래.*2건/,
             })
         );
         const panel = within(
@@ -2063,11 +1594,9 @@ describe("AuctionResults", () => {
             )
         );
         render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
+            <RecentSalesLauncher
                 recentSales={{
-                    ...baseProps.recentSales,
+                    ...emptyRecentSales,
                     sales: prepareRecentSales(sales).sales,
                     summary: prepareRecentSales(sales).summary,
                     hasMore: true,
@@ -2077,7 +1606,7 @@ describe("AuctionResults", () => {
             />
         );
         const trigger = screen.getByRole("button", {
-            name: "최근 1시간 완료 거래 11건 보기",
+            name: /^최근 1시간 거래.*11건/,
         });
         await user.click(trigger);
         const dialog = screen.getByRole("dialog", {
@@ -2085,7 +1614,7 @@ describe("AuctionResults", () => {
         });
         const panel = within(dialog);
         expect(dialog).toHaveAttribute("aria-modal", "true");
-        expect(panel.getByRole("button", { name: "닫기" })).toHaveFocus();
+        expect(panel.getAllByRole("button", { name: "닫기" })[0]).toHaveFocus();
         expect(panel.getByText("활발한 거래")).toBeInTheDocument();
         expect(panel.getByText(/조회 완료:/)).toBeInTheDocument();
         expect(panel.getByText("불러온 거래 수")).toBeInTheDocument();
@@ -2113,101 +1642,199 @@ describe("AuctionResults", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
     });
+});
 
-    it("restores focus to the market heading when a search remounts an open sales modal", async () => {
-        const user = userEvent.setup();
-        const sales = [sale("first", 100), sale("second", 200)];
-        const recentSales = {
-            ...emptyRecentSales,
-            sales,
-            summary: prepareRecentSales(sales).summary,
-            refreshedAt: "2026-08-20T04:00:00Z",
-            queriedItemName: "첫 검색",
-        };
-        const { rerender } = render(
+describe("AuctionResults", () => {
+    const baseProps = {
+        sort: { key: "price", direction: "asc" } as const,
+        baseItemName: "아이템",
+        itemCounts: [["아이템", 2]] as Array<[string, number]>,
+        loadedItemCount: 2,
+        optionEvaluation: null,
+        pageItems: [] as AuctionItem[],
+        currentItem: null,
+        comparisonItems: [],
+        canSelectItem: true,
+        onSort: jest.fn(),
+        onSelectItem: jest.fn(),
+        onOpenItem: jest.fn(),
+        onToggleComparison: jest.fn(),
+    };
+
+    it("shows unit and total prices and time left, but no options", () => {
+        jest.useFakeTimers({ now: new Date("2026-12-17T06:00:00Z") });
+        const { container } = render(
             <AuctionResults
                 {...baseProps}
-                items={[]}
-                recentSales={recentSales}
+                pageItems={[
+                    {
+                        ...item("대량", 64_200, 100),
+                        date_auction_expire: "2026-12-19T17:25:00.000Z",
+                        item_option: [
+                            { option_type: "공격", option_value: "12345" },
+                        ],
+                    },
+                ]}
             />
         );
-        await user.click(
-            screen.getByRole("button", {
-                name: "최근 1시간 완료 거래 2건 보기",
+        jest.useRealTimers();
+        const cells = screen.getAllByRole("cell");
+        expect(cells.map(cell => cell.textContent)).toEqual([
+            "100대량",
+            "2일 11시간",
+            "개당 : 6만4200 Gold전체 : 642만 Gold",
+            "",
+        ]);
+        expect(container).not.toHaveTextContent("12345");
+        expect(
+            screen.getByRole("checkbox", {
+                name: "대량, 개당 6만4200 Gold, 100개, 남은 시간 2일 11시간 비교 선택",
             })
-        );
+        ).toBeVisible();
+        expect(
+            screen.queryByRole("link", { name: "시세 페이지" })
+        ).not.toBeInTheDocument();
+    });
 
-        rerender(
+    it("sorts, opens, compares, and tells the sort direction", async () => {
+        const user = userEvent.setup();
+        const listing = item("아이템 0", 100);
+        render(<AuctionResults {...baseProps} pageItems={[listing]} />);
+        expect(
+            screen.getByRole("columnheader", { name: "가격" })
+        ).toHaveAttribute("aria-sort", "ascending");
+        expect(
+            screen.getByRole("columnheader", { name: "남은 시간" })
+        ).not.toHaveAttribute("aria-sort");
+        await user.click(screen.getByRole("button", { name: "남은 시간" }));
+        expect(baseProps.onSort).toHaveBeenCalledWith("time");
+        await user.click(screen.getByRole("button", { name: "아이템 0" }));
+        expect(baseProps.onOpenItem).toHaveBeenCalledWith(listing);
+        await user.click(screen.getByRole("checkbox"));
+        expect(baseProps.onToggleComparison).toHaveBeenCalledWith(listing);
+    });
+
+    it("asks to choose one of the mixed items", async () => {
+        const user = userEvent.setup();
+        const props = {
+            ...baseProps,
+            baseItemName: null,
+            itemCounts: [
+                ["나이트브링어 워로드", 67],
+                ["나이트브링어 팔라딘", 40],
+            ] as Array<[string, number]>,
+        };
+        const { rerender } = render(<AuctionResults {...props} />);
+        await user.selectOptions(
+            screen.getByRole("combobox", { name: "아이템 선택" }),
+            "나이트브링어 팔라딘"
+        );
+        expect(baseProps.onSelectItem.mock.calls).toEqual([
+            ["나이트브링어 팔라딘"],
+        ]);
+        rerender(<AuctionResults {...props} canSelectItem={false} />);
+        expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    });
+
+    it("explains listings whose options could not be judged", () => {
+        render(
             <AuctionResults
                 {...baseProps}
-                items={[]}
-                recentSales={{
-                    ...recentSales,
-                    refreshedAt: "2026-08-20T05:00:00Z",
-                    queriedItemName: "새 검색",
+                optionEvaluation={{
+                    scannedCount: 1234,
+                    unevaluableCount: 1000,
+                    sourceComplete: true,
                 }}
             />
         );
-
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(
-            screen.getByRole("heading", { name: "경매 시장 현황" })
-        ).toHaveFocus();
+            screen.getByText(
+                "전체 1,234개 매물 가운데 옵션 값을 판정할 수 없는 1,000개는 결과에서 제외했습니다."
+            )
+        ).toBeVisible();
+    });
+});
+
+describe("AuctionStatus", () => {
+    const props = {
+        auction: { loading: false, errorMessage: null as string | null },
+        activeSearch: {
+            itemName: "나이트브",
+            category: categories[0],
+            optionFilters: {} as AuctionOptionFilters,
+        },
+        suggestions: [] as string[],
+        searchTerm: "나이트브",
+        onRetry: jest.fn(),
+        onClearOptions: jest.fn(),
+        onSelectItem: jest.fn(),
+    };
+
+    it("only guides before the first search", () => {
+        const { container } = render(
+            <AuctionStatus {...props} activeSearch={null} />
+        );
+        expect(container).toHaveTextContent(
+            /^아이템 이름이나 카테고리로 찾아보세요\.$/
+        );
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
-    it("keeps current and recent request states independent", () => {
-        const sales = [
-            sale("first", 100),
-            sale("second", 200),
-            sale("third", 300),
-        ];
-        const recentSales = {
-            ...emptyRecentSales,
-            sales,
-            summary: prepareRecentSales(sales).summary,
-            refreshedAt: "2026-08-20T04:00:00Z",
-            queriedItemName: "독립 상태",
-        };
-        const { rerender } = render(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                loading={true}
-                recentSales={recentSales}
+    it("offers to drop the options first", async () => {
+        const user = userEvent.setup();
+        render(
+            <AuctionStatus
+                {...props}
+                suggestions={["나이트브링어 워로드"]}
+                activeSearch={{
+                    ...props.activeSearch,
+                    optionFilters: { enchantPrefix: "여명" },
+                }}
             />
         );
-        expect(screen.getByRole("status")).toHaveTextContent(
-            "현재 등록 매물을 불러오는 중입니다."
+        await user.click(
+            screen.getByRole("button", { name: "세부 옵션 해제하고 다시 검색" })
         );
-        expect(
-            screen.getByRole("button", {
-                name: "최근 1시간 완료 거래 3건 보기",
-            })
-        ).toBeInTheDocument();
+        expect(props.onClearOptions).toHaveBeenCalledTimes(1);
+        expect(screen.getAllByRole("button")).toHaveLength(1);
+    });
 
+    it("then offers up to five similar names for the searched text", async () => {
+        const user = userEvent.setup();
+        const suggestions = ["나이트브", "가", "나", "다", "라", "마", "바"];
+        const { rerender } = render(
+            <AuctionStatus {...props} suggestions={suggestions} />
+        );
+        expect(
+            screen.getAllByRole("button").map(button => button.textContent)
+        ).toEqual(["가", "나", "다", "라", "마"]);
+        await user.click(screen.getByRole("button", { name: "나" }));
+        expect(props.onSelectItem.mock.calls).toEqual([["나"]]);
         rerender(
-            <AuctionResults
-                {...baseProps}
-                items={[]}
-                errorMessage="현재 매물 요청 실패"
-                refreshedAt="2026-08-20T04:00:00Z"
-                recentSales={recentSales}
+            <AuctionStatus
+                {...props}
+                suggestions={suggestions}
+                searchTerm="다른 글자"
             />
         );
-        const currentListings = within(
-            screen.getByRole("region", { name: "현재 등록 매물" })
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+        expect(screen.getByText("지금 등록된 매물이 없습니다.")).toBeVisible();
+    });
+
+    it("retries after an error without calling it an empty result", async () => {
+        const user = userEvent.setup();
+        render(
+            <AuctionStatus
+                {...props}
+                auction={{
+                    loading: false,
+                    errorMessage: "매물을 불러오지 못했습니다.",
+                }}
+            />
         );
-        expect(currentListings.getByRole("alert")).toHaveTextContent(
-            "현재 매물 요청 실패"
-        );
-        expect(
-            currentListings.queryByText(/조회 완료:/)
-        ).not.toBeInTheDocument();
-        expect(
-            screen.getByRole("button", {
-                name: "최근 1시간 완료 거래 3건 보기",
-            })
-        ).toBeInTheDocument();
+        expect(screen.queryByText(/매물이 없습니다/)).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "다시 시도" }));
+        expect(props.onRetry).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -2259,7 +1886,7 @@ function OptionsDialogHarness({
                 옵션 열기
             </button>
             {open && (
-                <ItemOptionsDialog
+                <ItemDetailWindow
                     item={{
                         listingId: "1",
                         item_name: "롱 소드",
@@ -2269,6 +1896,8 @@ function OptionsDialogHarness({
                         date_auction_expire: "2026-12-18T00:00:00Z",
                         item_option: options,
                     }}
+                    compared={false}
+                    onToggleComparison={jest.fn()}
                     onClose={() => setOpen(false)}
                 />
             )}
@@ -2302,20 +1931,22 @@ describe("auction dialogs", () => {
         const trigger = screen.getByRole("button", { name: "옵션 열기" });
         await user.click(trigger);
         const dialog = await screen.findByRole("dialog", {
-            name: "여명 롱 소드 아이템 옵션",
+            name: "아이템 상세 정보",
         });
         expect(dialog).toHaveAttribute("aria-modal", "true");
         await within(dialog).findByText("[접두] 여명");
         expect(
             within(dialog).getByText("한손무기에 인챈트 가능")
         ).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "닫기" })).toHaveFocus();
+        expect(
+            screen.getAllByRole("button", { name: "닫기" })[0]
+        ).toHaveFocus();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
     });
 
-    it("shows the item name and price like the in-game tooltip", async () => {
+    it("shows the item name, price and expiry in Korean time", async () => {
         const user = userEvent.setup();
         render(<OptionsDialogHarness options={[]} />);
         await user.click(screen.getByRole("button", { name: "옵션 열기" }));
@@ -2323,7 +1954,8 @@ describe("auction dialogs", () => {
         expect(
             within(dialog).getByRole("heading", { name: "여명 롱 소드" })
         ).toBeInTheDocument();
-        expect(dialog).toHaveTextContent("경매장 가격 : 1,234,567 골드");
+        expect(dialog).toHaveTextContent("판매가123만4567 Gold");
+        expect(dialog).toHaveTextContent("만료: 2026. 12. 18. 오전 9:00:00");
         expect(dialog).toHaveTextContent("옵션이 없습니다.");
         expect(
             within(dialog).queryByRole("button", { name: /보기/ })

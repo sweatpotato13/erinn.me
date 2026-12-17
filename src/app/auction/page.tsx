@@ -2,21 +2,30 @@
 
 import { Suspense, useRef, useState } from "react";
 
+import { AuctionBottomBar } from "@/app/auction/auction-bottom-bar";
 import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
+import { AuctionComparison } from "@/app/auction/auction-comparison";
 import {
     AuctionControls,
     AuctionFeedback,
     AuctionShareButton,
 } from "@/app/auction/auction-controls";
+import {
+    CompareToggle,
+    ItemDetail,
+    ItemDetailWindow,
+} from "@/app/auction/auction-item-detail";
+import {
+    AuctionMarketLine,
+    lowestPriceLabel,
+} from "@/app/auction/auction-market-line";
 import { AuctionOptionControls } from "@/app/auction/auction-option-controls";
 import {
     AuctionPresetsDialog,
     AuctionPresetToolbar,
 } from "@/app/auction/auction-presets-dialog";
-import {
-    AuctionResults,
-    ItemOptionsDialog,
-} from "@/app/auction/auction-results";
+import { AuctionResults } from "@/app/auction/auction-results";
+import { AuctionStatus } from "@/app/auction/auction-status";
 import { COLUMNS, FRAME } from "@/app/auction/auction-styles";
 import {
     FavoritesDialog,
@@ -24,17 +33,17 @@ import {
 } from "@/app/auction/favorites-dialog";
 import type { AuctionItem, Favorite } from "@/app/auction/types";
 import { useAuctionPresets } from "@/app/auction/use-auction-presets";
-import { useAuctionSearch } from "@/app/auction/use-auction-search";
+import { useAuctionScreen } from "@/app/auction/use-auction-screen";
+import {
+    type AuctionSortKey,
+    useAuctionSearch,
+} from "@/app/auction/use-auction-search";
 import { useAuctionSuggestions } from "@/app/auction/use-auction-suggestions";
 import {
-    type AuctionUrlFeedback,
     type AuctionUrlSearch,
     useAuctionUrlState,
 } from "@/app/auction/use-auction-url-state";
-import {
-    type ComparisonSelection,
-    useComparisonSelection,
-} from "@/app/auction/use-comparison-selection";
+import { useComparisonSelection } from "@/app/auction/use-comparison-selection";
 import {
     parseStoredFavorites,
     useFavorites,
@@ -45,170 +54,33 @@ import type { AuctionOptionFilters } from "@/lib/auction-options";
 
 export { parseStoredFavorites };
 
-type AuctionViewProps = {
-    searchTerm: string;
-    selectedCategory: string;
-    showFavorites: boolean;
-    showPresets: boolean;
-    openItem: AuctionItem | null;
-    currentPage: number;
-    suggestions: ReturnType<typeof useAuctionSuggestions>;
-    favorites: ReturnType<typeof useFavorites>;
-    presets: ReturnType<typeof useAuctionPresets>;
-    auction: ReturnType<typeof useAuctionSearch>;
-    recentSales: ReturnType<typeof useRecentSales>;
-    searchLoading: boolean;
-    canShare: boolean;
-    sharing: boolean;
-    feedback: AuctionUrlFeedback | null;
-    optionFilters: AuctionOptionFilters;
-    activeSearch: AuctionUrlSearch | null;
-    comparison: ComparisonSelection;
-    setSearchTerm: (value: string) => void;
-    onSearch: (itemName: string) => void;
-    onSelectCategory: (category: string) => void;
-    onReset: () => void;
-    setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
-    onApplyOptionFilters: (filters: AuctionOptionFilters) => void;
-    onChangeOptionFilters: (filters: AuctionOptionFilters) => void;
-    onShare: () => void;
-    onLoadPreset: (search: AuctionUrlSearch) => void;
-    onSelectFavorite: (favorite: Favorite) => void;
-    onShowFavorites: (show: boolean) => void;
-    onShowPresets: (show: boolean) => void;
-    onOpenItem: (item: AuctionItem | null) => void;
-    onToggleComparison: (item: AuctionItem) => void;
-    onRemoveComparison: (item: AuctionItem) => void;
-    onClearComparison: () => void;
-    favoritesTriggerRef: React.RefObject<HTMLButtonElement | null>;
-    presetsTriggerRef: React.RefObject<HTMLButtonElement | null>;
-};
+const ALL_CATEGORIES = categories[0];
 
 /**
- * Renders the auction page view, including controls, favorites, results, and dialogs.
- *
- * @param props - State and event handlers used to render and interact with the auction view
- * @returns The auction page view
+ * Owns the searched state. The URL is the source of truth: every search changes
+ * it, and restoring it is the only place that requests listings.
  */
-function AuctionPageView(props: AuctionViewProps) {
-    return (
-        <div className="mx-auto max-w-[160rem] px-2 py-4 md:px-6 md:py-6">
-            <div className={`bg-base-100 shadow-xl ${FRAME}`}>
-                <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-content/20 px-4 py-2">
-                    <h1 className="mr-auto font-bold">
-                        <span aria-hidden="true">⚖</span> 경매장
-                    </h1>
-                    {props.auction.refreshedAt && (
-                        <p className="text-sm text-base-content/70">
-                            게임 데이터는 평균 10분 뒤 반영됩니다.
-                        </p>
-                    )}
-                    <AuctionShareButton {...props} />
-                </header>
-                <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
-                    <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
-                        <FavoriteToolbar
-                            addButtonText={props.favorites.addButtonText}
-                            onAdd={() =>
-                                props.favorites.add(
-                                    props.searchTerm,
-                                    props.selectedCategory
-                                )
-                            }
-                            onShow={() => props.onShowFavorites(true)}
-                            showButtonRef={props.favoritesTriggerRef}
-                        />
-                        <AuctionPresetToolbar
-                            onShow={() => props.onShowPresets(true)}
-                            triggerRef={props.presetsTriggerRef}
-                        />
-                    </div>
-                    <AuctionControls {...props} loading={props.searchLoading} />
-                </div>
-                <AuctionFeedback feedback={props.feedback} />
-                <div className="px-2 pb-2 md:px-3 md:pb-3">
-                    <AuctionOptionControls
-                        filters={props.optionFilters}
-                        onApply={props.onApplyOptionFilters}
-                        onChange={props.onChangeOptionFilters}
-                    />
-                </div>
-                {props.showFavorites && (
-                    <FavoritesDialog
-                        favorites={props.favorites.favorites}
-                        onSelect={props.onSelectFavorite}
-                        onRemove={props.favorites.remove}
-                        onClose={() => props.onShowFavorites(false)}
-                        triggerRef={props.favoritesTriggerRef}
-                    />
-                )}
-                {props.showPresets && (
-                    <AuctionPresetsDialog
-                        activeSearch={props.activeSearch}
-                        presets={props.presets}
-                        onLoad={props.onLoadPreset}
-                        onClose={() => props.onShowPresets(false)}
-                        triggerRef={props.presetsTriggerRef}
-                    />
-                )}
-                <div
-                    className={`grid border-t border-base-content/20 ${COLUMNS}`}
-                >
-                    <AuctionCategoryTree
-                        selected={props.selectedCategory}
-                        onSelect={props.onSelectCategory}
-                    />
-                    <div className="min-w-0 p-2 md:min-h-[38rem] xl:col-span-2">
-                        <AuctionResults
-                            {...props.auction}
-                            currentPage={props.currentPage}
-                            setCurrentPage={props.setCurrentPage}
-                            onSort={props.auction.sortByPrice}
-                            onItemClick={props.onOpenItem}
-                            comparisonItems={props.comparison.items}
-                            comparisonNotice={props.comparison.notice}
-                            onToggleComparison={props.onToggleComparison}
-                            onRemoveComparison={props.onRemoveComparison}
-                            onClearComparison={props.onClearComparison}
-                            recentSales={props.recentSales}
-                            optionFilters={props.optionFilters}
-                        />
-                    </div>
-                </div>
-                {props.openItem && (
-                    <ItemOptionsDialog
-                        item={props.openItem}
-                        onClose={() => props.onOpenItem(null)}
-                    />
-                )}
-            </div>
-        </div>
-    );
-}
-
-type AuctionSearchLifecycleProps = {
-    setSearchTerm: (value: string) => void;
-    setSelectedCategory: (value: string) => void;
-    setCurrentPage: (value: number) => void;
-    setShowFavorites: (value: boolean) => void;
-    setShowPresets: (value: boolean) => void;
-    setOpenItem: (value: AuctionItem | null) => void;
-    clearComparison: () => void;
-};
-
-function useAuctionSearchLifecycle(props: AuctionSearchLifecycleProps) {
+function useAuctionPage() {
+    const [currentPage, setCurrentPage] = useState(1);
+    const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [openItem, setOpenItem] = useState<AuctionItem | null>(null);
+    const [openWindow, setOpenWindow] = useState<
+        "favorites" | "presets" | null
+    >(null);
+    const suggestions = useAuctionSuggestions(searchTerm);
+    const comparison = useComparisonSelection();
     const auction = useAuctionSearch();
     const recentSales = useRecentSales();
     const restoreSearch = (search: AuctionUrlSearch | null) => {
         const itemName = search?.itemName ?? "";
-        const category = search?.category ?? categories[0];
-        props.setSearchTerm(itemName);
-        props.setSelectedCategory(category);
-        props.setCurrentPage(1);
-        props.setShowFavorites(false);
-        props.setShowPresets(false);
-        props.setOpenItem(null);
-        props.clearComparison();
+        const category = search?.category ?? ALL_CATEGORIES;
+        setSearchTerm(itemName);
+        setSelectedCategory(category);
+        setCurrentPage(1);
+        setOpenWindow(null);
+        setOpenItem(null);
+        comparison.clearComparison();
         if (!search) {
             auction.reset();
             void recentSales.search("");
@@ -221,138 +93,300 @@ function useAuctionSearchLifecycle(props: AuctionSearchLifecycleProps) {
     };
     const urlState = useAuctionUrlState(restoreSearch);
     const optionFilters = urlState.search?.optionFilters ?? {};
-    const selectFavorite = (favorite: Favorite) => {
-        urlState.commit(favorite.itemName, favorite.category, optionFilters);
-        props.setShowFavorites(false);
-    };
-    const search = (itemName: string, category: string) =>
-        urlState.commit(itemName, category, optionFilters);
-    /** Lists a category at once. Relic, echostone and totem conditions name their own target. */
-    const selectCategory = (category: string) => {
-        if (category === categories[0]) {
-            props.setSelectedCategory(category);
-            return;
-        }
-        const filters = { ...optionFilters };
-        delete filters.echostone;
-        delete filters.murias;
-        delete filters.totem;
-        urlState.commit("", category, filters);
-    };
-    const changeOptionFilters = (filters: AuctionOptionFilters) => {
-        if (!urlState.search) return;
-        urlState.commit(
-            urlState.search.itemName,
-            urlState.search.category,
-            filters
-        );
+    const search = (
+        itemName: string,
+        filters = optionFilters,
+        category = selectedCategory
+    ) => {
+        suggestions.dismiss();
+        urlState.commit(itemName, category, filters);
     };
     return {
-        auction,
-        changeOptionFilters,
-        optionFilters,
-        recentSales,
-        search,
-        selectCategory,
-        selectFavorite,
-        urlState,
+        ...{ auction, comparison, openItem, openWindow, optionFilters },
+        ...{ recentSales, search, searchTerm, selectedCategory, suggestions },
+        ...{ setOpenItem, setOpenWindow, setSearchTerm, urlState },
+        activeSearch: urlState.canShare ? urlState.search : null,
+        currentPage,
+        setCurrentPage,
+        /** Lists a category at once. Conditions that name their own target item would override it. */
+        selectCategory: (category: string) => {
+            if (category === ALL_CATEGORIES) {
+                setSelectedCategory(category);
+                return;
+            }
+            const filters = { ...optionFilters };
+            delete filters.echostone;
+            delete filters.murias;
+            delete filters.totem;
+            search("", filters, category);
+        },
+        /** Repeats the active search, not the text being typed. */
+        searchAgain: (filters = optionFilters) => {
+            if (!urlState.search) return;
+            const { itemName, category } = urlState.search;
+            search(itemName, filters, category);
+        },
     };
 }
 
-/**
- * Renders the auction search page and manages its search, favorites, pagination, and item options state.
- */
+type PageModel = ReturnType<typeof useAuctionPage>;
+
+/** Pages the shown listings and picks the one whose detail is docked. */
+function useListingPages(model: PageModel) {
+    const { wide, pageSize } = useAuctionScreen();
+    const { items } = model.auction;
+    const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+    const page = Math.min(model.currentPage, pageCount);
+    const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
+    const { openItem } = model;
+    const dockedItem =
+        openItem && items.includes(openItem)
+            ? openItem
+            : (pageItems[0] ?? null);
+    return {
+        wide,
+        page,
+        pageCount,
+        pageItems,
+        detailItem: wide ? dockedItem : openItem,
+        onPage: (next: number) => {
+            model.setCurrentPage(next);
+            const list = document.getElementById("auction-listings");
+            // Back to the first row, unless the list's top is still on screen.
+            if (list && list.getBoundingClientRect().top < 0)
+                list.scrollIntoView({ block: "start" });
+        },
+    };
+}
+
+/** Totem conditions and an echostone without a colour search a category, so a name would be dropped. */
+function keepsItemName({ totem, echostone }: AuctionOptionFilters) {
+    return !totem && !(echostone && !echostone.color);
+}
+
+function AuctionHeader({ model }: { model: PageModel }) {
+    const { urlState } = model;
+    return (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-content/20 px-4 py-2">
+            <h1 className="mr-auto font-bold">
+                <span aria-hidden="true">⚖</span> 경매장
+            </h1>
+            {model.auction.refreshedAt && (
+                <p className="text-sm text-base-content/70 max-sm:order-last max-sm:w-full">
+                    게임 데이터는 평균 10분 뒤 반영됩니다.
+                </p>
+            )}
+            <AuctionShareButton
+                canShare={urlState.canShare}
+                sharing={urlState.sharing}
+                onShare={() => void urlState.share()}
+            />
+        </header>
+    );
+}
+
+function AuctionListings({
+    model,
+    pages,
+}: {
+    model: PageModel;
+    pages: ReturnType<typeof useListingPages>;
+}) {
+    const { auction, comparison, optionFilters } = model;
+    const waiting =
+        auction.loading ||
+        Boolean(auction.errorMessage) ||
+        auction.loadedItemCount === 0;
+    return (
+        <AuctionResults
+            {...auction}
+            pageItems={pages.pageItems}
+            currentItem={pages.wide ? pages.detailItem : null}
+            comparisonItems={comparison.comparison.items}
+            canSelectItem={keepsItemName(optionFilters)}
+            onSort={(key: AuctionSortKey) => {
+                auction.sortBy(key);
+                model.setCurrentPage(1);
+            }}
+            onSelectItem={itemName => model.search(itemName)}
+            onOpenItem={model.setOpenItem}
+            onToggleComparison={comparison.toggleComparison}
+        >
+            {waiting ? (
+                <AuctionStatus
+                    {...{ auction }}
+                    activeSearch={model.activeSearch}
+                    suggestions={model.suggestions.suggestions}
+                    searchTerm={model.searchTerm}
+                    onRetry={() => model.searchAgain()}
+                    onClearOptions={() => model.searchAgain({})}
+                    onSelectItem={itemName => model.search(itemName)}
+                />
+            ) : undefined}
+        </AuctionResults>
+    );
+}
+
+/** The selected listing: docked beside the list when there is room, else a window. */
+function AuctionDetail({
+    model,
+    pages,
+}: {
+    model: PageModel;
+    pages: ReturnType<typeof useListingPages>;
+}) {
+    const { auction, comparison } = model;
+    const item = pages.detailItem;
+    const detail = item && {
+        item,
+        lowest:
+            auction.summary && item.item_name === auction.baseItemName
+                ? {
+                      label: lowestPriceLabel(
+                          auction.hasMore,
+                          model.optionFilters
+                      ),
+                      price: auction.summary.lowestUnitPrice,
+                  }
+                : null,
+        compared: comparison.comparison.items.includes(item),
+        onToggleComparison: () => comparison.toggleComparison(item),
+    };
+    if (!pages.wide)
+        return detail ? (
+            <ItemDetailWindow
+                {...detail}
+                onClose={() => model.setOpenItem(null)}
+            />
+        ) : null;
+    return (
+        <aside
+            aria-label="아이템 상세 정보"
+            className="relative border-l border-base-content/20"
+        >
+            <h2 className="flex min-h-9 items-center justify-center border-b border-base-content/20 bg-base-200">
+                아이템 상세 정보
+            </h2>
+            <div className="absolute inset-x-0 top-9 bottom-0 overflow-y-auto p-4">
+                {detail && (
+                    <>
+                        <ItemDetail {...detail} />
+                        <CompareToggle {...detail} className="mt-3 w-full" />
+                    </>
+                )}
+            </div>
+        </aside>
+    );
+}
+
 function AuctionPageContent() {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [selectedCategory, setSelectedCategory] = useState(categories[0]);
-    const [searchTerm, setSearchTerm] = useState("");
-    const [showFavorites, setShowFavorites] = useState(false);
-    const [showPresets, setShowPresets] = useState(false);
-    const [openItem, setOpenItem] = useState<AuctionItem | null>(null);
-    const { comparison, toggleComparison, removeComparison, clearComparison } =
-        useComparisonSelection();
-    const favoritesTriggerRef = useRef<HTMLButtonElement>(null);
-    const presetsTriggerRef = useRef<HTMLButtonElement>(null);
-    const suggestions = useAuctionSuggestions(searchTerm);
+    const model = useAuctionPage();
+    const pages = useListingPages(model);
     const favorites = useFavorites();
     const presets = useAuctionPresets();
-    const {
-        auction,
-        changeOptionFilters,
-        optionFilters,
-        recentSales,
-        search,
-        selectCategory,
-        selectFavorite,
-        urlState,
-    } = useAuctionSearchLifecycle({
-        setSearchTerm,
-        setSelectedCategory,
-        setCurrentPage,
-        setShowFavorites,
-        setShowPresets,
-        setOpenItem,
-        clearComparison,
-    });
+    const favoritesTriggerRef = useRef<HTMLButtonElement>(null);
+    const presetsTriggerRef = useRef<HTMLButtonElement>(null);
+    const { auction, comparison, optionFilters, recentSales, search } = model;
+    const close = () => model.setOpenWindow(null);
     return (
-        <AuctionPageView
-            {...{
-                searchTerm,
-                selectedCategory,
-                showFavorites,
-                showPresets,
-                openItem,
-            }}
-            {...{
-                currentPage,
-                suggestions,
-                favorites,
-                presets,
-                auction,
-                recentSales,
-            }}
-            comparison={comparison}
-            searchLoading={auction.loading || recentSales.loading}
-            canShare={urlState.canShare}
-            sharing={urlState.sharing}
-            feedback={urlState.feedback}
-            optionFilters={optionFilters}
-            activeSearch={urlState.canShare ? urlState.search : null}
-            favoritesTriggerRef={favoritesTriggerRef}
-            presetsTriggerRef={presetsTriggerRef}
-            {...{ setSearchTerm, setCurrentPage }}
-            onSearch={itemName => {
-                suggestions.dismiss();
-                search(itemName, selectedCategory);
-            }}
-            onSelectCategory={selectCategory}
-            onReset={urlState.reset}
-            onApplyOptionFilters={filters =>
-                urlState.commit(searchTerm, selectedCategory, filters)
-            }
-            onChangeOptionFilters={changeOptionFilters}
-            onShare={() => void urlState.share()}
-            onLoadPreset={search =>
-                urlState.commit(
-                    search.itemName,
-                    search.category,
-                    search.optionFilters
-                )
-            }
-            onSelectFavorite={selectFavorite}
-            onShowFavorites={show => {
-                setShowFavorites(show);
-                if (show) setShowPresets(false);
-            }}
-            onShowPresets={show => {
-                setShowPresets(show);
-                if (show) setShowFavorites(false);
-            }}
-            onOpenItem={setOpenItem}
-            onToggleComparison={toggleComparison}
-            onRemoveComparison={removeComparison}
-            onClearComparison={clearComparison}
-        />
+        <div className="mx-auto max-w-[160rem] px-2 py-4 md:px-6 md:py-6">
+            <p role="status" className="sr-only">
+                {auction.loading
+                    ? "매물을 불러오는 중입니다."
+                    : auction.refreshedAt &&
+                      `매물 ${auction.items.length}개를 찾았습니다.`}
+            </p>
+            <div className={`bg-base-100 shadow-xl ${FRAME}`}>
+                <AuctionHeader model={model} />
+                <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
+                    <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
+                        <FavoriteToolbar
+                            addButtonText={favorites.addButtonText}
+                            onAdd={() =>
+                                favorites.add(
+                                    model.searchTerm,
+                                    model.selectedCategory
+                                )
+                            }
+                            onShow={() => model.setOpenWindow("favorites")}
+                            showButtonRef={favoritesTriggerRef}
+                        />
+                        <AuctionPresetToolbar
+                            onShow={() => model.setOpenWindow("presets")}
+                            triggerRef={presetsTriggerRef}
+                        />
+                    </div>
+                    <AuctionControls
+                        searchTerm={model.searchTerm}
+                        setSearchTerm={model.setSearchTerm}
+                        suggestions={model.suggestions}
+                        loading={auction.loading || recentSales.loading}
+                        onSearch={itemName => search(itemName)}
+                        onReset={model.urlState.reset}
+                    >
+                        <AuctionMarketLine
+                            {...{ auction, recentSales, optionFilters }}
+                        />
+                    </AuctionControls>
+                </div>
+                <AuctionFeedback feedback={model.urlState.feedback} />
+                <div className="px-2 pb-2 md:px-3 md:pb-3">
+                    <AuctionOptionControls
+                        filters={optionFilters}
+                        onApply={filters => search(model.searchTerm, filters)}
+                        onChange={filters => model.searchAgain(filters)}
+                    />
+                    <AuctionComparison
+                        items={comparison.comparison.items}
+                        notice={comparison.comparison.notice}
+                        onRemove={comparison.removeComparison}
+                        onClear={comparison.clearComparison}
+                    />
+                </div>
+                <div
+                    className={`grid border-t border-base-content/20 ${COLUMNS}`}
+                >
+                    <AuctionCategoryTree
+                        selected={model.selectedCategory}
+                        onSelect={model.selectCategory}
+                    />
+                    <AuctionListings {...{ model, pages }} />
+                    <AuctionDetail {...{ model, pages }} />
+                </div>
+                <AuctionBottomBar
+                    listingCount={auction.items.length}
+                    page={pages.page}
+                    pageCount={pages.pageCount}
+                    onPage={pages.onPage}
+                />
+            </div>
+            {model.openWindow === "favorites" && (
+                <FavoritesDialog
+                    favorites={favorites.favorites}
+                    onSelect={({ itemName, category }: Favorite) =>
+                        search(itemName, optionFilters, category)
+                    }
+                    onRemove={favorites.remove}
+                    onClose={close}
+                    triggerRef={favoritesTriggerRef}
+                />
+            )}
+            {model.openWindow === "presets" && (
+                <AuctionPresetsDialog
+                    activeSearch={model.activeSearch}
+                    presets={presets}
+                    onLoad={preset =>
+                        search(
+                            preset.itemName,
+                            preset.optionFilters,
+                            preset.category
+                        )
+                    }
+                    onClose={close}
+                    triggerRef={presetsTriggerRef}
+                />
+            )}
+        </div>
     );
 }
 

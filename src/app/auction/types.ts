@@ -46,5 +46,3 @@ export interface RecentSalesState {
 export interface RecentSalesModel extends RecentSalesState {
     search: (itemName: string) => Promise<void>;
 }
-
-export type SortDirection = "asc" | "desc" | null;

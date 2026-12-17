@@ -89,6 +89,7 @@ export function AuctionOptionAutocomplete({
                         return;
                     }
                     if (event.key === "Escape") {
+                        if (!visible) return;
                         event.preventDefault();
                         setOpen(false);
                         setActive(-1);
