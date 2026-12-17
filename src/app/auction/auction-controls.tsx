@@ -192,6 +192,46 @@ export function AuctionControls(props: AuctionControlsProps) {
     );
 }
 
+/** The in-game "검색 옵션" box beside the search row. */
+export function AuctionSearchOptions({
+    exactNameOnly,
+    onExactNameOnly,
+    conditionCount,
+    onOpenOptions,
+    triggerRef,
+}: {
+    exactNameOnly: boolean;
+    onExactNameOnly: (exactNameOnly: boolean) => void;
+    conditionCount: number;
+    onOpenOptions: () => void;
+    triggerRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+    return (
+        <fieldset
+            className={`flex min-w-0 items-center gap-3 px-3 pb-2 md:col-start-2 xl:col-start-3 ${FRAME}`}
+        >
+            <legend className="px-1 text-sm">검색 옵션</legend>
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 whitespace-nowrap">
+                <input
+                    type="checkbox"
+                    className="h-5 w-5"
+                    checked={exactNameOnly}
+                    onChange={event => onExactNameOnly(event.target.checked)}
+                />
+                이름 일치
+            </label>
+            <button
+                ref={triggerRef}
+                type="button"
+                className={`${BUTTON} flex-1 px-2`}
+                onClick={onOpenOptions}
+            >
+                세부 옵션 검색{conditionCount > 0 && ` (${conditionCount})`}
+            </button>
+        </fieldset>
+    );
+}
+
 export function AuctionShareButton({
     canShare,
     sharing,

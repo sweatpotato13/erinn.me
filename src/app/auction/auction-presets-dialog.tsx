@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 import { useState } from "react";
 
-import { describeAuctionOptionFilters } from "@/app/auction/auction-option-controls";
+import { describeAuctionOptionFilters } from "@/app/auction/auction-conditions";
 import {
     type AuctionPreset,
     prepareAuctionPresetSearch,
@@ -47,7 +47,7 @@ function SearchSummary({ search }: { search: AuctionUrlSearch }) {
                 <dd className="inline">{search.category}</dd>
             </div>
             <div>
-                <dt className="inline font-semibold">검색 필터: </dt>
+                <dt className="inline font-semibold">세부 옵션: </dt>
                 <dd className="inline">
                     {filters.map(filter => filter.label).join(", ") || "없음"}
                 </dd>

@@ -134,11 +134,11 @@ describe("auction URL state", () => {
         ],
         [
             "q=검&option_unknown=x",
-            "지원하지 않는 검색 필터입니다: option_unknown",
+            "지원하지 않는 세부 옵션입니다: option_unknown",
         ],
         [
             "q=검&option_enchant=a&option_enchant=b",
-            "검색 필터는 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
+            "세부 옵션은 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
         ],
     ])("removes invalid option params: %s", (query, filterError) => {
         const result = parseAuctionSearchParams(new URLSearchParams(query));

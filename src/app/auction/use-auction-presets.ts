@@ -145,7 +145,7 @@ export function prepareAuctionPresetSearch(preset: AuctionPreset) {
     if (!complete.success)
         unsupportedConditions.push(
             complete.error.issues[0]?.message ??
-                "검색 필터가 올바르지 않습니다."
+                "세부 옵션이 올바르지 않습니다."
         );
     return {
         search: {
