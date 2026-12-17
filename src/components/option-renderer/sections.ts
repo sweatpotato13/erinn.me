@@ -63,14 +63,7 @@ function createReader(options: ItemOption[]) {
                 shown.add(option);
                 return [{ ...option, option_value: option.option_value }];
             }),
-        rest: () =>
-            options.filter(
-                option =>
-                    !shown.has(option) &&
-                    (option.option_value ||
-                        option.option_value2 ||
-                        option.option_desc)
-            ),
+        rest: () => options.filter(option => !shown.has(option)),
     };
 }
 type Reader = ReturnType<typeof createReader>;
@@ -208,8 +201,8 @@ function plainItemLines({ values }: Reader): Line[] {
             );
         }),
         ...values("무리아스 유물").map(o => {
-            const [effect, maximum] = o.option_value.split(/(?= \(최대 )/);
-            return dot([effect, "blue"], [maximum ?? "", "range"]);
+            const [effect, ...maxima] = o.option_value.split(/(?= \(최대 )/);
+            return dot([effect, "blue"], [maxima.join(""), "range"]);
         }),
         ...values("품질").map((o): Line => ({
             parts: [
@@ -240,7 +233,7 @@ function attributeLines(reader: Reader): Line[] {
         ...STATS.flatMap(([type, separator]) =>
             values(type).map(({ option_value, option_value2 }) =>
                 line(
-                    `${type} ${option_value}${option_value2 ? separator + option_value2 : ""}`,
+                    `${type} ${option_value}${separator && option_value2 ? separator + option_value2 : ""}`,
                     type === "내구력" ? "yellow" : "white"
                 )
             )
@@ -272,13 +265,13 @@ function enchantSectionLines({ take, values }: Reader): Line[] {
     ];
 }
 
-function upgradeLines({ values }: Reader): Line[] {
+function upgradeLines({ take, values }: Reader): Line[] {
     const basic = [
         ...values("일반 개조").map(
             o =>
                 `일반 개조(${[o.option_value, o.option_value2].filter(Boolean).join("/")})`
         ),
-        ...values("보석 개조").map(() => "보석 강화"),
+        ...(take("보석 개조").length > 0 ? ["보석 강화"] : []),
     ];
     return [
         ...(basic.length > 0 ? [line(basic.join(", "), "white")] : []),

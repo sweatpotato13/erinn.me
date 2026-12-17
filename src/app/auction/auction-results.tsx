@@ -265,7 +265,12 @@ export function ItemOptionsDialog({
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-            onClick={event => event.target === event.currentTarget && onClose()}
+            onMouseDown={event => {
+                if (event.target !== event.currentTarget) return;
+                // Keeps the press from taking focus back off the restored trigger.
+                event.preventDefault();
+                onClose();
+            }}
         >
             <div
                 ref={dialogRef}

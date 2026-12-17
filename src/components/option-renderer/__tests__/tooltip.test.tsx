@@ -75,11 +75,16 @@ describe("in-game tooltip layout", () => {
                 options={[
                     option("새 옵션", "12", { option_sub_type: "하위" }),
                     option("새 표시", "true"),
+                    option("이름만 있는 옵션", null),
                 ]}
             />
         );
         expect(frames()).toEqual(["기타 정보"]);
-        expect(lines("기타 정보")).toEqual(["새 옵션 하위 12", "새 표시"]);
+        expect(lines("기타 정보")).toEqual([
+            "새 옵션 하위 12",
+            "새 표시",
+            "이름만 있는 옵션",
+        ]);
     });
 
     it("titles equipment enchants and puts the attainable range after each roll", () => {
@@ -101,7 +106,32 @@ describe("in-game tooltip layout", () => {
             "디펜스 랭크 1 이상일 때 체력 25 증가",
             "배쉬 랭크 1 이상일 때 최대대미지 42 증가 (22~48)",
         ]);
+        const red = "text-[#f16263]";
+        expect(screen.getByText("수리비 200% 증가")).toHaveClass(red);
+        expect(screen.getByText("피어싱 레벨 3 증가")).not.toHaveClass(red);
     });
+
+    it("ignores a second value on stats that have only one", () => {
+        render(
+            <OptionRenderer
+                options={[option("크리티컬", "62%", { option_value2: "70%" })]}
+            />
+        );
+        expect(lines("아이템 속성")).toEqual(["크리티컬 62%"]);
+    });
+
+    it.each([[[null]], [["1"]], [[null, "1"]]])(
+        "shows one gem upgrade for values %j",
+        values => {
+            render(
+                <OptionRenderer
+                    options={values.map(value => option("보석 개조", value))}
+                />
+            );
+            expect(frames()).toEqual(["개조"]);
+            expect(lines("개조")).toEqual(["보석 강화"]);
+        }
+    );
 
     it("says when an item cannot be enchanted", () => {
         render(<OptionRenderer options={[option("인챈트 불가능", "true")]} />);
@@ -214,6 +244,16 @@ describe("in-game tooltip layout", () => {
             ["스노우 스톰 지속 시간 2초 증가 (최대 5초)"],
         ],
         [
+            "relic with several maxima",
+            [
+                option(
+                    "무리아스 유물",
+                    "지속 시간 2초 (최대 5초) 대미지 3% (최대 9%)"
+                ),
+            ],
+            ["지속 시간 2초 (최대 5초) 대미지 3% (최대 9%)"],
+        ],
+        [
             "food",
             [
                 option("사용 효과", "체력 70 증가", { option_sub_type: "1" }),
@@ -261,6 +301,25 @@ describe("in-game tooltip layout", () => {
             "파트 BR:8G:126B:158",
             "색상R:39G:46B:64",
         ]);
+    });
+
+    it("paints dye swatches with a plain color, never an image", () => {
+        const swatchOf = (value: string) => {
+            const { container, unmount } = render(
+                <OptionRenderer options={[option("색상", value)]} />
+            );
+            const style = container
+                .querySelector("li [aria-hidden]")!
+                .getAttribute("style");
+            unmount();
+            return style ?? "";
+        };
+        expect(swatchOf("39,46,64")).toBe(
+            "background-color: rgb(39, 46, 64); background-image: none;"
+        );
+        expect(
+            swatchOf('0) url("https://example.com/a.png"),0,0')
+        ).not.toContain("url");
     });
 
     it("keeps known options that only carry a description", () => {

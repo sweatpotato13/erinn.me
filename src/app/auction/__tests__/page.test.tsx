@@ -2486,7 +2486,14 @@ describe("auction dialogs", () => {
         const dialog = screen.getByRole("dialog");
         await user.click(dialog);
         expect(dialog).toBeInTheDocument();
+        // Dragging out of the dialog, as when selecting text, is not a dismissal.
+        await user.pointer([
+            { target: dialog, keys: "[MouseLeft>]" },
+            { target: dialog.parentElement!, keys: "[/MouseLeft]" },
+        ]);
+        expect(dialog).toBeInTheDocument();
         await user.click(dialog.parentElement!);
         expect(dialog).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "옵션 열기" })).toHaveFocus();
     });
 });

@@ -53,7 +53,12 @@ function DyeLine({ dye: { name, rgb, label } }: { dye: DyePart }) {
             <span
                 aria-hidden
                 className="h-2.5 w-2.5 border border-white/25 bg-linear-135 from-[#f9d] via-[#9df] to-[#fd9]"
-                style={rgb && { background: `rgb(${rgb.join(",")})` }}
+                style={
+                    rgb && {
+                        backgroundColor: `rgb(${rgb.join(",")})`,
+                        backgroundImage: "none",
+                    }
+                }
             />
             <span>{name}</span>
             {rgb ? (
