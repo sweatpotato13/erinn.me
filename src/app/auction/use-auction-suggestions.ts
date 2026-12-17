@@ -84,6 +84,8 @@ export function useAuctionSuggestions(searchTerm: string) {
 
     const startTyping = () => {
         typingRef.current = true;
+        // Enter searches the typed text until a suggestion is picked again.
+        setActiveIndex(-1);
     };
     const dismiss = () => {
         typingRef.current = false;

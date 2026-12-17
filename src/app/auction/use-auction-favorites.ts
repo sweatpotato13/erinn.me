@@ -49,7 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-export function normalizeFavoriteName(name: string) {
+function normalizeFavoriteName(name: string) {
     return normalizeOptionText(name);
 }
 
@@ -135,7 +135,7 @@ function getFreeName(itemName: string, favorites: AuctionFavorite[]) {
 }
 
 /** The earlier search presets, then the name-only favourites that add something. */
-export function mergeOldFavorites(
+function mergeOldFavorites(
     storedPresets: string | null,
     storedFavorites: string | null
 ) {

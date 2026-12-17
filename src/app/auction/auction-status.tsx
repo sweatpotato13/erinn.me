@@ -8,7 +8,7 @@ import { hasAuctionOptionFilters } from "@/lib/auction-options";
 const MAX_SIMILAR_NAMES = 5;
 
 type Props = {
-    auction: Pick<AuctionSearchModel, "loading" | "errorMessage">;
+    auction: Pick<AuctionSearchModel, "loading" | "errorMessage" | "hasMore">;
     activeSearch: AuctionUrlSearch | null;
     /** Names suggested for the text in the search box. */
     suggestions: string[];
@@ -28,6 +28,12 @@ function NoListings(props: Props & { activeSearch: AuctionUrlSearch }) {
                   .filter(name => name !== activeSearch.itemName)
                   .slice(0, MAX_SIMILAR_NAMES)
             : [];
+    if (props.auction.hasMore)
+        return (
+            <p className="font-bold">
+                지금까지 불러온 매물 중에는 찾는 아이템이 없습니다.
+            </p>
+        );
     if (hasAuctionOptionFilters(activeSearch.optionFilters))
         return (
             <>

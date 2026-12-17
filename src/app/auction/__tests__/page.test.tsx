@@ -206,6 +206,14 @@ describe("AuctionControls", () => {
         expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
+    it("searches the newer text when typing goes on after picking a suggestion", async () => {
+        const { user, input, onSearch } = setup();
+        await user.type(input, "축복");
+        await screen.findAllByRole("option");
+        await user.keyboard("{ArrowDown}의{Enter}");
+        expect(onSearch.mock.calls).toEqual([["축복의"]]);
+    });
+
     it("searches a clicked suggestion", async () => {
         const { user, input, onSearch } = setup();
         await user.type(input, "축복");
@@ -826,7 +834,7 @@ describe("useAuctionSearch", () => {
 
         it("adds the next listings and keeps the loaded ones and the ranges", async () => {
             const { result, fetchMock } = await searchPartly(
-                page([item("검", 100), item("검", 900)], null)
+                page([item("검", 0), item("검", 100), item("검", 900)], null)
             );
             const [loaded] = result.current.items;
             expect(result.current.canLoadMore).toBe(true);
@@ -1706,7 +1714,8 @@ describe("RecentSalesLauncher", () => {
 describe("AuctionResults", () => {
     const baseProps = {
         sort: { key: "price", direction: "asc" } as const,
-        baseItemName: "아이템",
+        baseItemName: "아이템" as string | null,
+        exactNameOnly: true,
         itemCounts: [["아이템", 2]] as Array<[string, number]>,
         loadedItemCount: 2,
         optionEvaluation: null,
@@ -1797,6 +1806,12 @@ describe("AuctionResults", () => {
         ]);
         rerender(<AuctionResults {...props} canSelectItem={false} />);
         expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+        // Also while a base item exists but the other names are shown.
+        const based = { ...props, baseItemName: "나이트브링어 워로드" };
+        rerender(<AuctionResults {...based} />);
+        expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+        rerender(<AuctionResults {...based} exactNameOnly={false} />);
+        expect(screen.getByRole("combobox")).toBeVisible();
     });
 
     it("offers the remaining listings and a retry", async () => {
@@ -1842,7 +1857,11 @@ describe("AuctionResults", () => {
 
 describe("AuctionStatus", () => {
     const props = {
-        auction: { loading: false, errorMessage: null as string | null },
+        auction: {
+            loading: false,
+            errorMessage: null as string | null,
+            hasMore: false,
+        },
         activeSearch: {
             itemName: "나이트브",
             category: categories[0],
@@ -1906,13 +1925,26 @@ describe("AuctionStatus", () => {
         expect(screen.getByText("지금 등록된 매물이 없습니다.")).toBeVisible();
     });
 
+    it("does not claim an empty auction while listings are unloaded", () => {
+        render(
+            <AuctionStatus
+                {...props}
+                auction={{ ...props.auction, hasMore: true }}
+            />
+        );
+        expect(
+            screen.getByText(/불러온 매물 중에는 찾는 아이템이 없습니다/)
+        ).toBeVisible();
+        expect(screen.queryByText(/등록된 매물이 없/)).not.toBeInTheDocument();
+    });
+
     it("retries after an error without calling it an empty result", async () => {
         const user = userEvent.setup();
         render(
             <AuctionStatus
                 {...props}
                 auction={{
-                    loading: false,
+                    ...props.auction,
                     errorMessage: "매물을 불러오지 못했습니다.",
                 }}
             />

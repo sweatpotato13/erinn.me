@@ -45,7 +45,7 @@ export function AuctionBottomBar({
     return (
         <footer className="sticky bottom-0 z-30 flex flex-wrap items-center gap-2 border-t border-base-content/20 bg-base-200 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:p-3">
             {listingCount > 0 && (
-                <span className="text-sm text-base-content/70 max-md:hidden">
+                <span className="text-sm text-base-content/70 max-md:w-full max-md:text-center">
                     매물 {listingCount.toLocaleString("ko-KR")}개
                 </span>
             )}

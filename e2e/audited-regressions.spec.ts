@@ -1221,6 +1221,74 @@ test("empty and failed searches say what to do next", async ({ page }) => {
     await expect(page.getByText(/매물이 없습니다/)).toHaveCount(0);
 });
 
+test("retrying a failed search keeps its ranges, also from a %20 link", async ({
+    page,
+}) => {
+    await openMarket(page);
+    await page.unroute("**/api/auction/keyword-search?**");
+    let failing = false;
+    const keywords: string[] = [];
+    await page.route("**/api/auction/keyword-search?**", route => {
+        const params = new URL(route.request().url()).searchParams;
+        keywords.push(params.get("keyword")!);
+        return failing
+            ? route.fulfill({ status: 502, json: {} })
+            : route.fulfill({
+                  json: {
+                      items: marketItems,
+                      hasMore: false,
+                      nextCursor: null,
+                      evaluation: { scannedCount: 11, unevaluableCount: 0 },
+                  },
+              });
+    });
+    await searchMarket(page);
+    failing = true;
+    const dialog = await openOptionWindow(page);
+    await addOption(dialog, 1, "에르그");
+    const price = await addOption(dialog, 2, "개당 가격(Gold)");
+    await price.getByLabel("최소").fill("300");
+    await dialog.getByRole("button", { name: "찾기" }).click();
+    const retry = listingsOf(page).getByRole("button", { name: "다시 시도" });
+    await expect(retry).toBeVisible();
+    failing = false;
+    await retry.click();
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(2);
+    await expect(conditionsOf(page)).toContainText("300 이상");
+
+    failing = true;
+    await page.goto(
+        "/auction?q=%EA%B3%B5%ED%86%B5%20%EC%95%84%EC%9D%B4%ED%85%9C"
+    );
+    await expect(retry).toBeVisible();
+    failing = false;
+    const before = keywords.length;
+    await retry.click();
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(4);
+    expect(keywords.slice(before)).toEqual(["공통 아이템"]);
+});
+
+test("the comparison limit is explained inside the detail window", async ({
+    page,
+}) => {
+    await page.setViewportSize({
+        width: Math.min(1024, page.viewportSize()!.width),
+        height: 800,
+    });
+    await openMarket(page);
+    await searchMarket(page);
+    await showAllListings(page);
+    await selectComparisonItems(page, [1, 2, 3, 4]);
+    await listingsOf(page)
+        .getByRole("button", { name: "아이템 5", exact: true })
+        .click();
+    const dialog = itemDetail(page);
+    await dialog.getByRole("button", { name: "비교에 담기" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "최대 4개까지 비교할 수 있습니다."
+    );
+});
+
 test("a category lists at once and drops the typed name", async ({ page }) => {
     const requests: URL[] = [];
     await setupMarketRoutes(page);

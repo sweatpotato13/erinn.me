@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { type RefObject, Suspense, useRef, useState } from "react";
 
 import { AuctionBottomBar } from "@/app/auction/auction-bottom-bar";
 import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
@@ -45,12 +45,21 @@ import {
 } from "@/app/auction/use-auction-url-state";
 import { useComparisonSelection } from "@/app/auction/use-comparison-selection";
 import { useRecentSales } from "@/app/auction/use-recent-sales";
-import { categories } from "@/constant/categories";
 import type { AuctionRanges } from "@/lib/auction-market";
 import type { AuctionOptionFilters } from "@/lib/auction-options";
-import { setAuctionSearchUrl } from "@/lib/auction-url";
+import {
+    DEFAULT_AUCTION_CATEGORY,
+    setAuctionSearchUrl,
+} from "@/lib/auction-url";
 
-const ALL_CATEGORIES = categories[0];
+/** Drops the conditions that name their own target item and so override a typed one. */
+function withoutTargets(filters: AuctionOptionFilters) {
+    const rest = { ...filters };
+    delete rest.echostone;
+    delete rest.murias;
+    delete rest.totem;
+    return rest;
+}
 
 /**
  * Owns the searched state. The URL is the source of truth: every search changes
@@ -58,7 +67,9 @@ const ALL_CATEGORIES = categories[0];
  */
 function useAuctionPage() {
     const [currentPage, setCurrentPage] = useState(1);
-    const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
+    const [selectedCategory, setSelectedCategory] = useState(
+        DEFAULT_AUCTION_CATEGORY
+    );
     const [searchTerm, setSearchTerm] = useState("");
     const [openItem, setOpenItem] = useState<AuctionItem | null>(null);
     const [openWindow, setOpenWindow] = useState<
@@ -74,7 +85,7 @@ function useAuctionPage() {
     const favorites = useAuctionFavorites();
     const restoreSearch = (search: AuctionUrlSearch | null) => {
         const itemName = search?.itemName ?? "";
-        const category = search?.category ?? ALL_CATEGORIES;
+        const category = search?.category ?? DEFAULT_AUCTION_CATEGORY;
         const ranges = nextRanges.current;
         nextRanges.current = {};
         setSearchTerm(itemName);
@@ -124,7 +135,7 @@ function useAuctionPage() {
         const { echostone, murias, totem } = filters;
         if (
             !itemName.trim() &&
-            category === ALL_CATEGORIES &&
+            category === DEFAULT_AUCTION_CATEGORY &&
             !(echostone || murias || totem)
         )
             return "아이템 이름이나 카테고리를 먼저 정해주세요.";
@@ -150,15 +161,33 @@ function useAuctionPage() {
         setCurrentPage,
         /** Lists a category at once. Conditions that name their own target item would override it. */
         selectCategory: (category: string) => {
-            if (category === ALL_CATEGORIES) {
+            if (category === DEFAULT_AUCTION_CATEGORY) {
                 setSelectedCategory(category);
                 return;
             }
-            const filters = { ...optionFilters };
-            delete filters.echostone;
-            delete filters.murias;
-            delete filters.totem;
-            search("", filters, category);
+            search("", withoutTargets(optionFilters), category);
+        },
+        /** Searches a typed or suggested name, even while a condition targets another item. */
+        searchName: (itemName: string) => {
+            const name = itemName.trim();
+            const { echostone, murias, totem } = optionFilters;
+            const overridden =
+                (echostone || murias || totem) &&
+                name &&
+                name !== urlState.search?.itemName;
+            if (overridden)
+                // The target also chose the category.
+                search(
+                    name,
+                    withoutTargets(optionFilters),
+                    DEFAULT_AUCTION_CATEGORY
+                );
+            else search(name);
+        },
+        /** Narrows mixed listings to one item. */
+        selectItem: (itemName: string) => {
+            auction.setExactNameOnly(true);
+            search(itemName);
         },
         /** Opens the favourites, at one whose conditions need a look if named. */
         manageFavorites: (name?: string) => {
@@ -166,9 +195,10 @@ function useAuctionPage() {
             setOpenWindow("manage");
         },
         /** Repeats the active search, not the text being typed. */
-        searchAgain: (filters = optionFilters) => {
+        searchAgain: (filters: AuctionOptionFilters, ranges: AuctionRanges) => {
             if (!urlState.search) return;
             const { itemName, category } = urlState.search;
+            nextRanges.current = ranges;
             search(itemName, filters, category);
         },
     };
@@ -265,7 +295,7 @@ function AuctionListings({
                 auction.sortBy(key);
                 model.setCurrentPage(1);
             }}
-            onSelectItem={itemName => model.search(itemName)}
+            onSelectItem={model.selectItem}
             onOpenItem={model.setOpenItem}
             onToggleComparison={comparison.toggleComparison}
         >
@@ -275,9 +305,11 @@ function AuctionListings({
                     activeSearch={model.activeSearch}
                     suggestions={model.suggestions.suggestions}
                     searchTerm={model.searchTerm}
-                    onRetry={() => model.searchAgain()}
-                    onClearOptions={() => model.searchAgain({})}
-                    onSelectItem={itemName => model.search(itemName)}
+                    onRetry={() =>
+                        model.searchAgain(optionFilters, auction.ranges)
+                    }
+                    onClearOptions={() => model.searchAgain({}, {})}
+                    onSelectItem={model.searchName}
                 >
                     {!pages.wide && (
                         <div className="p-2">
@@ -319,6 +351,7 @@ function AuctionDetail({
         return detail ? (
             <ItemDetailWindow
                 {...detail}
+                notice={comparison.comparison.notice}
                 onClose={() => model.setOpenItem(null)}
             />
         ) : null;
@@ -344,14 +377,145 @@ function AuctionDetail({
     );
 }
 
+type Triggers = Record<
+    "register" | "manage" | "options",
+    RefObject<HTMLButtonElement | null>
+>;
+
+function AuctionSearchRow({
+    model,
+    triggers,
+}: {
+    model: PageModel;
+    triggers: Triggers;
+}) {
+    const { auction, optionFilters, recentSales } = model;
+    return (
+        <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
+            <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
+                <button
+                    ref={triggers.register}
+                    type="button"
+                    className={BUTTON}
+                    onClick={() => model.setOpenWindow("register")}
+                >
+                    즐겨찾기 등록
+                </button>
+                <button
+                    ref={triggers.manage}
+                    type="button"
+                    className={BUTTON}
+                    onClick={() => model.manageFavorites()}
+                >
+                    즐겨찾기 관리
+                </button>
+            </div>
+            <AuctionControls
+                searchTerm={model.searchTerm}
+                setSearchTerm={model.setSearchTerm}
+                suggestions={model.suggestions}
+                loading={auction.loading || recentSales.loading}
+                onSearch={model.searchName}
+                onReset={model.urlState.reset}
+            >
+                <AuctionMarketLine
+                    {...{ auction, recentSales, optionFilters }}
+                />
+            </AuctionControls>
+            <AuctionSearchOptions
+                exactNameOnly={auction.exactNameOnly}
+                onExactNameOnly={exactNameOnly => {
+                    auction.setExactNameOnly(exactNameOnly);
+                    model.setCurrentPage(1);
+                }}
+                conditionCount={
+                    toOptionRows(optionFilters, auction.ranges).length
+                }
+                onOpenOptions={() => model.setOpenWindow("options")}
+                triggerRef={triggers.options}
+            />
+        </div>
+    );
+}
+
+/** The window opened from the search row; each returns focus to its button. */
+function AuctionWindows({
+    model,
+    triggers,
+}: {
+    model: PageModel;
+    triggers: Triggers;
+}) {
+    const { auction, optionFilters, search } = model;
+    const close = () => model.setOpenWindow(null);
+    return (
+        <>
+            {model.openWindow === "options" && (
+                <AuctionOptionWindow
+                    filters={optionFilters}
+                    ranges={auction.ranges}
+                    onSearch={(filters, ranges) =>
+                        model.applyConditions(
+                            filters,
+                            ranges,
+                            model.searchTerm,
+                            model.selectedCategory
+                        )
+                    }
+                    onClose={close}
+                    triggerRef={triggers.options}
+                />
+            )}
+            {model.openWindow === "register" && (
+                <FavoriteRegisterWindow
+                    favorites={model.favorites}
+                    // The shown search, or the typed one before any search.
+                    search={
+                        model.activeSearch ??
+                        setAuctionSearchUrl(new URL(window.location.href), {
+                            itemName: model.searchTerm,
+                            category: model.selectedCategory,
+                            optionFilters,
+                        }).search
+                    }
+                    onRegistered={({ kind, message }) =>
+                        model.urlState.notify({
+                            kind: kind === "warning" ? "info" : kind,
+                            message,
+                        })
+                    }
+                    onClose={close}
+                    triggerRef={triggers.register}
+                />
+            )}
+            {model.openWindow === "manage" && (
+                <FavoriteManageWindow
+                    favorites={model.favorites}
+                    initialName={model.reviewedFavorite}
+                    onSearch={favorite =>
+                        search(
+                            favorite.itemName,
+                            favorite.optionFilters,
+                            favorite.category
+                        )
+                    }
+                    onClose={close}
+                    triggerRef={triggers.manage}
+                />
+            )}
+        </>
+    );
+}
+
 function AuctionPageContent() {
     const model = useAuctionPage();
     const pages = useListingPages(model);
-    const registerTriggerRef = useRef<HTMLButtonElement>(null);
-    const manageTriggerRef = useRef<HTMLButtonElement>(null);
-    const optionsTriggerRef = useRef<HTMLButtonElement>(null);
-    const { auction, comparison, optionFilters, recentSales, search } = model;
-    const close = () => model.setOpenWindow(null);
+    const triggers = {
+        register: useRef<HTMLButtonElement>(null),
+        manage: useRef<HTMLButtonElement>(null),
+        options: useRef<HTMLButtonElement>(null),
+    };
+    const { auction, comparison, optionFilters } = model;
     return (
         <div className="mx-auto max-w-[160rem] px-2 py-4 md:px-6 md:py-6">
             <p role="status" className="sr-only">
@@ -362,50 +526,7 @@ function AuctionPageContent() {
             </p>
             <div className={`bg-base-100 shadow-xl ${FRAME}`}>
                 <AuctionHeader model={model} />
-                <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
-                    <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
-                        <button
-                            ref={registerTriggerRef}
-                            type="button"
-                            className={BUTTON}
-                            onClick={() => model.setOpenWindow("register")}
-                        >
-                            즐겨찾기 등록
-                        </button>
-                        <button
-                            ref={manageTriggerRef}
-                            type="button"
-                            className={BUTTON}
-                            onClick={() => model.manageFavorites()}
-                        >
-                            즐겨찾기 관리
-                        </button>
-                    </div>
-                    <AuctionControls
-                        searchTerm={model.searchTerm}
-                        setSearchTerm={model.setSearchTerm}
-                        suggestions={model.suggestions}
-                        loading={auction.loading || recentSales.loading}
-                        onSearch={itemName => search(itemName)}
-                        onReset={model.urlState.reset}
-                    >
-                        <AuctionMarketLine
-                            {...{ auction, recentSales, optionFilters }}
-                        />
-                    </AuctionControls>
-                    <AuctionSearchOptions
-                        exactNameOnly={auction.exactNameOnly}
-                        onExactNameOnly={exactNameOnly => {
-                            auction.setExactNameOnly(exactNameOnly);
-                            model.setCurrentPage(1);
-                        }}
-                        conditionCount={
-                            toOptionRows(optionFilters, auction.ranges).length
-                        }
-                        onOpenOptions={() => model.setOpenWindow("options")}
-                        triggerRef={optionsTriggerRef}
-                    />
-                </div>
+                <AuctionSearchRow {...{ model, triggers }} />
                 <AuctionFeedback feedback={model.urlState.feedback} />
                 <AuctionConditions
                     filters={optionFilters}
@@ -445,59 +566,7 @@ function AuctionPageContent() {
                     />
                 </AuctionBottomBar>
             </div>
-            {model.openWindow === "options" && (
-                <AuctionOptionWindow
-                    filters={optionFilters}
-                    ranges={auction.ranges}
-                    onSearch={(filters, ranges) =>
-                        model.applyConditions(
-                            filters,
-                            ranges,
-                            model.searchTerm,
-                            model.selectedCategory
-                        )
-                    }
-                    onClose={close}
-                    triggerRef={optionsTriggerRef}
-                />
-            )}
-            {model.openWindow === "register" && (
-                <FavoriteRegisterWindow
-                    favorites={model.favorites}
-                    // The shown search, or the typed one before any search.
-                    search={
-                        model.activeSearch ??
-                        setAuctionSearchUrl(new URL(window.location.href), {
-                            itemName: model.searchTerm,
-                            category: model.selectedCategory,
-                            optionFilters,
-                        }).search
-                    }
-                    onRegistered={({ kind, message }) =>
-                        model.urlState.notify({
-                            kind: kind === "warning" ? "info" : kind,
-                            message,
-                        })
-                    }
-                    onClose={close}
-                    triggerRef={registerTriggerRef}
-                />
-            )}
-            {model.openWindow === "manage" && (
-                <FavoriteManageWindow
-                    favorites={model.favorites}
-                    initialName={model.reviewedFavorite}
-                    onSearch={favorite =>
-                        search(
-                            favorite.itemName,
-                            favorite.optionFilters,
-                            favorite.category
-                        )
-                    }
-                    onClose={close}
-                    triggerRef={manageTriggerRef}
-                />
-            )}
+            <AuctionWindows {...{ model, triggers }} />
         </div>
     );
 }

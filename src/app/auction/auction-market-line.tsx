@@ -84,7 +84,7 @@ export function AuctionMarketLine(props: Props) {
                 )}
             </span>
             {sales}
-            <span className="max-xl:hidden">
+            <span>
                 {hasMore && "불러온 "}매물 중앙값{" "}
                 <AuctionPrice value={summary.medianUnitPrice} />
             </span>

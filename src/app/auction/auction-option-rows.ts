@@ -28,7 +28,7 @@ export const SEARCH_KINDS = {
     murias: "무리아스의 유물",
     totem: "토템",
 } as const;
-export type SearchKind = keyof typeof SEARCH_KINDS;
+type SearchKind = keyof typeof SEARCH_KINDS;
 export type OptionKind = SearchKind | AuctionRangeKey;
 
 /** One condition as typed: what it is, its name or choice, and its bounds. */

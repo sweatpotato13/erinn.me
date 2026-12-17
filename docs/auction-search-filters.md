@@ -33,7 +33,9 @@ other unnumbered descriptions must not be assumed to be level 1.
 `세부 옵션 검색` opens one window with up to five rows, as in the game. Its `찾기`
 button (or Enter) searches the typed item name and category with those rows; blank
 rows are ignored, except `에르그`, whose blank row means "has erg". Closing the
-window discards the draft. The main search keeps the applied options. Links and
+window discards the draft. The main search keeps the applied options, except
+that typing another name drops relic, echostone and totem conditions, which would
+override it. Links and
 favourites holding more than five conditions keep them all and stay searchable.
 
 The unit price, maximum damage, critical, balance, defence and protection rows are

@@ -120,7 +120,11 @@ export function CompareToggle({
 
 /** The detail as a window, for screens without room beside the list. */
 export function ItemDetailWindow(
-    props: ItemDetailProps & { onClose: () => void }
+    props: ItemDetailProps & {
+        /** Why the listing could not be added to the comparison. */
+        notice?: string | null;
+        onClose: () => void;
+    }
 ) {
     return (
         <AuctionWindow
@@ -128,6 +132,11 @@ export function ItemDetailWindow(
             onClose={props.onClose}
             footer={
                 <>
+                    {props.notice && (
+                        <p role="alert" className="w-full text-center text-sm">
+                            {props.notice}
+                        </p>
+                    )}
                     <CompareToggle {...props} className="min-w-28" />
                     <button
                         type="button"

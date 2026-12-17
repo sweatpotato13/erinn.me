@@ -110,7 +110,11 @@ export function useAuctionUrlState(
     const [sharing, setSharing] = useState(false);
     const restoreRef = useUrlRestoration(paramsKey, onRestore, setFeedback);
     const navigate = (next: ReturnType<typeof setAuctionSearchUrl>) => {
-        if (next.url.href === window.location.href) {
+        // Compared as parameters: a link may encode the same search differently.
+        if (
+            next.url.searchParams.toString() ===
+            new URLSearchParams(window.location.search).toString()
+        ) {
             restoreRef.current(next.search);
             return;
         }

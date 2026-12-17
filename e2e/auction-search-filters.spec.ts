@@ -197,4 +197,14 @@ test("totem options target the totem category and keep every stat", async ({
     await page.reload({ waitUntil: "networkidle" });
     await expect.poll(() => requests.length).toBe(2);
     expect(new URL(page.url()).searchParams.get("category")).toBe("토템");
+
+    // Typing another item replaces the target instead of being discarded.
+    await itemNameInput(page).fill("축복의 포션");
+    await itemNameInput(page).press("Enter");
+    await expect.poll(() => requests.length).toBe(3);
+    await expect(itemNameInput(page)).toHaveValue("축복의 포션");
+    expect(requests[2].pathname).toBe("/api/auction/keyword-search");
+    expect(Object.fromEntries(requests[2].searchParams)).toEqual({
+        keyword: "축복의 포션",
+    });
 });

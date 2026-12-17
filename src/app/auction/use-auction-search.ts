@@ -50,7 +50,7 @@ export type AuctionOptionEvaluation = {
 };
 
 export type AuctionSortKey = "price" | "time";
-export type AuctionSort = { key: AuctionSortKey; direction: "asc" | "desc" };
+type AuctionSort = { key: AuctionSortKey; direction: "asc" | "desc" };
 
 export interface AuctionSearchModel {
     /** Listings shown: one item while a base item exists, ranged and sorted. */
@@ -412,15 +412,15 @@ async function runLoadMore(
         const next = data.hasMore ? data.nextCursor : null;
         if (data.hasMore && (!next || usedCursors.includes(next)))
             throw new Error("잘못된 경매장 페이지 응답입니다.");
+        const { items } = prepareAuctionResults(
+            data.items.map((item, index) => ({
+                ...item,
+                listingId: `${nextPage.searchId}-${usedCursors.length}-${index}`,
+            }))
+        );
         setState(state => ({
             ...state,
-            loadedItems: [
-                ...state.loadedItems,
-                ...data.items.map((item, index) => ({
-                    ...item,
-                    listingId: `${nextPage.searchId}-${state.loadedItems.length + index}`,
-                })),
-            ],
+            loadedItems: [...state.loadedItems, ...items],
             hasMore: data.hasMore,
             nextPage: next
                 ? {

@@ -193,6 +193,7 @@ type AuctionResultsProps = SortProps &
     Pick<
         AuctionSearchModel,
         | "baseItemName"
+        | "exactNameOnly"
         | "itemCounts"
         | "loadedItemCount"
         | "optionEvaluation"
@@ -287,9 +288,10 @@ export function AuctionResults(props: AuctionResultsProps) {
             {props.canLoadMore && <LoadMore {...props} />}
             {children ?? (
                 <>
-                    {!props.baseItemName &&
-                        props.canSelectItem &&
-                        itemCounts.length > 0 && (
+                    {(props.baseItemName
+                        ? !props.exactNameOnly && itemCounts.length > 1
+                        : itemCounts.length > 0) &&
+                        props.canSelectItem && (
                             <BaseItemSelect
                                 itemCounts={itemCounts}
                                 onSelect={props.onSelectItem}
