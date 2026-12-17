@@ -300,8 +300,8 @@ PR 6을 당장 하기 어렵다면, 틀린 `N%`가 나오지 않도록 **같은 
 3부의 "권하지 않는 것"에 왼쪽 상시 필터 열이 있었다. 이유는 현재 폭 896px에서 표가
 좁아진다는 것이었다. 시안 A는 이 페이지의 폭을 1,280px로 넓혀 그 문제를 피한다.
 
-시안은 개발 서버의 `/auction?variant=A`, `B`, `C`에서 볼 수 있다
-(`src/app/auction/_prototype/`, 임시 코드).
+시안 코드는 로컬 브랜치 `prototype/auction-ingame-ui`의
+`src/app/auction/_prototype/`에 보관했다(`/auction?variant=A`, `B`, `C`).
 
 ## 추가 조사: 인게임 경매장 화면
 

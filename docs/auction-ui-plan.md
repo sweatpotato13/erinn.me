@@ -5,7 +5,7 @@
 
 - 기준 커밋: `8f5d708` (develop). 줄 번호는 이 커밋 기준이며, 파일 경로는 따로 적지
   않으면 `src/app/auction/` 기준이다.
-- 기준 화면: 시안 D(`_prototype/variant-d.tsx`, 개발 서버의 `/auction?variant=D`).
+- 기준 화면: 시안 D(로컬 브랜치 `prototype/auction-ingame-ui`의 `src/app/auction/_prototype/variant-d.tsx`).
 - 상태: 시안 D 기준으로 다시 작성, 구현 전. 사용자 테스트는 거치지 않았다.
 
 ## 1. 목표
