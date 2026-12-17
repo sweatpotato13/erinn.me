@@ -421,14 +421,6 @@ function AuctionPageContent() {
                             );
                     }}
                 />
-                <div className="px-2 pb-2 empty:hidden md:px-3 md:pb-3">
-                    <AuctionComparison
-                        items={comparison.comparison.items}
-                        notice={comparison.comparison.notice}
-                        onRemove={comparison.removeComparison}
-                        onClear={comparison.clearComparison}
-                    />
-                </div>
                 <div
                     className={`grid border-t border-base-content/20 ${COLUMNS}`}
                 >
@@ -444,7 +436,14 @@ function AuctionPageContent() {
                     page={pages.page}
                     pageCount={pages.pageCount}
                     onPage={pages.onPage}
-                />
+                >
+                    <AuctionComparison
+                        items={comparison.comparison.items}
+                        notice={comparison.comparison.notice}
+                        onRemove={comparison.removeComparison}
+                        onClear={comparison.clearComparison}
+                    />
+                </AuctionBottomBar>
             </div>
             {model.openWindow === "options" && (
                 <AuctionOptionWindow

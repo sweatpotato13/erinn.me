@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import { createPortal } from "react-dom";
 
 import { FRAME } from "@/app/auction/auction-styles";
 import { useDialogFocus } from "@/app/auction/use-dialog-focus";
@@ -24,7 +25,8 @@ export function AuctionWindow({
     fallbackFocusId,
 }: Props) {
     const dialogRef = useDialogFocus(onClose, triggerRef, fallbackFocusId);
-    return (
+    // Outside the page, so no sticky bar it opens from can put it under the site header.
+    return createPortal(
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
             onMouseDown={event => {
@@ -64,6 +66,7 @@ export function AuctionWindow({
                     {footer}
                 </footer>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

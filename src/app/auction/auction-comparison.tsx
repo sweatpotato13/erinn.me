@@ -1,9 +1,13 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
+import { BUTTON } from "@/app/auction/auction-styles";
+import { AuctionWindow } from "@/app/auction/auction-window";
 import type { AuctionItem, ItemOption } from "@/app/auction/types";
 import { MAX_COMPARISON_ITEMS } from "@/app/auction/use-comparison-selection";
-import { useDialogFocus } from "@/app/auction/use-dialog-focus";
-import OptionRenderer from "@/components/option-renderer/lazy";
+import {
+    formatAuctionPrice,
+    formatAuctionTimeLeft,
+} from "@/lib/auction-market";
 import {
     normalizeOptionText as normalize,
     parseReforgeOptionValue,
@@ -16,12 +20,16 @@ const BASIC_STATS = new Set([
     "크리티컬",
     "밸런스",
     "내구력",
+    "방어력",
+    "보호",
+    "마법 방어력",
+    "마법 보호",
+    "숙련",
     "아이템 보호",
     "남은 전용 해제 가능 횟수",
     "피어싱 레벨",
 ]);
 const UPGRADES = new Set(["일반 개조", "보석 개조", "특별 개조"]);
-const numberFormatter = new Intl.NumberFormat("ko-KR");
 
 interface NumericSignature {
     context: string;
@@ -234,6 +242,12 @@ function knownEntry(option: ItemOption, type: string): ComparisonEntry | null {
             },
         };
     }
+    if (type === "아이템 색상")
+        return {
+            key: `color:${subtype}`,
+            label: subtype ? `${type} (${subtype})` : type,
+            value: { text: first || EMPTY_VALUE },
+        };
     if (UPGRADES.has(type)) return upgradeEntry(option, type);
     if (type === "세트 효과") return setEffectEntry(option);
     return null;
@@ -325,106 +339,86 @@ export function prepareComparisonRows(items: AuctionItem[]): ComparisonRow[] {
     });
 }
 
-interface ListingIdentityProps {
-    item: AuctionItem;
-    index: number;
+function priceRow(items: AuctionItem[]): ComparisonRow {
+    const prices = items.map(item => item.auction_price_per_unit);
+    return {
+        key: "price",
+        label: "개당 가격",
+        values: prices.map(price => ({
+            text: `${formatAuctionPrice(price)} Gold`,
+        })),
+        emphasizeDifference: new Set(prices).size > 1,
+    };
 }
 
-function ListingIdentity({ item, index }: ListingIdentityProps) {
+function hasDifference({ values }: ComparisonRow) {
+    return values.some(value => value?.text !== values[0]?.text);
+}
+
+interface ComparisonProps {
+    items: AuctionItem[];
+    onRemove: (item: AuctionItem) => void;
+}
+
+function ComparisonHeader({ items, onRemove }: ComparisonProps) {
     return (
-        <>
-            <strong>매물 {index + 1}</strong>
-            <span>{item.item_display_name}</span>
-            <span>
-                {numberFormatter.format(item.auction_price_per_unit)} Gold
-            </span>
-            <span className="text-xs text-base-content/70">
-                {numberFormatter.format(item.item_count)}개 · 만료{" "}
-                {item.date_auction_expire}
-            </span>
-        </>
+        <thead>
+            <tr>
+                <th className="sticky -top-4 left-0 z-20 w-24 bg-base-100 sm:w-40">
+                    <span className="sr-only">옵션</span>
+                </th>
+                {items.map((item, index) => (
+                    <th
+                        key={item.listingId}
+                        className="sticky -top-4 z-10 min-w-28 border-b border-base-content/20 bg-base-100 p-2 align-top font-normal"
+                    >
+                        <span className="flex items-center justify-between text-sm text-base-content/70">
+                            매물 {index + 1}
+                            {/* A comparison needs two, so the last two stay. */}
+                            {items.length > 2 && (
+                                <button
+                                    type="button"
+                                    aria-label={`매물 ${index + 1} ${item.item_display_name} 비교에서 빼기`}
+                                    className="h-8 w-8 cursor-pointer"
+                                    onClick={() => onRemove(item)}
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </span>
+                        <span className="block">{item.item_display_name}</span>
+                        <span className="block text-sm text-base-content/70">
+                            {item.item_count.toLocaleString("ko-KR")}개 ·{" "}
+                            {formatAuctionTimeLeft(item.date_auction_expire)}
+                        </span>
+                    </th>
+                ))}
+            </tr>
+        </thead>
     );
 }
 
-interface ComparisonDialogProps {
-    items: AuctionItem[];
-    onClose: () => void;
-    triggerRef: RefObject<HTMLButtonElement | null>;
-}
-
-interface ComparisonTableProps {
-    items: AuctionItem[];
-}
-
-function ComparisonTable({ items }: ComparisonTableProps) {
-    const rows = prepareComparisonRows(items);
-    return (
-        <div
-            data-testid="auction-comparison-scroll"
-            className="min-h-0 flex-1 overflow-auto"
-        >
-            <table className="table min-w-max">
-                <thead className="sticky top-0 z-20 bg-base-100">
-                    <tr>
-                        <th className="sticky left-0 z-30 min-w-40 bg-base-100">
-                            옵션
-                        </th>
-                        {items.map((item, index) => (
-                            <th
-                                key={item.listingId}
-                                className="min-w-56 align-top"
-                            >
-                                <div className="flex flex-col gap-1">
-                                    <ListingIdentity
-                                        item={item}
-                                        index={index}
-                                    />
-                                </div>
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows.length === 0 ? (
-                        <tr>
-                            <td
-                                colSpan={items.length + 1}
-                                className="text-center"
-                            >
-                                비교할 장비 옵션이 없습니다.
-                            </td>
-                        </tr>
-                    ) : (
-                        rows.map(row => (
-                            <ComparisonTableRow key={row.key} row={row} />
-                        ))
-                    )}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-interface ComparisonTableRowProps {
-    row: ComparisonRow;
-}
-
-function ComparisonTableRow({ row }: ComparisonTableRowProps) {
+function ComparisonTableRow({ row }: { row: ComparisonRow }) {
     return (
         <tr>
-            <th scope="row" className="sticky left-0 z-10 bg-base-100">
+            <th
+                scope="row"
+                className="sticky left-0 z-10 max-w-24 border-b border-base-content/10 bg-base-100 py-2 pr-2 align-top text-sm font-normal sm:max-w-40"
+            >
                 {row.label}
             </th>
             {row.values.map((value, index) => (
                 <td
                     key={index}
-                    className={`whitespace-pre-line ${
+                    className={`min-w-28 border-b border-base-content/10 p-2 align-top whitespace-pre-line ${
                         row.emphasizeDifference && value
                             ? "bg-info/10 font-semibold"
                             : ""
                     }`}
                 >
-                    {value?.text ?? "—"}
+                    {value?.text ?? (
+                        <span className="text-base-content/60">없음</span>
+                    )}
                     {row.emphasizeDifference && value && (
                         <span className="sr-only"> (수치 차이 있음)</span>
                     )}
@@ -434,185 +428,111 @@ function ComparisonTableRow({ row }: ComparisonTableRowProps) {
     );
 }
 
-function AuctionComparisonDialog({
+function ComparisonWindow({
     items,
+    onRemove,
     onClose,
     triggerRef,
-}: ComparisonDialogProps) {
-    const dialogRef = useDialogFocus(onClose, triggerRef);
+}: ComparisonProps & {
+    onClose: () => void;
+    triggerRef: RefObject<HTMLButtonElement | null>;
+}) {
+    const [onlyDifferent, setOnlyDifferent] = useState(true);
+    const rows = [priceRow(items), ...prepareComparisonRows(items)];
+    const shown = onlyDifferent ? rows.filter(hasDifference) : rows;
     return (
-        <div className="fixed inset-0 z-50 flex bg-black/40 sm:items-center sm:justify-center sm:p-4">
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="auction-comparison-dialog-title"
-                tabIndex={-1}
-                className="flex h-full w-full flex-col bg-base-100 outline-none sm:max-h-[90vh] sm:max-w-6xl sm:rounded-lg sm:border sm:shadow-xl"
-            >
-                <div className="flex items-start justify-between gap-4 border-b p-4">
-                    <div>
-                        <h2
-                            id="auction-comparison-dialog-title"
-                            className="text-lg font-bold"
-                        >
-                            장비 매물 비교
-                        </h2>
-                        <p className="text-sm text-base-content/70">
-                            선택한 매물 {items.length}개
-                        </p>
-                    </div>
+        <AuctionWindow
+            title={`매물 비교 ${items.length}/${MAX_COMPARISON_ITEMS}`}
+            size={items.length > 2 ? "max-w-[100rem]" : "max-w-5xl"}
+            onClose={onClose}
+            triggerRef={triggerRef}
+            footer={
+                <>
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 px-3">
+                        <input
+                            type="checkbox"
+                            className="h-5 w-5"
+                            checked={onlyDifferent}
+                            onChange={event =>
+                                setOnlyDifferent(event.target.checked)
+                            }
+                        />
+                        다른 옵션만 보기
+                    </label>
                     <button
                         type="button"
-                        className="btn btn-outline btn-sm"
+                        className={`${BUTTON} min-w-28`}
                         onClick={onClose}
                     >
                         닫기
                     </button>
-                </div>
-                <ComparisonTable items={items} />
-            </div>
-        </div>
+                </>
+            }
+        >
+            <table className="w-full border-separate border-spacing-0 text-left break-keep [overflow-wrap:anywhere] sm:table-fixed">
+                <ComparisonHeader items={items} onRemove={onRemove} />
+                <tbody>
+                    {shown.map(row => (
+                        <ComparisonTableRow key={row.key} row={row} />
+                    ))}
+                </tbody>
+            </table>
+            {shown.length === 0 && (
+                <p className="p-6 text-center">서로 다른 옵션이 없습니다.</p>
+            )}
+        </AuctionWindow>
     );
 }
 
-interface AuctionComparisonProps {
-    items: AuctionItem[];
-    notice: string | null;
-    onRemove: (item: AuctionItem) => void;
-    onClear: () => void;
-}
-
-interface ComparisonPanelHeaderProps {
-    itemCount: number;
-    onClear: () => void;
-}
-
-function ComparisonPanelHeader({
-    itemCount,
-    onClear,
-}: ComparisonPanelHeaderProps) {
-    return (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-                <h4
-                    id="auction-comparison-selection-title"
-                    className="font-bold"
-                >
-                    비교할 매물
-                </h4>
-                <p className="text-sm text-base-content/70">
-                    2~4개를 선택하세요. ({itemCount}/{MAX_COMPARISON_ITEMS})
-                </p>
-            </div>
-            <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={onClear}
-            >
-                전체 해제
-            </button>
-        </div>
-    );
-}
-
-interface SelectedListingsProps {
-    items: AuctionItem[];
-    onRemove: (item: AuctionItem) => void;
-}
-
-interface ListingOptionsProps {
-    item: AuctionItem;
-}
-
-function ListingOptions({ item }: ListingOptionsProps) {
-    const options = item.item_option ?? [];
-    return (
-        <details className="mt-3 w-full rounded-md border bg-base-100">
-            <summary className="cursor-pointer p-2 text-sm font-semibold">
-                {item.item_display_name} 옵션 보기
-            </summary>
-            <div className="max-h-72 overflow-y-auto border-t p-2 sm:max-h-80">
-                {options.length > 0 ? (
-                    <OptionRenderer options={options} />
-                ) : (
-                    <p className="text-sm text-base-content/70">
-                        옵션이 없습니다.
-                    </p>
-                )}
-            </div>
-        </details>
-    );
-}
-
-function SelectedListings({ items, onRemove }: SelectedListingsProps) {
-    return (
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {items.map((item, index) => (
-                <li
-                    key={item.listingId}
-                    className="flex flex-col rounded-md bg-base-200 p-3"
-                >
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 flex-col">
-                            <ListingIdentity item={item} index={index} />
-                        </div>
-                        <button
-                            type="button"
-                            className="btn btn-ghost btn-xs"
-                            aria-label={`매물 ${index + 1} ${item.item_display_name} 비교에서 제거`}
-                            onClick={() => onRemove(item)}
-                        >
-                            제거
-                        </button>
-                    </div>
-                    <ListingOptions item={item} />
-                </li>
-            ))}
-        </ul>
-    );
-}
-
+/** The comparison's place in the bottom bar: how many are picked, and the window. */
 export function AuctionComparison({
     items,
     notice,
     onRemove,
     onClear,
-}: AuctionComparisonProps) {
+}: ComparisonProps & { notice: string | null; onClear: () => void }) {
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         if (items.length < 2) setOpen(false);
     }, [items.length]);
-    if (items.length === 0) return null;
     return (
-        <section
-            aria-labelledby="auction-comparison-selection-title"
-            className="rounded-lg border bg-base-100 p-4"
-        >
-            <ComparisonPanelHeader itemCount={items.length} onClear={onClear} />
-            <SelectedListings items={items} onRemove={onRemove} />
-            {notice && (
-                <p role="alert" className="alert alert-warning mt-3 text-sm">
-                    {notice}
-                </p>
-            )}
+        <>
             <button
                 ref={triggerRef}
                 type="button"
-                className="btn btn-primary mt-3 w-full sm:w-auto"
+                className={`${BUTTON} whitespace-nowrap`}
                 disabled={items.length < 2}
                 onClick={() => setOpen(true)}
             >
-                선택한 매물 비교
+                비교 {items.length}/{MAX_COMPARISON_ITEMS}
             </button>
+            {items.length > 0 && (
+                <button
+                    type="button"
+                    aria-label="비교 비우기"
+                    className={BUTTON}
+                    onClick={onClear}
+                >
+                    비우기
+                </button>
+            )}
+            {notice && (
+                <p
+                    role="alert"
+                    className="absolute right-2 bottom-full mb-2 bg-neutral px-4 py-2 text-neutral-content shadow-lg"
+                >
+                    {notice}
+                </p>
+            )}
             {open && items.length >= 2 && (
-                <AuctionComparisonDialog
+                <ComparisonWindow
                     items={items}
+                    onRemove={onRemove}
                     onClose={() => setOpen(false)}
                     triggerRef={triggerRef}
                 />
             )}
-        </section>
+        </>
     );
 }

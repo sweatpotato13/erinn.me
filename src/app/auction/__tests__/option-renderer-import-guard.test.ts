@@ -1,10 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const AUCTION_SOURCES = [
-    "src/app/auction/auction-comparison.tsx",
-    "src/app/auction/auction-item-detail.tsx",
-] as const;
+const AUCTION_SOURCES = ["src/app/auction/auction-item-detail.tsx"] as const;
 
 const STATIC_OPTION_RENDERER = /from\s+["']@\/components\/option-renderer["']/;
 const DIRECT_DYNAMIC_IMPORT =
