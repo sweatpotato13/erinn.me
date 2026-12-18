@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { categories } from "@/constant/categories";
 import { categoryGroups } from "@/constant/category-groups";
@@ -60,18 +60,19 @@ function CategoryGroup({
 /** The in-game category tree; collapsed behind one button below 768px. */
 export function AuctionCategoryTree({ selected, onSelect }: Props) {
     const [expanded, setExpanded] = useState(false);
+    const disclosureRef = useRef<HTMLButtonElement>(null);
     // A manual toggle holds until another category is selected.
     const [toggled, setToggled] = useState({ selected, group: "" });
+    if (toggled.selected !== selected) setToggled({ selected, group: "" });
     const parent = categoryGroups.find(([, list]) =>
         list.includes(selected)
     )?.[0];
-    const openGroup =
-        toggled.selected === selected && toggled.group
-            ? toggled.group
-            : `+${parent}`;
+    const openGroup = toggled.group || `+${parent}`;
     const select = (category: string) => {
         onSelect(category);
         setExpanded(false);
+        // Below 768px the list closes under the focus; above, the disclosure is hidden and keeps none.
+        if (expanded) disclosureRef.current?.focus();
     };
     return (
         <nav
@@ -79,6 +80,7 @@ export function AuctionCategoryTree({ selected, onSelect }: Props) {
             className="relative border-base-content/20 md:border-r"
         >
             <button
+                ref={disclosureRef}
                 type="button"
                 className="flex min-h-11 w-full cursor-pointer items-center justify-between border-b border-base-content/20 bg-base-200 px-4 md:hidden"
                 aria-expanded={expanded}

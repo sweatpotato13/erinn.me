@@ -10,6 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
+import { AuctionBottomBar } from "@/app/auction/auction-bottom-bar";
 import { AuctionCategoryTree } from "@/app/auction/auction-category-tree";
 import {
     AuctionControls,
@@ -214,6 +215,16 @@ describe("AuctionControls", () => {
         expect(onSearch.mock.calls).toEqual([["축복의"]]);
     });
 
+    it("drops the suggestions of the earlier text while typing goes on", async () => {
+        const { user, input, onSearch } = setup();
+        await user.type(input, "축복");
+        await screen.findAllByRole("option");
+        await user.type(input, "의");
+        expect(screen.queryByRole("option")).toBeNull();
+        await user.keyboard("{ArrowDown}{Enter}");
+        expect(onSearch.mock.calls).toEqual([["축복의"]]);
+    });
+
     it("searches a clicked suggestion", async () => {
         const { user, input, onSearch } = setup();
         await user.type(input, "축복");
@@ -241,6 +252,31 @@ describe("AuctionControls", () => {
     });
 });
 
+it("keeps the focus on a page button until reaching the last page disables it", async () => {
+    const user = userEvent.setup();
+    function Pages() {
+        const [page, setPage] = useState(1);
+        return (
+            <>
+                <section id="auction-listings" tabIndex={-1} />
+                <AuctionBottomBar
+                    listingCount={30}
+                    page={page}
+                    pageCount={3}
+                    onPage={setPage}
+                />
+            </>
+        );
+    }
+    render(<Pages />);
+    const next = screen.getByRole("button", { name: "다음 쪽" });
+    await user.click(next);
+    expect(next).toHaveFocus();
+    await user.click(next);
+    expect(next).toBeDisabled();
+    expect(document.getElementById("auction-listings")).toHaveFocus();
+});
+
 describe("AuctionCategoryTree", () => {
     it("opens a group and selects a category with the keyboard", async () => {
         const user = userEvent.setup();
@@ -266,6 +302,28 @@ describe("AuctionCategoryTree", () => {
             "true"
         );
         expect(screen.queryByRole("button", { name: "검" })).toBeNull();
+    });
+
+    it("returns focus to the closed list's button after a selection", async () => {
+        const user = userEvent.setup();
+        render(<AuctionCategoryTree selected="포션" onSelect={jest.fn()} />);
+        const disclosure = screen.getByRole("button", { name: /^카테고리:/ });
+        await user.click(disclosure);
+        await user.click(screen.getByRole("button", { name: "포션" }));
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(disclosure).toHaveFocus();
+    });
+
+    it("drops a toggled group once another category is selected", async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(
+            <AuctionCategoryTree selected="허브" onSelect={jest.fn()} />
+        );
+        await user.click(screen.getByRole("button", { name: "소모품" }));
+        expect(screen.queryByRole("button", { name: "허브" })).toBeNull();
+        rerender(<AuctionCategoryTree selected="검" onSelect={jest.fn()} />);
+        rerender(<AuctionCategoryTree selected="허브" onSelect={jest.fn()} />);
+        expect(screen.getByRole("button", { name: "허브" })).toBeVisible();
     });
 });
 
@@ -428,6 +486,19 @@ describe("useAuctionSearch", () => {
         expect(prices()).toEqual([30, 10, 20]);
         act(() => result.current.sortBy("time"));
         expect(prices()).toEqual([20, 10, 30]);
+    });
+
+    it("puts unknown expiries last in either direction", async () => {
+        const { result, prices } = await searchLoaded("검", [
+            { ...item("검", 10), date_auction_expire: "알 수 없음" },
+            { ...item("검", 20), date_auction_expire: "2026-01-01T01:00:00Z" },
+            { ...item("검", 30), date_auction_expire: "" },
+            { ...item("검", 40), date_auction_expire: "2026-01-01T02:00:00Z" },
+        ]);
+        act(() => result.current.sortBy("time"));
+        expect(prices()).toEqual([20, 40, 10, 30]);
+        act(() => result.current.sortBy("time"));
+        expect(prices()).toEqual([40, 20, 10, 30]);
     });
 
     const mixedItems = () => [

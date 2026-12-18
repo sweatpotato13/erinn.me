@@ -49,6 +49,7 @@ function useUrlRestoration(
 ) {
     const restoreRef = useRef(onRestore);
     const restoredKeyRef = useRef<string | null>(null);
+    const timerRef = useRef<number | undefined>(undefined);
     useEffect(() => {
         restoreRef.current = onRestore;
     }, [onRestore]);
@@ -70,7 +71,7 @@ function useUrlRestoration(
             return;
         }
         if (restoredKeyRef.current === paramsKey) return;
-        const timer = window.setTimeout(() => {
+        const timer = (timerRef.current = window.setTimeout(() => {
             if (
                 new URLSearchParams(window.location.search).toString() !==
                 paramsKey
@@ -79,10 +80,17 @@ function useUrlRestoration(
             }
             restoredKeyRef.current = paramsKey;
             restoreRef.current(parsed.search);
-        });
+        }));
         return () => window.clearTimeout(timer);
     }, [paramsKey, setFeedback]);
-    return restoreRef;
+    /** Restores the current URL now, in place of a restore still waiting for it. */
+    return (search: AuctionUrlSearch | null) => {
+        window.clearTimeout(timerRef.current);
+        restoredKeyRef.current = new URLSearchParams(
+            window.location.search
+        ).toString();
+        restoreRef.current(search);
+    };
 }
 
 export async function shareUrl(url: string): Promise<AuctionUrlFeedback> {
@@ -108,14 +116,14 @@ export function useAuctionUrlState(
     const paramsKey = useSearchParams().toString();
     const { feedback, setFeedback } = useTransientFeedback();
     const [sharing, setSharing] = useState(false);
-    const restoreRef = useUrlRestoration(paramsKey, onRestore, setFeedback);
+    const restoreNow = useUrlRestoration(paramsKey, onRestore, setFeedback);
     const navigate = (next: ReturnType<typeof setAuctionSearchUrl>) => {
         // Compared as parameters: a link may encode the same search differently.
         if (
             next.url.searchParams.toString() ===
             new URLSearchParams(window.location.search).toString()
         ) {
-            restoreRef.current(next.search);
+            restoreNow(next.search);
             return;
         }
         window.history.pushState(null, "", next.url);

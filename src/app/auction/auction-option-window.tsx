@@ -133,10 +133,12 @@ function getChoices({
             return [
                 "고유 능력",
                 "선택 안 함",
+                // A saved stat stays offered even when the colour has another.
                 Object.entries(ECHO_INNATE_STATS).filter(
                     ([stat]) =>
                         !echoColor ||
-                        stat === ECHO_INNATE_STAT_BY_COLOR[echoColor]
+                        stat === ECHO_INNATE_STAT_BY_COLOR[echoColor] ||
+                        stat === row.name
                 ),
             ];
         case "totem":

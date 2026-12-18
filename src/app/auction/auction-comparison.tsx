@@ -246,7 +246,7 @@ function knownEntry(option: ItemOption, type: string): ComparisonEntry | null {
         return {
             key: `color:${subtype}`,
             label: subtype ? `${type} (${subtype})` : type,
-            value: { text: first || EMPTY_VALUE },
+            value: { text: joinValues(first, option.option_desc) },
         };
     if (UPGRADES.has(type)) return upgradeEntry(option, type);
     if (type === "세트 효과") return setEffectEntry(option);

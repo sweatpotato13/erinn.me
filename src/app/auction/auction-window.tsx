@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { FRAME } from "@/app/auction/auction-styles";
@@ -25,6 +25,15 @@ export function AuctionWindow({
     fallbackFocusId,
 }: Props) {
     const dialogRef = useDialogFocus(onClose, triggerRef, fallbackFocusId);
+    // The page behind stays put while the window is open.
+    useEffect(() => {
+        const { style } = document.documentElement;
+        const previous = style.overflow;
+        style.overflow = "hidden";
+        return () => {
+            style.overflow = previous;
+        };
+    }, []);
     // Outside the page, so no sticky bar it opens from can put it under the site header.
     return createPortal(
         <div

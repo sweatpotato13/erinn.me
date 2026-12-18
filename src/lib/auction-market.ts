@@ -30,11 +30,13 @@ export function formatAuctionDateTime(value: string | Date): string {
 /** Prints every digit the way the client does: 8333만3333. */
 export function formatAuctionPrice(value: number): string {
     const gold = Math.floor(value);
+    // A median can fall between two prices, so its fraction is kept.
+    const rest = Math.round((value % 1e4) * 100) / 100;
     return (
         [
             [Math.floor(gold / 1e8), "억"],
             [Math.floor(gold / 1e4) % 1e4, "만"],
-            [gold % 1e4, ""],
+            [rest, ""],
         ]
             .filter(([amount]) => amount)
             .map(([amount, unit]) => `${amount}${unit}`)

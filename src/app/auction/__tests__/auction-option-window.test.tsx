@@ -35,12 +35,13 @@ it("selects suggestions with keyboard and pointer without submitting, and respec
     render(<Form />);
     const input = screen.getByRole("combobox");
     await user.type(input, "볼트");
+    await user.keyboard("{ArrowDown}");
     fireEvent.compositionStart(input);
     fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
     expect(input).toHaveValue("볼트");
     expect(submit).not.toHaveBeenCalled();
     fireEvent.compositionEnd(input);
-    await user.keyboard("{ArrowDown}{Enter}");
+    await user.keyboard("{Enter}");
     expect(input).toHaveValue("볼트 대미지");
     expect(submit).not.toHaveBeenCalled();
     await user.clear(input);
@@ -221,6 +222,20 @@ it("restricts innate stats by color and shows awakening suggestions on focus", a
     await user.keyboard("{ArrowDown}{Enter}");
     expect(awakening).toHaveValue("보우 마스터리 최대 대미지");
     expect(onSearch).not.toHaveBeenCalled();
+});
+
+it("keeps a saved stat that its colour would not offer", async () => {
+    const filters = {
+        echostone: { color: 1, innate: { stat: "will" as const, minValue: 5 } },
+    };
+    const { user, onSearch } = renderWindow({ filters });
+    expect(screen.getByRole("combobox", { name: "고유 능력" })).toHaveValue(
+        "will"
+    );
+    await user.selectOptions(kind(3), "방어");
+    await user.type(screen.getByLabelText("최대"), "24");
+    await user.click(find());
+    expect(onSearch).toHaveBeenCalledWith(filters, { defense: { max: 24 } });
 });
 
 it("removes one applied condition and keeps the others", async () => {

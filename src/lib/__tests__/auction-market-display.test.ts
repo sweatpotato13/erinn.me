@@ -26,7 +26,8 @@ describe("formatAuctionPrice", () => {
         [83_333_333, "8333만3333"],
         [100_000_000, "1억"],
         [1_234_000_005, "12억3400만5"],
-        [150.5, "150"],
+        [150.5, "150.5"],
+        [12_345.5, "1만2345.5"],
     ])("prints every digit of %d as the game does", (value, expected) => {
         expect(formatAuctionPrice(value)).toBe(expected);
     });

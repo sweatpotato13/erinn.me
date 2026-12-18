@@ -319,7 +319,9 @@ export function AuctionResults(props: AuctionResultsProps) {
                     </table>
                     {pageItems.length === 0 && (
                         <p className="p-10 text-center">
-                            가격·능력치 범위에 맞는 매물이 없습니다.
+                            {props.canLoadMore
+                                ? "지금까지 불러온 매물 중에는 가격·능력치 범위에 맞는 매물이 없습니다."
+                                : "가격·능력치 범위에 맞는 매물이 없습니다."}
                         </p>
                     )}
                 </>

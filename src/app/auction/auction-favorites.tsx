@@ -1,6 +1,12 @@
 "use client";
 
-import { type ReactNode, type RefObject, useState } from "react";
+import {
+    type ReactNode,
+    type RefObject,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 
 import { describeAuctionOptionFilters } from "@/app/auction/auction-conditions";
 import { BUTTON, FIELD, FRAME } from "@/app/auction/auction-styles";
@@ -309,6 +315,22 @@ export function FavoriteManageWindow({
     const [result, setResult] = useState<FavoriteOperationResult | null>(null);
     const selected = list[Math.min(index, list.length - 1)];
     const feedback = <Feedback result={result} />;
+    const listRef = useRef<HTMLUListElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
+    // Renaming and deleting remount the detail, which drops the focus.
+    const refocus = useRef(false);
+    useEffect(() => {
+        if (!refocus.current) return;
+        refocus.current = false;
+        (
+            listRef.current?.querySelector<HTMLElement>("[aria-current]") ??
+            closeRef.current
+        )?.focus();
+    });
+    const onResult = (next: FavoriteOperationResult) => {
+        refocus.current = next.success;
+        setResult(next);
+    };
     return (
         <AuctionWindow
             title="즐겨찾기 관리"
@@ -317,6 +339,7 @@ export function FavoriteManageWindow({
             triggerRef={triggerRef}
             footer={
                 <button
+                    ref={closeRef}
                     type="button"
                     className={`${BUTTON} min-w-28`}
                     onClick={onClose}
@@ -333,6 +356,7 @@ export function FavoriteManageWindow({
             {selected ? (
                 <div className="grid gap-3 sm:min-h-80 sm:grid-cols-2">
                     <ul
+                        ref={listRef}
                         aria-label="즐겨찾기 목록"
                         className={`max-h-60 overflow-y-auto p-1 sm:max-h-[60dvh] ${FRAME}`}
                     >
@@ -358,7 +382,7 @@ export function FavoriteManageWindow({
                         key={selected.name}
                         favorite={selected}
                         favorites={favorites}
-                        onResult={setResult}
+                        onResult={onResult}
                         onSearch={search => {
                             onSearch(search);
                             onClose();

@@ -489,7 +489,13 @@ function sortListings(items: AuctionItem[], { key, direction }: AuctionSort) {
             ? item.auction_price_per_unit
             : Date.parse(item.date_auction_expire);
     const sign = direction === "asc" ? 1 : -1;
-    return [...items].sort((a, b) => sign * (value(a) - value(b)));
+    // An unknown expiry sorts last either way.
+    return [...items].sort((a, b) => {
+        const [x, y] = [value(a), value(b)];
+        if (Number.isNaN(x) || Number.isNaN(y))
+            return Number(Number.isNaN(x)) - Number(Number.isNaN(y));
+        return sign * (x - y);
+    });
 }
 
 const CHEAPEST_FIRST: AuctionSort = { key: "price", direction: "asc" };

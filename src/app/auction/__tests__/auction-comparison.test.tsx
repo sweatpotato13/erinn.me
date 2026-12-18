@@ -230,6 +230,7 @@ describe("AuctionComparison", () => {
         const trigger = screen.getByRole("button", { name: "비교 2/4" });
         await user.click(trigger);
         const dialog = screen.getByRole("dialog", { name: "매물 비교 2/4" });
+        expect(document.documentElement.style.overflow).toBe("hidden");
         const labels = () =>
             within(dialog)
                 .getAllByRole("rowheader")
@@ -258,6 +259,42 @@ describe("AuctionComparison", () => {
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
+        expect(document.documentElement.style.overflow).toBe("");
+    });
+
+    it("shows a glitter dye that has only a description", async () => {
+        const user = userEvent.setup();
+        const glitter = option("아이템 색상", null, {
+            option_sub_type: "파트 A",
+            option_desc: "(반짝)",
+        });
+        render(
+            <AuctionComparison
+                {...props}
+                items={[
+                    { ...first, item_option: [glitter] },
+                    { ...second, item_option: [glitter] },
+                ]}
+            />
+        );
+        await user.click(screen.getByRole("button", { name: "비교 2/4" }));
+        const dialog = screen.getByRole("dialog");
+        expect(
+            within(dialog).queryByRole("rowheader", {
+                name: "아이템 색상 (파트 A)",
+            })
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(dialog).getByRole("checkbox", { name: "다른 옵션만 보기" })
+        );
+        const row = within(dialog)
+            .getByRole("rowheader", { name: "아이템 색상 (파트 A)" })
+            .closest("tr")!;
+        expect(
+            within(row)
+                .getAllByRole("cell")
+                .map(cell => cell.textContent)
+        ).toEqual(["(반짝)", "(반짝)"]);
     });
 
     it("removes one of three listings without closing", async () => {

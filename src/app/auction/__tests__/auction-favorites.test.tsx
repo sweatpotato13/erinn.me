@@ -1,4 +1,10 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import {
+    act,
+    render,
+    renderHook,
+    screen,
+    within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
@@ -451,16 +457,36 @@ describe("favourite windows", () => {
         expect(
             screen.getByRole("heading", { level: 3, name: "포션" })
         ).toBeVisible();
+        const list = screen.getByRole("list", { name: "즐겨찾기 목록" });
+        expect(
+            within(list).getByRole("button", { name: "포션" })
+        ).toHaveFocus();
         await press(user, "첫째");
         await press(user, "즐겨찾기 삭제");
         expect(screen.getByRole("status")).toHaveTextContent(
             "즐겨찾기를 삭제했습니다."
         );
+        expect(
+            within(list).getByRole("button", { name: "포션" })
+        ).toHaveFocus();
         await press(user, "즐겨찾기 검색");
         expect(onSearch.mock.calls).toEqual([
             [{ itemName: "축복의 포션", category: "검", optionFilters: {} }],
         ]);
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("moves the focus to the close button once the last favourite is deleted", async () => {
+        const user = userEvent.setup();
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([favorite("첫째")]));
+        render(<WindowHarness />);
+        await press(user, "관리 열기");
+        await press(user, "즐겨찾기 삭제");
+        expect(screen.getByText("등록한 즐겨찾기가 없습니다.")).toBeVisible();
+        // The footer's button follows the title bar's ✕.
+        expect(
+            screen.getAllByRole("button", { name: "닫기" }).at(-1)
+        ).toHaveFocus();
     });
 
     it("reviews a favourite with obsolete conditions before searching it", async () => {

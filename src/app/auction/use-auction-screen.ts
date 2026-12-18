@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** From this width the item detail docks beside the list. */
-const WIDE_QUERY = "(min-width: 1280px)";
+const WIDE_QUERY = "(min-width: 80rem)";
 const MIN_ROWS = 10;
 const ROW_HEIGHT = 54;
 /** Everything around the rows: site header, search, list header, bottom bar. */

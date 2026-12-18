@@ -45,6 +45,7 @@ import {
 } from "@/app/auction/use-auction-url-state";
 import { useComparisonSelection } from "@/app/auction/use-comparison-selection";
 import { useRecentSales } from "@/app/auction/use-recent-sales";
+import { auctionFilterReference } from "@/lib/auction-filter-reference";
 import type { AuctionRanges } from "@/lib/auction-market";
 import type { AuctionOptionFilters } from "@/lib/auction-options";
 import {
@@ -76,8 +77,20 @@ function useAuctionPage() {
         "register" | "manage" | "options" | null
     >(null);
     const [reviewedFavorite, setReviewedFavorite] = useState<string>();
-    // Ranges are not in the URL, so a search that keeps them hands them over here.
-    const nextRanges = useRef<AuctionRanges>({});
+    // Ranges are not in the URL, so a search hands them only to its own restore.
+    const nextRanges = useRef<{ key: string; ranges: AuctionRanges } | null>(
+        null
+    );
+    const planSearch = (
+        itemName: string,
+        category: string,
+        optionFilters: AuctionOptionFilters
+    ) =>
+        setAuctionSearchUrl(new URL(window.location.href), {
+            itemName,
+            category,
+            optionFilters,
+        });
     const suggestions = useAuctionSuggestions(searchTerm);
     const comparison = useComparisonSelection();
     const auction = useAuctionSearch();
@@ -86,8 +99,13 @@ function useAuctionPage() {
     const restoreSearch = (search: AuctionUrlSearch | null) => {
         const itemName = search?.itemName ?? "";
         const category = search?.category ?? DEFAULT_AUCTION_CATEGORY;
-        const ranges = nextRanges.current;
-        nextRanges.current = {};
+        const staged = nextRanges.current;
+        nextRanges.current = null;
+        const ranges =
+            staged?.key ===
+            new URLSearchParams(window.location.search).toString()
+                ? staged.ranges
+                : {};
         setSearchTerm(itemName);
         setSelectedCategory(category);
         setCurrentPage(1);
@@ -114,6 +132,10 @@ function useAuctionPage() {
         suggestions.dismiss();
         urlState.commit(itemName, category, filters);
     };
+    const narrow = (ranges: AuctionRanges) => {
+        auction.applyRanges(ranges);
+        setCurrentPage(1);
+    };
     /** Ranges alone narrow the loaded listings; other conditions need a new search. */
     const applyConditions = (
         filters: AuctionOptionFilters,
@@ -121,30 +143,30 @@ function useAuctionPage() {
         itemName: string,
         category: string
     ): string | null => {
+        const name = itemName.trim();
         const active = urlState.search;
         if (
-            active?.itemName === itemName.trim() &&
+            active?.itemName === name &&
             active.category === category &&
             JSON.stringify(active.optionFilters) === JSON.stringify(filters) &&
             !auction.errorMessage
         ) {
-            auction.applyRanges(ranges);
-            setCurrentPage(1);
+            narrow(ranges);
             return null;
         }
-        const { echostone, murias, totem } = filters;
-        if (
-            !itemName.trim() &&
-            category === DEFAULT_AUCTION_CATEGORY &&
-            !(echostone || murias || totem)
-        )
-            return "아이템 이름이나 카테고리를 먼저 정해주세요.";
-        nextRanges.current = ranges;
-        search(itemName, filters, category);
+        const next = planSearch(name, category, filters);
+        if (next.filterError) return next.filterError;
+        // With a name given, only its length makes the search invalid.
+        if (next.invalid && name)
+            return "아이템 이름은 100자 이하로 입력해주세요.";
+        if (!next.search) return "아이템 이름이나 카테고리를 먼저 정해주세요.";
+        nextRanges.current = { key: next.url.searchParams.toString(), ranges };
+        search(name, filters, category);
         return null;
     };
     return {
         applyConditions,
+        narrow,
         ...{ auction, comparison, favorites, openItem, openWindow },
         ...{
             optionFilters,
@@ -161,11 +183,12 @@ function useAuctionPage() {
         setCurrentPage,
         /** Lists a category at once. Conditions that name their own target item would override it. */
         selectCategory: (category: string) => {
-            if (category === DEFAULT_AUCTION_CATEGORY) {
-                setSelectedCategory(category);
-                return;
-            }
-            search("", withoutTargets(optionFilters), category);
+            // "전체" needs a name, so without one it clears the search.
+            const name =
+                category === DEFAULT_AUCTION_CATEGORY ? searchTerm.trim() : "";
+            if (category === DEFAULT_AUCTION_CATEGORY && !name)
+                urlState.reset();
+            else search(name, withoutTargets(optionFilters), category);
         },
         /** Searches a typed or suggested name, even while a condition targets another item. */
         searchName: (itemName: string) => {
@@ -187,7 +210,20 @@ function useAuctionPage() {
         /** Narrows mixed listings to one item. */
         selectItem: (itemName: string) => {
             auction.setExactNameOnly(true);
-            search(itemName);
+            const { echostone } = optionFilters;
+            // Every colour is listed by grade alone; a colour's name keeps the grade.
+            const color =
+                echostone &&
+                !echostone.color &&
+                auctionFilterReference.echostones.find(
+                    ({ name }) => name === itemName
+                )?.id;
+            if (color)
+                search(itemName, {
+                    ...optionFilters,
+                    echostone: { ...echostone, color },
+                });
+            else search(itemName);
         },
         /** Opens the favourites, at one whose conditions need a look if named. */
         manageFavorites: (name?: string) => {
@@ -198,7 +234,14 @@ function useAuctionPage() {
         searchAgain: (filters: AuctionOptionFilters, ranges: AuctionRanges) => {
             if (!urlState.search) return;
             const { itemName, category } = urlState.search;
-            nextRanges.current = ranges;
+            nextRanges.current = {
+                key: planSearch(
+                    itemName,
+                    category,
+                    filters
+                ).url.searchParams.toString(),
+                ranges,
+            };
             search(itemName, filters, category);
         },
     };
@@ -232,11 +275,6 @@ function useListingPages(model: PageModel) {
                 list.scrollIntoView({ block: "start" });
         },
     };
-}
-
-/** Totem conditions and an echostone without a colour search a category, so a name would be dropped. */
-function keepsItemName({ totem, echostone }: AuctionOptionFilters) {
-    return !totem && !(echostone && !echostone.color);
 }
 
 function AuctionHeader({ model }: { model: PageModel }) {
@@ -290,7 +328,8 @@ function AuctionListings({
             pageItems={pages.pageItems}
             currentItem={pages.wide ? pages.detailItem : null}
             comparisonItems={comparison.comparison.items}
-            canSelectItem={keepsItemName(optionFilters)}
+            // Totem conditions search a category, so a name would be dropped.
+            canSelectItem={!optionFilters.totem}
             onSort={(key: AuctionSortKey) => {
                 auction.sortBy(key);
                 model.setCurrentPage(1);
@@ -533,7 +572,14 @@ function AuctionPageContent() {
                     ranges={auction.ranges}
                     onChange={(filters, ranges) => {
                         const active = model.urlState.search;
-                        if (active)
+                        if (!active) return;
+                        // A range needs no request, even after a failed search.
+                        if (
+                            JSON.stringify(active.optionFilters) ===
+                            JSON.stringify(filters)
+                        )
+                            model.narrow(ranges);
+                        else
                             model.applyConditions(
                                 filters,
                                 ranges,

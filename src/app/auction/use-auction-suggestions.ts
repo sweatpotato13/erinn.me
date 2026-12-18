@@ -42,7 +42,9 @@ function useActiveSuggestionScroll(
  * @returns The suggestions, active suggestion index, visibility state, and their setters
  */
 export function useAuctionSuggestions(searchTerm: string) {
-    const [suggestions, setSuggestions] = useState<string[]>([]);
+    // Names belong to the term they were fetched for, so older ones never show for newer text.
+    const [fetched, setFetched] = useState({ term: "", names: [] as string[] });
+    const suggestions = fetched.term === searchTerm ? fetched.names : [];
     const [activeIndex, setActiveIndex] = useState(-1);
     const [isVisible, setIsVisible] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -53,7 +55,6 @@ export function useAuctionSuggestions(searchTerm: string) {
     useEffect(() => {
         if (searchTerm.length < 2) {
             setIsVisible(false);
-            setSuggestions([]);
             setActiveIndex(-1);
             return;
         }
@@ -62,7 +63,7 @@ export function useAuctionSuggestions(searchTerm: string) {
             fetchSuggestions(searchTerm, controller.signal)
                 .then(names => {
                     if (controller.signal.aborted) return;
-                    setSuggestions(names);
+                    setFetched({ term: searchTerm, names });
                     setActiveIndex(-1);
                     setIsVisible(
                         typingRef.current &&
@@ -72,7 +73,7 @@ export function useAuctionSuggestions(searchTerm: string) {
                 })
                 .catch(() => {
                     if (controller.signal.aborted) return;
-                    setSuggestions([]);
+                    setFetched({ term: searchTerm, names: [] });
                     setIsVisible(false);
                 });
         }, 300);

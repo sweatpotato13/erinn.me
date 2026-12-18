@@ -5,7 +5,6 @@ import {
 } from "@/lib/auction-market";
 import {
     type AuctionOptionFilters,
-    ECHO_INNATE_STAT_BY_COLOR,
     parseAuctionOptionFilterQuery,
 } from "@/lib/auction-options";
 import { TOTEM_STATS } from "@/lib/totems";
@@ -89,13 +88,7 @@ export function toOptionRows(
             echostone.awakening.minLevel
         );
     if (echostone?.innate)
-        add(
-            "echoInnate",
-            echostone.color
-                ? ECHO_INNATE_STAT_BY_COLOR[echostone.color]
-                : echostone.innate.stat,
-            echostone.innate.minValue
-        );
+        add("echoInnate", echostone.innate.stat, echostone.innate.minValue);
     if (murias) add("murias", String(murias.effectId), murias.minLevel);
     for (const [stat, value] of Object.entries(filters.totem ?? {}))
         add("totem", stat, value);

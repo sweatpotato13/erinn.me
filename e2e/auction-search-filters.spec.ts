@@ -1,7 +1,10 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-/** Answers every API with no listings and records the auction searches. */
-async function recordSearches(page: Page) {
+/** Answers every API with the given listings and records the auction searches. */
+async function recordSearches(
+    page: Page,
+    { path = "/auction", items = [] as object[], status = 200 } = {}
+) {
     const requests: URL[] = [];
     await page.route("**/api/**", async route => {
         const url = new URL(route.request().url());
@@ -12,8 +15,9 @@ async function recordSearches(page: Page) {
         )
             requests.push(url);
         await route.fulfill({
+            status,
             json: {
-                items: [],
+                items,
                 sales: [],
                 fetchedAt: "2026-09-15T00:00:00Z",
                 hasMore: false,
@@ -23,7 +27,7 @@ async function recordSearches(page: Page) {
             },
         });
     });
-    await page.goto("/auction", { waitUntil: "networkidle" });
+    await page.goto(path, { waitUntil: "networkidle" });
     return requests;
 }
 
@@ -128,6 +132,12 @@ test("echostone options target the chosen colour or the whole category", async (
     await dialog.getByRole("button", { name: "찾기" }).click();
     await expect.poll(() => requests.length).toBe(1);
     await expect(itemNameInput(page)).toHaveValue("옐로 에코스톤");
+    expect(requests[0].searchParams.get("option_echo_awakening")).toBe(
+        "기준 밖 각성"
+    );
+    expect(
+        requests[0].searchParams.get("option_echo_awakening_min_level")
+    ).toBe("20");
     const query = new URL(page.url()).searchParams;
     expect(query.get("option_echo_min_value")).toBe("0");
     expect(query.has("category")).toBe(false);
@@ -143,6 +153,108 @@ test("echostone options target the chosen colour or the whole category", async (
     expect(requests[1].searchParams.get("auction_item_category")).toBe(
         "에코스톤"
     );
+    expect(requests[1].searchParams.get("option_echo_min_grade")).toBe("30");
+    expect(requests[1].searchParams.has("option_echo_awakening")).toBe(false);
+    expect(
+        requests[1].searchParams.has("option_echo_awakening_min_level")
+    ).toBe(false);
+});
+
+const listing = (name: string) => ({
+    item_name: name,
+    item_display_name: name,
+    item_count: 1,
+    auction_price_per_unit: 1000,
+    date_auction_expire: "2099-01-01T00:00:00Z",
+    item_option: [],
+});
+
+test("a grade-only echostone search narrows to one colour and keeps the grade", async ({
+    page,
+}) => {
+    const requests = await recordSearches(page, {
+        path: "/auction?category=에코스톤&option_echo_min_grade=30",
+        items: [listing("레드 에코스톤"), listing("블루 에코스톤")],
+    });
+    await expect.poll(() => requests.length).toBe(1);
+    await page
+        .getByRole("combobox", { name: "아이템 선택" })
+        .selectOption("레드 에코스톤");
+    await expect.poll(() => requests.length).toBe(2);
+    expect(requests[1].pathname).toBe("/api/auction/keyword-search");
+    expect(Object.fromEntries(requests[1].searchParams)).toMatchObject({
+        keyword: "레드 에코스톤",
+        option_echo_color: "1",
+        option_echo_min_grade: "30",
+    });
+});
+
+test("전체 searches the typed name, or clears a category search without one", async ({
+    page,
+}) => {
+    const requests = await recordSearches(page);
+    const tree = page.getByRole("navigation", { name: "카테고리" });
+    // Phones keep the tree behind a button that takes the focus back.
+    const disclosure = tree.getByRole("button", {
+        name: /^카테고리:/,
+        includeHidden: true,
+    });
+    const choose = async (...names: string[]) => {
+        const folded = await disclosure.isVisible();
+        if (folded) await disclosure.click();
+        for (const name of names)
+            await tree.getByRole("button", { name, exact: true }).click();
+        if (folded) await expect(disclosure).toBeFocused();
+    };
+    await choose("소모품", "포션");
+    await expect.poll(() => requests.length).toBe(1);
+    await choose("전체");
+    await expect.poll(() => new URL(page.url()).search).toBe("");
+    await expect(disclosure).toHaveText(/모든 카테고리/);
+
+    await choose("소모품", "포션");
+    await expect.poll(() => requests.length).toBe(2);
+    await itemNameInput(page).fill("축복의 포션");
+    await choose("전체");
+    await expect.poll(() => requests.length).toBe(3);
+    expect(Object.fromEntries(requests[2].searchParams)).toEqual({
+        keyword: "축복의 포션",
+    });
+    expect(new URL(page.url()).searchParams.has("category")).toBe(false);
+});
+
+test("an overlong name keeps the options window and its ranges open", async ({
+    page,
+}) => {
+    const requests = await recordSearches(page);
+    await itemNameInput(page).fill("가".repeat(101));
+    const dialog = await openOptions(page);
+    const range = await addOption(dialog, 1, "방어");
+    await range.getByLabel("최대").fill("24");
+    await dialog.getByRole("button", { name: "찾기" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "아이템 이름은 100자 이하로 입력해주세요."
+    );
+    await expect(range.getByLabel("최대")).toHaveValue("24");
+    expect(requests).toHaveLength(0);
+});
+
+test("removing a range after a failed search sends no request", async ({
+    page,
+}) => {
+    const requests = await recordSearches(page, { status: 500 });
+    await itemNameInput(page).fill("검");
+    const dialog = await openOptions(page);
+    await (await addOption(dialog, 1, "방어")).getByLabel("최대").fill("24");
+    await dialog.getByRole("button", { name: "찾기" }).click();
+    await expect(page.getByText("매물을 불러오지 못했습니다.")).toBeVisible();
+    expect(requests).toHaveLength(1);
+    await page.getByRole("button", { name: /방어.*조건 제거$/ }).click();
+    await expect(
+        page.getByRole("region", { name: "적용한 세부 옵션" })
+    ).not.toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(requests).toHaveLength(1);
 });
 
 test("options for different targets are refused without losing drafts", async ({

@@ -15,7 +15,14 @@ function Pager({ page, pageCount, onPage }: PagerProps) {
             aria-label={label}
             className={`${BUTTON} px-2.5 text-xs ${extra}`}
             disabled={to < 1 || to > pageCount || to === page}
-            onClick={() => onPage(to)}
+            onClick={() => {
+                onPage(to);
+                // The first and last page disable the button that reached them.
+                if (to === 1 || to === pageCount)
+                    document
+                        .getElementById("auction-listings")
+                        ?.focus({ preventScroll: true });
+            }}
         >
             <span aria-hidden="true">{icon}</span>
         </button>
