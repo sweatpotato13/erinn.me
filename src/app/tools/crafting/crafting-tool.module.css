@@ -103,12 +103,9 @@
 .totals dt {
     font-size: 12px;
 }
-.mobile {
-    padding-bottom: env(safe-area-inset-bottom);
-}
 @media (max-width: 900px) {
     .mobile {
-        bottom: calc(76px + env(safe-area-inset-bottom));
+        bottom: calc(var(--app-bottom-nav) + 76px);
     }
 }
 @media (max-width: 420px) {

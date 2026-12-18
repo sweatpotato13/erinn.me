@@ -182,7 +182,7 @@ export default function ContactPage() {
                 </div>
 
                 {toastMessage && (
-                    <div className={`toast toast-end`}>
+                    <div className="toast toast-end bottom-(--app-bottom-nav)">
                         <div
                             className={
                                 toastType === "error"
