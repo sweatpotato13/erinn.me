@@ -107,6 +107,35 @@ describe("prepareComparisonRows", () => {
         ).toBe(true);
     });
 
+    it("puts defences and dye parts of both listings on one row", () => {
+        const color = (part: string, value: string) =>
+            option("아이템 색상", value, { option_sub_type: part });
+        const items = [
+            item("첫 매물", [
+                option("방어력", "7"),
+                color("파트 A", "30,27,58"),
+            ]),
+            item("둘째 매물", [
+                option("방어력", "24"),
+                color("파트 A", "0,0,0"),
+            ]),
+        ];
+        expect(prepareComparisonRows(items)).toEqual([
+            expect.objectContaining({
+                label: "방어력",
+                values: [
+                    expect.objectContaining({ text: "7" }),
+                    expect.objectContaining({ text: "24" }),
+                ],
+                emphasizeDifference: true,
+            }),
+            expect.objectContaining({
+                label: "아이템 색상 (파트 A)",
+                values: [{ text: "30,27,58" }, { text: "0,0,0" }],
+            }),
+        ]);
+    });
+
     it("does not mutate source items or option order", () => {
         const items = [
             item("첫 매물", [
@@ -165,114 +194,141 @@ describe("AuctionComparison", () => {
     );
     const second = item("둘째 매물", [option("공격", "20")], 200, 3);
 
-    it("shows selection controls and limit alerts", async () => {
+    const props = { notice: null, onRemove: jest.fn(), onClear: jest.fn() };
+
+    it("counts the selection, empties it and explains the limit", async () => {
         const user = userEvent.setup();
-        const onRemove = jest.fn();
-        const onClear = jest.fn();
-        render(
+        const { rerender } = render(
+            <AuctionComparison items={[]} {...props} />
+        );
+        expect(screen.getByRole("button")).toHaveTextContent("비교 0/4");
+        rerender(
             <AuctionComparison
+                {...props}
                 items={[first]}
                 notice="최대 4개까지 비교할 수 있습니다."
-                onRemove={onRemove}
-                onClear={onClear}
             />
         );
-
-        expect(screen.getByText("매물 1")).toBeInTheDocument();
-        expect(screen.getByText("100 Gold")).toBeInTheDocument();
-        expect(screen.getByText(/2개 · 만료/)).toBeInTheDocument();
         expect(screen.getByRole("alert")).toHaveTextContent("최대 4개");
-        expect(
-            screen.getByRole("button", { name: "선택한 매물 비교" })
-        ).toBeDisabled();
-        await user.click(screen.getByRole("button", { name: /비교에서 제거/ }));
-        await user.click(screen.getByRole("button", { name: "전체 해제" }));
-        expect(onRemove).toHaveBeenCalledWith(first);
-        expect(onClear).toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: "비교 1/4" })).toBeDisabled();
+        await user.click(screen.getByRole("button", { name: "비교 비우기" }));
+        expect(props.onClear).toHaveBeenCalledTimes(1);
     });
 
-    it("renders missing values and restores focus after Escape", async () => {
+    it("shows prices first and only differing rows, and restores focus after Escape", async () => {
         const user = userEvent.setup();
+        const same = option("크리티컬", "30%");
         render(
             <AuctionComparison
-                items={[first, second]}
-                notice={null}
-                onRemove={jest.fn()}
-                onClear={jest.fn()}
+                {...props}
+                items={[
+                    { ...first, item_option: [...first.item_option!, same] },
+                    { ...second, item_option: [...second.item_option!, same] },
+                ]}
             />
         );
-        const trigger = screen.getByRole("button", {
-            name: "선택한 매물 비교",
-        });
-        const optionDisclosure = screen.getByText("첫 매물 옵션 보기");
-        await user.click(optionDisclosure);
-        expect(optionDisclosure.closest("details")).toHaveAttribute("open");
-        expect(await screen.findByText("밸런스 5")).toBeInTheDocument();
+        const trigger = screen.getByRole("button", { name: "비교 2/4" });
         await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: "장비 매물 비교" });
-        const attackRow = within(dialog).getByRole("row", { name: /공격/ });
-        const balanceRow = within(dialog).getByRole("row", { name: /밸런스/ });
+        const dialog = screen.getByRole("dialog", { name: "매물 비교 2/4" });
+        expect(document.documentElement.style.overflow).toBe("hidden");
+        const labels = () =>
+            within(dialog)
+                .getAllByRole("rowheader")
+                .map(header => header.textContent);
 
-        expect(within(balanceRow).getByText("—")).toBeInTheDocument();
-        expect(within(attackRow).getByText("10")).toHaveTextContent(
-            "10 (수치 차이 있음)"
-        );
-        expect(dialog).toHaveAttribute("aria-modal", "true");
+        expect(labels()).toEqual(["개당 가격", "공격", "밸런스"]);
         expect(
-            within(dialog).getByRole("button", { name: "닫기" })
-        ).toHaveFocus();
+            within(dialog)
+                .getAllByRole("cell")
+                .map(cell => cell.textContent)
+        ).toEqual([
+            "100 Gold (수치 차이 있음)",
+            "200 Gold (수치 차이 있음)",
+            "10 (수치 차이 있음)",
+            "20 (수치 차이 있음)",
+            "5",
+            "없음",
+        ]);
+        await user.click(
+            within(dialog).getByRole("checkbox", { name: "다른 옵션만 보기" })
+        );
+        expect(labels()).toEqual(["개당 가격", "공격", "밸런스", "크리티컬"]);
+        expect(
+            within(dialog).queryByRole("button", { name: /비교에서 빼기/ })
+        ).not.toBeInTheDocument();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
+        expect(document.documentElement.style.overflow).toBe("");
     });
 
-    it("lazy-loads enchant option details in the selection panel and keeps comparison rows", async () => {
+    it("shows a glitter dye that has only a description", async () => {
         const user = userEvent.setup();
-        const enchantItem = item(
-            "인챈 매물",
-            [
-                option("인챈트", "여명", {
-                    option_sub_type: "접두",
-                    option_desc: "최대 대미지 10 증가, 수리비 5% 증가",
-                }),
-                option("인챈트 종류", "여명", { option_sub_type: "접두" }),
-            ],
-            150,
-            1
-        );
+        const glitter = option("아이템 색상", null, {
+            option_sub_type: "파트 A",
+            option_desc: "(반짝)",
+        });
         render(
             <AuctionComparison
-                items={[enchantItem, second]}
-                notice={null}
-                onRemove={jest.fn()}
-                onClear={jest.fn()}
+                {...props}
+                items={[
+                    { ...first, item_option: [glitter] },
+                    { ...second, item_option: [glitter] },
+                ]}
             />
         );
-
-        await user.click(screen.getByText("인챈 매물 옵션 보기"));
-        await screen.findByText("[접두] 여명");
-        expect(screen.getByText("한손무기에 인챈트 가능")).toBeInTheDocument();
-        expect(screen.getByText(/최대 대미지 10 증가/)).toBeInTheDocument();
-
-        await user.click(
-            screen.getByRole("button", { name: "선택한 매물 비교" })
-        );
-        const dialog = screen.getByRole("dialog", { name: "장비 매물 비교" });
+        await user.click(screen.getByRole("button", { name: "비교 2/4" }));
+        const dialog = screen.getByRole("dialog");
         expect(
-            within(dialog).getByRole("row", { name: /접두 · 최대 대미지 증가/ })
-        ).toBeInTheDocument();
+            within(dialog).queryByRole("rowheader", {
+                name: "아이템 색상 (파트 A)",
+            })
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(dialog).getByRole("checkbox", { name: "다른 옵션만 보기" })
+        );
+        const row = within(dialog)
+            .getByRole("rowheader", { name: "아이템 색상 (파트 A)" })
+            .closest("tr")!;
+        expect(
+            within(row)
+                .getAllByRole("cell")
+                .map(cell => cell.textContent)
+        ).toEqual(["(반짝)", "(반짝)"]);
+    });
+
+    it("removes one of three listings without closing", async () => {
+        const user = userEvent.setup();
+        const third = item("셋째 매물", []);
+        render(<AuctionComparison {...props} items={[first, second, third]} />);
+        await user.click(screen.getByRole("button", { name: "비교 3/4" }));
+        await user.click(
+            screen.getByRole("button", {
+                name: "매물 2 둘째 매물 비교에서 빼기",
+            })
+        );
+        expect(props.onRemove).toHaveBeenCalledWith(second);
+    });
+
+    it("says when two listings do not differ", async () => {
+        const user = userEvent.setup();
+        render(
+            <AuctionComparison
+                {...props}
+                items={[first, { ...first, listingId: "다른 매물" }]}
+            />
+        );
+        await user.click(screen.getByRole("button", { name: "비교 2/4" }));
+        expect(screen.getByText("서로 다른 옵션이 없습니다.")).toBeVisible();
     });
 
     it("keeps the dialog closed after selection drops below two", async () => {
         const user = userEvent.setup();
-        const props = { notice: null, onRemove: jest.fn(), onClear: jest.fn() };
         const { rerender } = render(
             <AuctionComparison items={[first, second]} {...props} />
         );
 
-        await user.click(
-            screen.getByRole("button", { name: "선택한 매물 비교" })
-        );
+        await user.click(screen.getByRole("button", { name: "비교 2/4" }));
         rerender(<AuctionComparison items={[first]} {...props} />);
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 

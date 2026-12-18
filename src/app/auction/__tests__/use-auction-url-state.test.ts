@@ -10,6 +10,10 @@ import { categories } from "@/constant/categories";
 import { getAuctionCatalogItems } from "@/lib/auction-item-catalog";
 import { getAuctionSearchPath, getAuctionShareTarget } from "@/lib/auction-url";
 
+jest.mock("next/navigation", () => ({
+    useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
 describe("auction URL state", () => {
     const catalogItem = getAuctionCatalogItems()[0];
 
@@ -134,11 +138,11 @@ describe("auction URL state", () => {
         ],
         [
             "q=검&option_unknown=x",
-            "지원하지 않는 검색 필터입니다: option_unknown",
+            "지원하지 않는 세부 옵션입니다: option_unknown",
         ],
         [
             "q=검&option_enchant=a&option_enchant=b",
-            "검색 필터는 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
+            "세부 옵션은 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
         ],
     ])("removes invalid option params: %s", (query, filterError) => {
         const result = parseAuctionSearchParams(new URLSearchParams(query));
@@ -165,6 +169,38 @@ describe("auction URL state", () => {
         expect(result.search).toBeNull();
         expect(result.invalid).toBe(true);
         expect(result.normalized.toString()).toBe("view=compact");
+    });
+
+    it("resets the search but keeps unrelated parameters", () => {
+        jest.useFakeTimers();
+        window.history.replaceState(
+            null,
+            "",
+            "/auction?view=compact&q=검&category=검&option_erg=present"
+        );
+        const onRestore = jest.fn();
+        const { result, rerender } = renderHook(() =>
+            useAuctionUrlState(onRestore)
+        );
+        act(() => result.current.reset());
+        expect(window.location.search).toBe("?view=compact");
+        rerender();
+        act(() => jest.runOnlyPendingTimers());
+        expect(onRestore.mock.calls).toEqual([[null]]);
+        expect(result.current.feedback).toBeNull();
+        window.history.replaceState(null, "", "/");
+        jest.useRealTimers();
+    });
+
+    it("restores once when a clear URL is reset before its restore runs", () => {
+        jest.useFakeTimers();
+        window.history.replaceState(null, "", "/auction");
+        const onRestore = jest.fn();
+        const { result } = renderHook(() => useAuctionUrlState(onRestore));
+        act(() => result.current.reset());
+        act(() => jest.runOnlyPendingTimers());
+        expect(onRestore.mock.calls).toEqual([[null]]);
+        jest.useRealTimers();
     });
 
     it("skips a deferred restore after commit changes the URL", () => {

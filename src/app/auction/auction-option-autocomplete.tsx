@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 
+import { FIELD } from "@/app/auction/auction-styles";
 import {
     type AuctionOptionSuggestion,
     searchOptionSuggestions,
@@ -43,7 +44,7 @@ export function AuctionOptionAutocomplete({
     };
     return (
         <div className="relative min-w-0">
-            <label htmlFor={id} className="label-text mb-1 block">
+            <label htmlFor={id} className="mb-1 block text-sm">
                 {label}
             </label>
             <input
@@ -52,7 +53,7 @@ export function AuctionOptionAutocomplete({
                 name={name}
                 value={value}
                 maxLength={100}
-                className="input input-bordered w-full"
+                className={`${FIELD} w-full`}
                 autoComplete="off"
                 role="combobox"
                 aria-autocomplete="list"
@@ -89,6 +90,7 @@ export function AuctionOptionAutocomplete({
                         return;
                     }
                     if (event.key === "Escape") {
+                        if (!visible) return;
                         event.preventDefault();
                         setOpen(false);
                         setActive(-1);

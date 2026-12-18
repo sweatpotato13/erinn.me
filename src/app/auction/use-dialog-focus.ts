@@ -13,6 +13,8 @@ function handleDialogKeyDown(
     dialog: HTMLElement,
     onClose: () => void
 ) {
+    // A field inside may claim the key first, such as an open suggestion list.
+    if (event.defaultPrevented || event.isComposing) return;
     if (event.key === "Escape") {
         event.preventDefault();
         onClose();
@@ -25,6 +27,10 @@ function handleDialogKeyDown(
     if (!first || !last) {
         event.preventDefault();
         dialog.focus();
+    } else if (!dialog.contains(document.activeElement)) {
+        // The focused control was removed, such as a deleted row.
+        event.preventDefault();
+        first.focus();
     } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -47,8 +53,7 @@ function getFocusRestoreTarget(
 export function useDialogFocus(
     onClose: () => void,
     triggerRef?: RefObject<HTMLElement | null>,
-    fallbackFocusId?: string,
-    preventInitialScroll = false
+    fallbackFocusId?: string
 ): RefObject<HTMLDivElement | null> {
     const dialogRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
@@ -61,8 +66,9 @@ export function useDialogFocus(
         const dialog = dialogRef.current;
         if (!dialog) return;
         const previousFocus = triggerRef?.current ?? document.activeElement;
-        const focusable = getFocusableElements(dialog);
-        (focusable[0] ?? dialog).focus({ preventScroll: preventInitialScroll });
+        // Leaves an `autoFocus` field inside the dialog focused.
+        if (!dialog.contains(document.activeElement))
+            (getFocusableElements(dialog)[0] ?? dialog).focus();
 
         const handleKeyDown = (event: KeyboardEvent) =>
             handleDialogKeyDown(event, dialog, onCloseRef.current);
@@ -71,7 +77,7 @@ export function useDialogFocus(
             document.removeEventListener("keydown", handleKeyDown);
             getFocusRestoreTarget(previousFocus, fallbackFocusId)?.focus();
         };
-    }, [fallbackFocusId, preventInitialScroll, triggerRef]);
+    }, [fallbackFocusId, triggerRef]);
 
     return dialogRef;
 }

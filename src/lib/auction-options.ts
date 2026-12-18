@@ -48,7 +48,7 @@ export type AuctionOptionFilters = {
     totem?: Record<string, number>;
 };
 export const MAX_OPTION_QUERY_LENGTH = 8192;
-const QUERY_LENGTH_ERROR = "검색 필터가 너무 깁니다. 조건을 줄여주세요.";
+const QUERY_LENGTH_ERROR = "세부 옵션이 너무 깁니다. 조건을 줄여주세요.";
 const REFORGE_CONFLICT_ERROR =
     "구형 세공 조건과 새 세공 조건을 함께 지정할 수 없습니다.";
 export type MatchResult = "match" | "no-match" | "unknown";
@@ -208,7 +208,7 @@ const canonicalSchema = z
         filters =>
             [filters.murias, filters.echostone, filters.totem].filter(Boolean)
                 .length <= 1,
-        "무리아스 유물·에코스톤·토템 필터는 함께 적용할 수 없습니다. 한 종류만 선택해주세요."
+        "무리아스 유물·에코스톤·토템 조건은 함께 적용할 수 없습니다. 한 종류만 선택해주세요."
     );
 
 export const AuctionOptionFiltersSchema = z
@@ -694,10 +694,10 @@ export function parseAuctionOptionFilterQuery(
             throw new Error(QUERY_LENGTH_ERROR);
         for (const [key] of entries) {
             if (!filterKeySet.has(key))
-                throw new Error(`지원하지 않는 검색 필터입니다: ${key}`);
+                throw new Error(`지원하지 않는 세부 옵션입니다: ${key}`);
             if (params.getAll(key).length !== 1)
                 throw new Error(
-                    `검색 필터는 같은 항목을 한 번만 지정할 수 있습니다: ${key}`
+                    `세부 옵션은 같은 항목을 한 번만 지정할 수 있습니다: ${key}`
                 );
         }
         const parsed = AuctionOptionFiltersSchema.safeParse(
@@ -709,7 +709,7 @@ export function parseAuctionOptionFilterQuery(
                   success: false,
                   error:
                       parsed.error.issues[0]?.message ??
-                      "검색 필터가 올바르지 않습니다.",
+                      "세부 옵션이 올바르지 않습니다.",
               };
     } catch (error) {
         return {
@@ -717,7 +717,7 @@ export function parseAuctionOptionFilterQuery(
             error:
                 error instanceof Error
                     ? error.message
-                    : "검색 필터가 올바르지 않습니다.",
+                    : "세부 옵션이 올바르지 않습니다.",
         };
     }
 }

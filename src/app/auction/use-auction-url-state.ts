@@ -9,6 +9,7 @@ import {
 } from "@/lib/auction-options";
 import {
     type AuctionUrlSearch,
+    DEFAULT_AUCTION_CATEGORY,
     getAuctionShareTarget,
     parseAuctionSearchParams,
     setAuctionSearchUrl,
@@ -48,6 +49,7 @@ function useUrlRestoration(
 ) {
     const restoreRef = useRef(onRestore);
     const restoredKeyRef = useRef<string | null>(null);
+    const timerRef = useRef<number | undefined>(undefined);
     useEffect(() => {
         restoreRef.current = onRestore;
     }, [onRestore]);
@@ -69,7 +71,7 @@ function useUrlRestoration(
             return;
         }
         if (restoredKeyRef.current === paramsKey) return;
-        const timer = window.setTimeout(() => {
+        const timer = (timerRef.current = window.setTimeout(() => {
             if (
                 new URLSearchParams(window.location.search).toString() !==
                 paramsKey
@@ -78,10 +80,17 @@ function useUrlRestoration(
             }
             restoredKeyRef.current = paramsKey;
             restoreRef.current(parsed.search);
-        });
+        }));
         return () => window.clearTimeout(timer);
     }, [paramsKey, setFeedback]);
-    return restoreRef;
+    /** Restores the current URL now, in place of a restore still waiting for it. */
+    return (search: AuctionUrlSearch | null) => {
+        window.clearTimeout(timerRef.current);
+        restoredKeyRef.current = new URLSearchParams(
+            window.location.search
+        ).toString();
+        restoreRef.current(search);
+    };
 }
 
 export async function shareUrl(url: string): Promise<AuctionUrlFeedback> {
@@ -107,7 +116,18 @@ export function useAuctionUrlState(
     const paramsKey = useSearchParams().toString();
     const { feedback, setFeedback } = useTransientFeedback();
     const [sharing, setSharing] = useState(false);
-    const restoreRef = useUrlRestoration(paramsKey, onRestore, setFeedback);
+    const restoreNow = useUrlRestoration(paramsKey, onRestore, setFeedback);
+    const navigate = (next: ReturnType<typeof setAuctionSearchUrl>) => {
+        // Compared as parameters: a link may encode the same search differently.
+        if (
+            next.url.searchParams.toString() ===
+            new URLSearchParams(window.location.search).toString()
+        ) {
+            restoreNow(next.search);
+            return;
+        }
+        window.history.pushState(null, "", next.url);
+    };
     const commit = (
         itemName: string,
         category: string,
@@ -140,12 +160,16 @@ export function useAuctionUrlState(
                 kind: "error",
             });
         }
-        if (next.url.href === window.location.href) {
-            restoreRef.current(next.search);
-            return;
-        }
-        window.history.pushState(null, "", next.url);
+        navigate(next);
     };
+    const reset = () =>
+        navigate(
+            setAuctionSearchUrl(new URL(window.location.href), {
+                itemName: "",
+                category: DEFAULT_AUCTION_CATEGORY,
+                optionFilters: {},
+            })
+        );
 
     const parsed = parseAuctionSearchParams(new URLSearchParams(paramsKey));
     const canShare =
@@ -176,6 +200,8 @@ export function useAuctionUrlState(
         canShare,
         commit,
         feedback,
+        notify: setFeedback,
+        reset,
         search: parsed.search,
         share,
         sharing,

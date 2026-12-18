@@ -6,13 +6,13 @@ import {
     useState,
 } from "react";
 
-import type {
-    AuctionItem,
-    AuctionSummary,
-    SortDirection,
-} from "@/app/auction/types";
+import type { AuctionItem, AuctionSummary } from "@/app/auction/types";
 import { categories } from "@/constant/categories";
-import { prepareAuctionResults } from "@/lib/auction-market";
+import {
+    type AuctionRanges,
+    matchesAuctionRanges,
+    prepareAuctionResults,
+} from "@/lib/auction-market";
 import {
     appendAuctionOptionFilterQuery,
     type AuctionOptionFilters,
@@ -28,8 +28,7 @@ import {
  * @returns The response from the auction API.
  */
 const EMPTY_SEARCH_ERROR = "아이템명 또는 카테고리를 선택해주세요.";
-const REQUEST_ERROR =
-    "아이템을 불러오는 중 오류가 발생했습니다. 아이템명 입력 시 아이템의 이름을 정확히 입력해주세요.";
+const REQUEST_ERROR = "매물을 불러오지 못했습니다. 잠시 뒤 다시 시도해주세요.";
 // ponytail: Bound anomalous cursor chains; fail closed instead of publishing partial results.
 const MAX_FILTER_BATCHES = 100;
 
@@ -50,49 +49,47 @@ export type AuctionOptionEvaluation = {
     sourceComplete: true;
 };
 
-export type AuctionResultFilters = {
-    exactItemName?: string;
-    minUnitPrice?: number;
-    maxUnitPrice?: number;
-};
+export type AuctionSortKey = "price" | "time";
+type AuctionSort = { key: AuctionSortKey; direction: "asc" | "desc" };
 
 export interface AuctionSearchModel {
+    /** Listings shown: one item while a base item exists, ranged and sorted. */
     items: AuctionItem[];
+    /** The searched name, once at least one listing carries exactly that name. */
+    baseItemName: string | null;
+    /** Market summary of the base item; ranges never change it. */
     summary: AuctionSummary | null;
+    /** The base item only has option-free listings, so their prices compare. */
+    baseItemPlain: boolean;
+    /** Loaded item names with their listing counts, most listings first. */
+    itemCounts: Array<[itemName: string, count: number]>;
     loadedItemCount: number;
-    exactItemNames: string[];
-    resultFilters: AuctionResultFilters;
+    exactNameOnly: boolean;
+    ranges: AuctionRanges;
     hasMore: boolean;
     refreshedAt: string | null;
     optionEvaluation: AuctionOptionEvaluation | null;
     errorMessage: string | null;
     loading: boolean;
-    sortDirection: SortDirection;
+    /** `loadMore` can fetch the listings that `hasMore` speaks of. */
+    canLoadMore: boolean;
+    loadingMore: boolean;
+    loadMoreFailed: boolean;
+    loadMore: () => Promise<void>;
+    sort: AuctionSort;
     reset: () => void;
     search: (
         itemName: string,
         category: string,
-        filters?: AuctionOptionFilters
+        filters?: AuctionOptionFilters,
+        ranges?: AuctionRanges
     ) => Promise<void>;
-    sortByPrice: () => void;
-    applyResultFilters: Dispatch<SetStateAction<AuctionResultFilters>>;
-    clearResultFilters: () => void;
-}
-
-export function hasAuctionResultFilters(filters: AuctionResultFilters) {
-    return Boolean(
-        filters.exactItemName ||
-        filters.minUnitPrice !== undefined ||
-        filters.maxUnitPrice !== undefined
-    );
+    sortBy: (key: AuctionSortKey) => void;
+    setExactNameOnly: (exactNameOnly: boolean) => void;
+    applyRanges: (ranges: AuctionRanges) => void;
 }
 
 export { prepareAuctionResults } from "@/lib/auction-market";
-
-type PreparedAuctionResults = {
-    items: AuctionItem[];
-    summary: AuctionSummary | null;
-};
 
 async function requestItems(
     itemName: string,
@@ -121,13 +118,13 @@ async function requestItems(
 
 type SearchActions = {
     isActive: () => boolean;
-    commit: (
-        results: PreparedAuctionResults & {
-            hasMore: boolean;
-            refreshedAt: string;
-            optionEvaluation: AuctionOptionEvaluation | null;
-        }
-    ) => void;
+    commit: (results: {
+        items: AuctionItem[];
+        hasMore: boolean;
+        refreshedAt: string;
+        optionEvaluation: AuctionOptionEvaluation | null;
+        nextPage: NextPage | null;
+    }) => void;
     fail: (message: string) => void;
     finish: () => void;
 };
@@ -137,6 +134,14 @@ type SearchRequest = {
     category: string;
     filters: AuctionOptionFilters;
     signal: AbortSignal;
+};
+
+/** Where an unfiltered search stopped, and the cursors it already used. */
+type NextPage = Omit<SearchRequest, "signal"> & {
+    searchId: number;
+    cursor: string;
+    searchMode: AuctionSearchResponse["searchMode"];
+    usedCursors: string[];
 };
 
 async function requestSearchPage(
@@ -189,7 +194,10 @@ async function collectSearchResults(
         rawItems.push(...data.items);
         hasMore = data.hasMore;
         searchMode = data.searchMode;
-        if (!filtered) break;
+        if (!filtered) {
+            cursor = data.nextCursor ?? undefined;
+            break;
+        }
         scannedCount += data.evaluation!.scannedCount;
         unevaluableCount += data.evaluation!.unevaluableCount;
         if (!hasMore) break;
@@ -201,19 +209,31 @@ async function collectSearchResults(
         cursor = nextCursor;
     } while (hasMore);
 
-    return { filtered, rawItems, hasMore, scannedCount, unevaluableCount };
+    return {
+        ...{ filtered, rawItems, hasMore, scannedCount, unevaluableCount },
+        ...{ cursor, searchMode },
+    };
 }
 
 function prepareCollectedResults(
     collected: NonNullable<Awaited<ReturnType<typeof collectSearchResults>>>,
+    { itemName, category, filters }: SearchRequest,
     searchId: number
 ) {
     const items = collected.rawItems.map((item, index) => ({
         ...item,
         listingId: `${searchId}-${index}`,
     }));
+    const { cursor, searchMode } = collected;
     return {
-        ...prepareAuctionResults(items),
+        nextPage:
+            !collected.filtered && collected.hasMore && cursor
+                ? {
+                      ...{ itemName, category, filters, searchId },
+                      ...{ cursor, searchMode, usedCursors: [] },
+                  }
+                : null,
+        items: prepareAuctionResults(items).items,
         hasMore: collected.filtered ? false : collected.hasMore,
         refreshedAt: new Date().toISOString(),
         optionEvaluation: collected.filtered
@@ -234,18 +254,11 @@ async function executeSearch(
     controller: AbortController,
     actions: SearchActions
 ) {
+    const request = { itemName, category, filters, signal: controller.signal };
     try {
-        const collected = await collectSearchResults(
-            {
-                itemName,
-                category,
-                filters,
-                signal: controller.signal,
-            },
-            actions.isActive
-        );
+        const collected = await collectSearchResults(request, actions.isActive);
         if (!collected || !actions.isActive()) return;
-        actions.commit(prepareCollectedResults(collected, searchId));
+        actions.commit(prepareCollectedResults(collected, request, searchId));
     } catch (error) {
         if (controller.signal.aborted || !actions.isActive()) return;
         const isValidationError =
@@ -292,6 +305,9 @@ type AuctionSearchState = {
     optionEvaluation: AuctionOptionEvaluation | null;
     errorMessage: string | null;
     loading: boolean;
+    nextPage: NextPage | null;
+    loadingMore: boolean;
+    loadMoreFailed: boolean;
 };
 
 const EMPTY_AUCTION_SEARCH_STATE: AuctionSearchState = {
@@ -301,6 +317,9 @@ const EMPTY_AUCTION_SEARCH_STATE: AuctionSearchState = {
     optionEvaluation: null,
     errorMessage: null,
     loading: false,
+    nextPage: null,
+    loadingMore: false,
+    loadMoreFailed: false,
 };
 
 type SearchControls = {
@@ -318,11 +337,12 @@ function createSearchActions(
         isActive: () => sequence === sequenceRef.current,
         commit: results =>
             setState({
+                ...EMPTY_AUCTION_SEARCH_STATE,
                 loadedItems: results.items,
                 hasMore: results.hasMore,
                 refreshedAt: results.refreshedAt,
                 optionEvaluation: results.optionEvaluation,
-                errorMessage: null,
+                nextPage: results.nextPage,
                 loading: true,
             }),
         fail: errorMessage => setState(state => ({ ...state, errorMessage })),
@@ -348,7 +368,7 @@ async function runAuctionSearch(
             ...EMPTY_AUCTION_SEARCH_STATE,
             errorMessage:
                 parsedFilters.error.issues[0]?.message ??
-                "검색 필터가 올바르지 않습니다.",
+                "세부 옵션이 올바르지 않습니다.",
         });
         return;
     }
@@ -367,6 +387,60 @@ async function runAuctionSearch(
         controller,
         createSearchActions(sequence, controls)
     );
+}
+
+/** Appends the next batch; the loaded listings stay the same objects. */
+async function runLoadMore(
+    nextPage: NextPage,
+    { sequenceRef, activeControllerRef, setState }: SearchControls
+) {
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+    const sequence = ++sequenceRef.current;
+    const isActive = () => sequence === sequenceRef.current;
+    setState(state => ({ ...state, loadingMore: true, loadMoreFailed: false }));
+    try {
+        const { cursor } = nextPage;
+        const usedCursors = [...nextPage.usedCursors, cursor];
+        const data = await requestSearchPage(
+            { ...nextPage, signal: controller.signal },
+            false,
+            cursor,
+            nextPage.searchMode
+        );
+        if (!isActive()) return;
+        const next = data.hasMore ? data.nextCursor : null;
+        if (data.hasMore && (!next || usedCursors.includes(next)))
+            throw new Error("잘못된 경매장 페이지 응답입니다.");
+        const { items } = prepareAuctionResults(
+            data.items.map((item, index) => ({
+                ...item,
+                listingId: `${nextPage.searchId}-${usedCursors.length}-${index}`,
+            }))
+        );
+        setState(state => ({
+            ...state,
+            loadedItems: [...state.loadedItems, ...items],
+            hasMore: data.hasMore,
+            nextPage: next
+                ? {
+                      ...nextPage,
+                      cursor: next,
+                      searchMode: data.searchMode,
+                      usedCursors,
+                  }
+                : null,
+            loadingMore: false,
+        }));
+    } catch (error) {
+        if (!isActive()) return;
+        console.error("API 호출 중 오류가 발생했습니다:", error);
+        setState(state => ({
+            ...state,
+            loadingMore: false,
+            loadMoreFailed: true,
+        }));
+    }
 }
 
 function useAuctionSearchRequest() {
@@ -392,93 +466,102 @@ function useAuctionSearchRequest() {
         category: string,
         filters: AuctionOptionFilters = {}
     ) => runAuctionSearch(itemName, category, filters, controls);
-    return { ...state, reset, search };
-}
-
-function getExactItemNames(loadedItems: AuctionItem[]) {
-    return [
-        ...new Set(
-            loadedItems
-                .map(item => item.item_name)
-                .filter(itemName => itemName !== "")
-        ),
-    ].sort((a, b) => a.localeCompare(b, "ko-KR"));
-}
-
-function getFilteredAuctionResults(
-    loadedItems: AuctionItem[],
-    resultFilters: AuctionResultFilters,
-    sortDirection: SortDirection
-) {
-    const prepared = prepareAuctionResults(
-        loadedItems.filter(
-            item =>
-                (!resultFilters.exactItemName ||
-                    item.item_name === resultFilters.exactItemName) &&
-                (resultFilters.minUnitPrice === undefined ||
-                    item.auction_price_per_unit >=
-                        resultFilters.minUnitPrice) &&
-                (resultFilters.maxUnitPrice === undefined ||
-                    item.auction_price_per_unit <= resultFilters.maxUnitPrice)
-        )
-    );
-    return {
-        ...prepared,
-        items:
-            sortDirection === "desc"
-                ? [...prepared.items].reverse()
-                : prepared.items,
+    const loadMore = async () => {
+        if (state.nextPage && !state.loadingMore)
+            await runLoadMore(state.nextPage, controls);
     };
+    return { ...state, reset, search, loadMore };
 }
+
+function countItemNames(items: AuctionItem[]) {
+    const counts = new Map<string, number>();
+    for (const { item_name } of items) {
+        if (item_name) counts.set(item_name, (counts.get(item_name) ?? 0) + 1);
+    }
+    return [...counts].sort(
+        ([a, x], [b, y]) => y - x || a.localeCompare(b, "ko-KR")
+    );
+}
+
+function sortListings(items: AuctionItem[], { key, direction }: AuctionSort) {
+    const value = (item: AuctionItem) =>
+        key === "price"
+            ? item.auction_price_per_unit
+            : Date.parse(item.date_auction_expire);
+    const sign = direction === "asc" ? 1 : -1;
+    // An unknown expiry sorts last either way.
+    return [...items].sort((a, b) => {
+        const [x, y] = [value(a), value(b)];
+        if (Number.isNaN(x) || Number.isNaN(y))
+            return Number(Number.isNaN(x)) - Number(Number.isNaN(y));
+        return sign * (x - y);
+    });
+}
+
+const CHEAPEST_FIRST: AuctionSort = { key: "price", direction: "asc" };
 
 /**
- * Manages auction item searches, loading and error state, and unit-price sorting.
+ * Manages auction searches and how the loaded listings are narrowed and sorted.
  *
- * @returns The current auction items, error message, loading state, sort direction, and operations for searching and sorting items.
+ * @returns The shown listings, the base item's market summary, request state, and the operations that change them.
  */
 export function useAuctionSearch(): AuctionSearchModel {
     const request = useAuctionSearchRequest();
-    const [resultFilters, setResultFilters] = useState<AuctionResultFilters>(
-        {}
+    const { loadedItems } = request;
+    const [searchedName, setSearchedName] = useState("");
+    const [exactNameOnly, setExactNameOnly] = useState(true);
+    const [ranges, applyRanges] = useState<AuctionRanges>({});
+    const [sort, setSort] = useState(CHEAPEST_FIRST);
+    const baseItems = loadedItems.filter(
+        item => searchedName !== "" && item.item_name === searchedName
     );
-    const [sortDirection, setSortDirection] = useState<SortDirection>(null);
-    const reset = () => {
-        request.reset();
-        setResultFilters({});
-        setSortDirection(null);
-    };
-    const search = (
-        itemName: string,
-        category: string,
-        filters: AuctionOptionFilters = {}
-    ) => {
-        setResultFilters({});
-        setSortDirection(null);
-        return request.search(itemName, category, filters);
-    };
-    const prepared = getFilteredAuctionResults(
-        request.loadedItems,
-        resultFilters,
-        sortDirection
-    );
+    const shown =
+        exactNameOnly && baseItems.length > 0 ? baseItems : loadedItems;
 
     return {
-        items: prepared.items,
-        summary: prepared.summary,
-        loadedItemCount: request.loadedItems.length,
-        exactItemNames: getExactItemNames(request.loadedItems),
-        resultFilters,
+        items: sortListings(
+            shown.filter(item => matchesAuctionRanges(item, ranges)),
+            sort
+        ),
+        baseItemName: baseItems.length > 0 ? searchedName : null,
+        summary: prepareAuctionResults(baseItems).summary,
+        baseItemPlain: baseItems.every(item => !item.item_option?.length),
+        itemCounts: countItemNames(loadedItems),
+        loadedItemCount: loadedItems.length,
+        exactNameOnly,
+        ranges,
         hasMore: request.hasMore,
         refreshedAt: request.refreshedAt,
         optionEvaluation: request.optionEvaluation,
         errorMessage: request.errorMessage,
         loading: request.loading,
-        sortDirection,
-        reset,
-        search,
-        sortByPrice: () =>
-            setSortDirection(sortDirection === "asc" ? "desc" : "asc"),
-        applyResultFilters: setResultFilters,
-        clearResultFilters: () => setResultFilters({}),
+        canLoadMore: request.nextPage !== null,
+        loadingMore: request.loadingMore,
+        loadMoreFailed: request.loadMoreFailed,
+        loadMore: request.loadMore,
+        sort,
+        reset: () => {
+            request.reset();
+            setSearchedName("");
+            setExactNameOnly(true);
+            applyRanges({});
+            setSort(CHEAPEST_FIRST);
+        },
+        search: (itemName, category, filters = {}, nextRanges = {}) => {
+            setSearchedName(itemName.trim());
+            applyRanges(nextRanges);
+            setSort(CHEAPEST_FIRST);
+            return request.search(itemName, category, filters);
+        },
+        sortBy: key =>
+            setSort(current => ({
+                key,
+                direction:
+                    current.key === key && current.direction === "asc"
+                        ? "desc"
+                        : "asc",
+            })),
+        setExactNameOnly,
+        applyRanges,
     };
 }
