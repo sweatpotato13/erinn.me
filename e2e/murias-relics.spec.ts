@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import reference from "../src/data/murias-reference.json";
+import { expectToolInNavigation } from "./site-navigation";
 
 const path = "/tools/murias-relics";
 const snapshot = {
@@ -133,20 +134,5 @@ test("home and desktop/mobile menu expose canonical tool route", async ({
         "href",
         `https://erinn.me${path}`
     );
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        await expect(
-            page.getByRole("dialog").getByRole("link", {
-                name: "무리아스의 유물 가격",
-                exact: true,
-            })
-        ).toBeVisible();
-    } else {
-        const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
-        await nav.locator("summary").filter({ hasText: "아이템 비교" }).click();
-        await expect(
-            nav.getByRole("link", { name: "무리아스의 유물 가격", exact: true })
-        ).toBeVisible();
-    }
+    await expectToolInNavigation(page, "아이템 비교", "무리아스의 유물 가격");
 });

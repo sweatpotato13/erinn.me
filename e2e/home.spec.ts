@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import auctionCatalog from "../src/data/auction-item-catalog.json";
+import { expectClearOfNavigation } from "./site-navigation";
 
 const publicPages = [
     {
@@ -350,9 +351,14 @@ test.describe("Homepage Tests", () => {
         }
     });
 
-    test("Navigation works correctly", async ({ page }) => {
+    test("Navigation works correctly", async ({ page, browserName }) => {
         await page.goto("/");
 
+        // WebKit follows the platform convention: Option-Tab includes links.
+        await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+        await expect(
+            page.getByRole("link", { name: "본문으로 건너뛰기" })
+        ).toBeFocused();
         await expect(page.locator("header")).toBeVisible();
         for (const path of ["/auction", "/calculator", "/npc-shop", "/horn"]) {
             await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
@@ -360,28 +366,52 @@ test.describe("Homepage Tests", () => {
         await expect(page.locator('main a[href="/contact"]')).toHaveCount(0);
         await expect(page.locator('footer a[href="/contact"]')).toBeVisible();
 
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page
-            .getByRole("button", { name: "전체 메뉴", exact: true })
-            .click();
-        const menu = page.getByRole("dialog", { name: "전체 메뉴" });
-        await expect(page.locator('a[href="/dungeon"]')).toHaveCount(0);
-        await expect(page.locator('a[href="/crafting"]')).toHaveCount(0);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const sidebar = page.getByRole("navigation", { name: "카테고리 탐색" });
         for (const path of [
             "/auction",
-            "/calculator",
-            "/npc-shop",
-            "/horn",
             "/simulators/reforge",
-            "/simulators/ogham",
-        ]) {
-            await expect(menu.locator(`a[href="${path}"]`)).toBeVisible();
-        }
-        await menu.getByRole("button", { name: "메뉴 닫기" }).click();
+            "/tools/totems",
+            "/tools/crafting",
+            "/contact",
+        ])
+            await expect(sidebar.locator(`a[href="${path}"]`)).toBeVisible();
+        await expect(
+            page.getByRole("navigation", { name: "분류 메뉴" })
+        ).toBeHidden();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(sidebar).toBeHidden();
+        await page
+            .getByRole("navigation", { name: "분류 메뉴" })
+            .getByRole("button", { name: "강화 시뮬레이터", exact: true })
+            .click();
+        const sheet = page.getByRole("dialog", { name: "강화 시뮬레이터" });
+        await expect(page.locator('a[href="/dungeon"]')).toHaveCount(0);
+        await expect(page.locator('a[href="/crafting"]')).toHaveCount(0);
+        for (const path of ["/simulators/reforge", "/simulators/ogham"])
+            await expect(sheet.locator(`a[href="${path}"]`)).toBeVisible();
+        await expect(sheet.locator('a[href="/auction"]')).toHaveCount(0);
+        await sheet.getByRole("button", { name: "메뉴 닫기" }).click();
+        await expect(sheet).toBeHidden();
 
         await page.locator('main a[href="/auction"]').click();
         await expect(page).toHaveURL(/auction/);
         await expect(page.locator('main a[href="/calculator"]')).toHaveCount(0);
+    });
+
+    test("bottom bars stay above the mobile tab bar", async ({ page }) => {
+        // Short enough that the auction bar sticks even without listings.
+        await page.setViewportSize({ width: 390, height: 560 });
+        for (const [path, bar] of [
+            ["/auction", page.locator("main footer")],
+            ["/tools/barter", page.locator('a[href="#barter-shopping"]')],
+        ] as const) {
+            await test.step(path, async () => {
+                await page.goto(path);
+                await expectClearOfNavigation(page, bar);
+            });
+        }
     });
 
     for (const path of ["/dungeon", "/crafting", "/changelog"]) {
