@@ -92,7 +92,10 @@ export default function RootLayout({
                     본문으로 건너뛰기
                 </a>
                 <SiteNavigation />
-                <main id="main-content" className="min-h-screen">
+                <main
+                    id="main-content"
+                    className="min-h-screen scroll-mt-[calc(4rem+env(safe-area-inset-top))]"
+                >
                     <Providers>{children}</Providers>
                 </main>
                 <Footer />

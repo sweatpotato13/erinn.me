@@ -354,11 +354,25 @@ test.describe("Homepage Tests", () => {
     test("Navigation works correctly", async ({ page, browserName }) => {
         await page.goto("/");
 
+        // Start scrolled down so the jump is observable.
+        await page.evaluate(() => window.scrollTo(0, 400));
         // WebKit follows the platform convention: Option-Tab includes links.
         await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
         await expect(
             page.getByRole("link", { name: "본문으로 건너뛰기" })
         ).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(/#main-content$/);
+        // The main content starts right below the fixed header, not under it.
+        await expect
+            .poll(async () => {
+                const header = (await page.locator("header").boundingBox())!;
+                const main = (await page
+                    .locator("#main-content")
+                    .boundingBox())!;
+                return Math.abs(main.y - (header.y + header.height));
+            })
+            .toBeLessThanOrEqual(1);
         await expect(page.locator("header")).toBeVisible();
         for (const path of ["/auction", "/calculator", "/npc-shop", "/horn"]) {
             await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
