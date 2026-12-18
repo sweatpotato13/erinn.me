@@ -21,7 +21,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <QueryClientProvider client={queryClient}>
             {children}
             {process.env.NODE_ENV === "development" && (
-                <ReactQueryDevtools initialIsOpen={false} />
+                // Bottom corners belong to the mobile tab bar.
+                <ReactQueryDevtools
+                    initialIsOpen={false}
+                    buttonPosition="top-right"
+                />
             )}
         </QueryClientProvider>
     );

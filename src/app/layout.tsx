@@ -7,7 +7,7 @@ import type { Metadata, Viewport } from "next/types";
 import Footer from "@/components/footer";
 import { Providers } from "@/components/providers";
 import PWARegistration from "@/components/pwa-registration";
-import Topbar from "@/components/topbar";
+import SiteNavigation from "@/components/site-navigation";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/feature-links";
 
 export const viewport: Viewport = {
@@ -84,9 +84,15 @@ export default function RootLayout({
                     content="width=device-width, initial-scale=1, viewport-fit=cover"
                 />
             </head>
-            <body className="pt-[calc(4rem+env(safe-area-inset-top))] font-custom">
-                <Topbar />
-                <main className="min-h-screen">
+            <body className="pt-[calc(4rem+env(safe-area-inset-top))] pb-(--app-bottom-nav) pl-(--app-sidebar) font-custom">
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-lg focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
+                >
+                    본문으로 건너뛰기
+                </a>
+                <SiteNavigation />
+                <main id="main-content" className="min-h-screen">
                     <Providers>{children}</Providers>
                 </main>
                 <Footer />
