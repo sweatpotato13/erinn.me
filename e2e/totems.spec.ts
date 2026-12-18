@@ -2,6 +2,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 import data from "../src/data/totem-reference.json";
 import fixtures from "../src/lib/__tests__/fixtures/totem-listings.json";
+import {
+    expectClearOfNavigation,
+    expectToolInNavigation,
+} from "./site-navigation";
 
 const path = "/tools/totems";
 const storageKey = "erinn-totems-v1";
@@ -144,26 +148,7 @@ test("home and shared desktop/mobile menu reach the released page", async ({
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "마비노기 토템 옵션 비교·매물 평가"
     );
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        await expect(
-            page
-                .getByRole("dialog")
-                .getByRole("link", { name: "토템 비교", exact: true })
-        ).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeFocused();
-    } else {
-        const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
-        const group = nav.getByText("아이템 비교", { exact: true });
-        await group.click();
-        await expect(
-            nav.getByRole("link", { name: "토템 비교", exact: true })
-        ).toBeVisible();
-        await group.press("Escape");
-        await expect(group).toBeFocused();
-    }
+    await expectToolInNavigation(page, "아이템 비교", "토템 비교");
 });
 
 test("explicit 500-row partial observation connects rolls, quantity and local filters", async ({
@@ -205,6 +190,10 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
         .nth(1)
         .getByRole("checkbox")
         .check();
+    await expectClearOfNavigation(
+        page,
+        page.getByRole("link", { name: /후보 비교 보기/ }).locator("..")
+    );
     await page.getByRole("link", { name: /후보 비교 보기/ }).press("Enter");
     await expect(
         comparison(page).getByRole("heading", { level: 2 })

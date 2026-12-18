@@ -43,7 +43,7 @@ export const styles = {
     comparison: "grid gap-4 lg:grid-cols-2",
     catalog: "lg:max-h-[780px] lg:overflow-y-auto lg:p-[3px]",
     installedGrid: "grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2",
-    toast: "z-100 bottom-[calc(80px+env(safe-area-inset-bottom))] max-w-[min(440px,100vw)] whitespace-normal [&>div]:bg-base-100 [&>div]:text-primary [&>div]:border [&>div]:border-base-300",
+    toast: "z-100 bottom-[calc(80px+var(--app-bottom-nav))] max-w-[min(440px,100vw)] whitespace-normal [&>div]:bg-base-100 [&>div]:text-primary [&>div]:border [&>div]:border-base-300",
 };
 
 export function Icon({ item }: { item: Miniature }): ReactElement {

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import data from "../src/data/miniature-reference.json";
+import { expectToolInNavigation } from "./site-navigation";
 
 const path = "/tools/miniatures";
 const key = "erinn-miniatures-v1";
@@ -72,29 +73,7 @@ test("home and menu navigation", async ({ page }) => {
         .getByRole("link", { name: /미니어처 비교/ })
         .click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        await expect(
-            page
-                .getByRole("dialog")
-                .getByRole("link", { name: "미니어처 비교" })
-        ).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeFocused();
-    } else {
-        const group = page
-            .getByRole("navigation", { name: "카테고리 탐색" })
-            .getByText("아이템 비교", { exact: true });
-        await group.click();
-        await expect(
-            page
-                .getByRole("navigation", { name: "카테고리 탐색" })
-                .getByRole("link", { name: "미니어처 비교" })
-        ).toBeVisible();
-        await group.press("Escape");
-        await expect(group).toBeFocused();
-    }
+    await expectToolInNavigation(page, "아이템 비교", "미니어처 비교");
 });
 
 test("installed collection survives comparison and reload", async ({

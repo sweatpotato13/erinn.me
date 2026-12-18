@@ -410,33 +410,33 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(settings);
     await expect(page.getByTestId("target-probability")).toBeVisible();
-    const trigger = page.getByRole("button", {
-        name: "전체 메뉴",
-        exact: true,
-    });
-    await trigger.click();
-    const menu = page.getByRole("dialog", { name: "전체 메뉴" });
+    const tab = page
+        .getByRole("navigation", { name: "분류 메뉴" })
+        .getByRole("button", { name: "강화 시뮬레이터", exact: true });
+    await expect(tab).toHaveAttribute("aria-current", "true");
+    await tab.click();
+    const menu = page.getByRole("dialog", { name: "강화 시뮬레이터" });
     await expect(menu).toBeVisible();
     await expect(
         menu.getByRole("link", { name: "세공 시뮬레이터", exact: true })
     ).toHaveAttribute("aria-current", "page");
-    for (const path of ["/auction", "/horn", "/npc-shop", "/calculator", base])
+    for (const path of ["/simulators/ogham", "/simulators/echostone", base])
         await expect(menu.locator(`a[href="${path}"]`)).toBeVisible();
     await menu.getByRole("button", { name: "메뉴 닫기" }).focus();
     // WebKit follows the platform convention: Option-Tab includes links.
     await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
-    await expect(
-        menu.getByRole("link", { name: "경매장", exact: true })
-    ).toBeFocused();
+    const first = menu.getByRole("link", {
+        name: "오검 효과 재설정 시뮬레이터",
+        exact: true,
+    });
+    await expect(first).toBeFocused();
     await page
         .getByLabel("장비 이름 검색")
         .evaluate(el => (el as HTMLElement).focus());
-    await expect(
-        menu.getByRole("link", { name: "경매장", exact: true })
-    ).toBeFocused();
+    await expect(first).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(menu).not.toBeVisible();
-    await expect(trigger).toBeFocused();
+    await expect(tab).toBeFocused();
     await page.getByLabel("장비 이름 검색").fill("스페셜");
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
     await expect(
@@ -450,15 +450,12 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
     await page.setViewportSize({ width: 1440, height: 900 });
     const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
     await expect(nav).toBeVisible();
-    await nav.locator("summary", { hasText: "강화 시뮬레이터" }).click();
     await expect(
         nav.getByRole("link", { name: "세공 시뮬레이터" })
-    ).toBeVisible();
-    await nav.getByRole("link", { name: "세공 시뮬레이터" }).focus();
-    await page.keyboard.press("Escape");
+    ).toHaveAttribute("aria-current", "page");
     await expect(
-        nav.locator("summary", { hasText: "강화 시뮬레이터" })
-    ).toBeFocused();
+        page.getByRole("navigation", { name: "분류 메뉴" })
+    ).toBeHidden();
     await page.goto("/");
     await expect(
         page
@@ -472,7 +469,7 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
     ).toBeVisible();
 });
 
-test("help navigation is grouped once and desktop menus close outside", async ({
+test("help navigation stays in the sidebar and the footer", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -481,27 +478,22 @@ test("help navigation is grouped once and desktop menus close outside", async ({
     await expect(page.locator('footer a[href="/contact"]')).toHaveCount(1);
     await page.goto(base);
     const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
-    await nav.locator("summary", { hasText: "거래·조회" }).click();
-    await nav.locator("summary", { hasText: "도움" }).click();
-    await expect(nav.locator("details[open]")).toHaveCount(2);
-    await expect(nav.getByRole("link", { name: "문의하기" })).toBeVisible();
-    await page
-        .getByRole("heading", { name: "세공 시뮬레이터", exact: true })
-        .click({ position: { x: 5, y: 5 } });
-    await expect(nav.locator("details[open]")).toHaveCount(0);
-    await nav.locator("summary", { hasText: "도움" }).click();
+    await expect(
+        nav.getByRole("heading", { name: "도움", exact: true })
+    ).toHaveCount(1);
     await nav.getByRole("link", { name: "문의하기" }).click();
     await expect(page).toHaveURL(/\/contact$/);
-    await expect(nav.locator("details[open]")).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "문의하기" })).toHaveAttribute(
+        "aria-current",
+        "page"
+    );
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: "전체 메뉴", exact: true }).click();
-    const menu = page.getByRole("dialog", { name: "전체 메뉴" });
     await expect(
-        menu.getByRole("heading", { name: "도움", exact: true })
-    ).toHaveCount(1);
-    await expect(menu.getByRole("link", { name: "문의하기" })).toHaveCount(1);
-    await menu.getByRole("link", { name: "문의하기" }).click();
-    await expect(menu).not.toBeVisible();
+        page
+            .getByRole("navigation", { name: "분류 메뉴" })
+            .getByRole("button", { name: "도움" })
+    ).toHaveCount(0);
+    await expect(page.locator('footer a[href="/contact"]')).toBeVisible();
 });
 
 test("server HTML, social metadata, real image and base-only sitemap", async ({

@@ -17,6 +17,7 @@ import {
     buildCraftingShare,
     emptyCraftingPlan,
 } from "../src/lib/crafting-state";
+import { expectToolInNavigation } from "./site-navigation";
 
 const material = reference.items.find(item => item.id === 67200)!;
 
@@ -258,17 +259,7 @@ test("released navigation, server context, base canonical and Korean preview", a
     const image = await preview.body();
     expect(image.readUInt32BE(16)).toBe(1200);
     expect(image.readUInt32BE(20)).toBe(630);
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        await expect(
-            page
-                .getByRole("dialog")
-                .getByRole("link", { name: "제작 원가 계산기", exact: true })
-        ).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeFocused();
-    }
+    await expectToolInNavigation(page, "생활·파티 계산", "제작 원가 계산기");
 });
 
 test("shared intermediate settings, keyboard controls and narrow themed layouts", async ({

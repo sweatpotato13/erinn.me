@@ -171,7 +171,7 @@ M(컴포넌트 재배치), L(구조 변경과 테스트 다수 수정)이다.
 | --- | --- | --- | --- | --- | --- | --- |
 | 검색창 | **R1.** 입력을 기존 폼에 연결해 Enter로 검색한다. 처음에는 제안을 선택하지 않은 상태로 두고, 화살표로 고른 뒤 Enter면 그 이름으로 검색한다. 한글 조합 중에는 무시하고 선택 뒤 목록을 다시 열지 않는다. combobox 속성은 `AuctionOptionAutocomplete`와 맞춘다. | P1, P13 | HTML 표준, APG | `auction-controls.tsx`, `use-auction-suggestions.ts` | S | 제안을 `button`으로 찾는 단위 테스트(`page.test.tsx:209`) 수정 |
 | 검색창 | **R2.** 순서를 `아이템명 → 카테고리 → 검색`으로 바꾸고 검색만 `btn-primary`로 둔다. 보이는 레이블을 추가한다. 즐겨찾기·프리셋·공유는 검색창 아래 보조 줄로 내린다. | P12, P24, P26 | WCAG, 후니소프트, 라바뉴 | `page.tsx`, `auction-controls.tsx` | S | 버튼 이름을 유지하면 낮음 |
-| 카테고리 | **R3.** 목록에 `flex-nowrap`을 주어 세로 한 줄로 만들고 바깥 클릭과 Esc로 닫는다. 바깥 클릭 처리는 `src/components/topbar/index.tsx`에 이미 있다. 브라우저에서 스타일만 바꿔 보니 가로 스크롤이 사라졌다(폭 885 → 208px). | P7 | 관찰 | `auction-controls.tsx` | S | 낮음 |
+| 카테고리 | **R3.** 목록에 `flex-nowrap`을 주어 세로 한 줄로 만들고 바깥 클릭과 Esc로 닫는다. 바깥 클릭 처리는 조사 당시 `src/components/topbar/index.tsx`에 있었다(사이드바 내비게이션으로 바뀌며 삭제됨). 브라우저에서 스타일만 바꿔 보니 가로 스크롤이 사라졌다(폭 885 → 208px). | P7 | 관찰 | `auction-controls.tsx` | S | 낮음 |
 | 초기 화면 | **R4.** 검색 전에는 표 대신 시작 안내를 보여준다: 사용법 한 줄, 저장된 즐겨찾기와 프리셋 바로가기, 없으면 검색 예시. | P2, P23 | NN/g 빈 화면 | `auction-results.tsx`, `page.tsx` | S | `page.test.tsx:1391`의 `결과가 없습니다.` 수정 |
 | 0건·오류 | **R5.** 0건이면 ① 비슷한 이름(기존 `/api/suggest`), ② 옵션 조건 해제, ③ 이름 확인을 상황에 맞게 제안한다. 서버 오류는 입력 탓을 하지 않고 `다시 시도`를 둔다. | P15, P18 | NN/g 0건, Nexon 키워드 규칙 | `auction-results.tsx`, `use-auction-search.ts` | S~M | 오류 문구를 고정한 테스트 확인 |
 | 결과 표 | **R6.** 만료를 한국 시간과 남은 시간으로 표시한다. `formatAuctionDateTime`(`src/lib/auction-market.ts:25`)이 이미 KST로 고정되어 있다. 묶음 총액을 추가한다. | P4, P14 | Nexon UTC0, 몽탐정, 후니소프트 | `auction-results.tsx`, `auction-comparison.tsx` | S | 낮음 |

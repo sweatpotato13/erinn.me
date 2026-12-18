@@ -28,7 +28,6 @@ const customJestConfig = {
     '!src/**/*.d.ts',
     '!src/constant/**',
     '!src/data/**',
-    '!src/components/icons/**',
     '!src/**/config.{ts,tsx}',
     '!**/node_modules/**',
   ],
