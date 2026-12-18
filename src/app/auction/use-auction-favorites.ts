@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
     type AuctionUrlSearch,
@@ -236,6 +236,8 @@ function result(action: string, persisted: boolean): FavoriteOperationResult {
 export function useAuctionFavorites() {
     const [favorites, setFavorites] = useState<AuctionFavorite[]>([]);
     const [storageWarning, setStorageWarning] = useState<string | null>(null);
+    // Set when the last save stayed in memory, so storage is older than this list.
+    const unsaved = useRef(false);
 
     useEffect(() => {
         try {
@@ -261,13 +263,39 @@ export function useAuctionFavorites() {
         }
     }, []);
 
+    // Another tab's save replaces this list, so the next save here builds on it.
+    useEffect(() => {
+        const sync = (event: StorageEvent) => {
+            const ours = event.key === FAVORITES_KEY || event.key === null;
+            if (ours && event.storageArea === localStorage)
+                setFavorites(parseStoredFavorites(event.newValue).favorites);
+        };
+        window.addEventListener("storage", sync);
+        return () => window.removeEventListener("storage", sync);
+    }, []);
+
+    // Builds each change on the stored list, which another tab may have saved since.
+    const latest = () => {
+        if (unsaved.current) return favorites;
+        try {
+            const stored = localStorage.getItem(FAVORITES_KEY);
+            return stored === null
+                ? favorites
+                : parseStoredFavorites(stored).favorites;
+        } catch {
+            return favorites;
+        }
+    };
+
     const save = (next: AuctionFavorite[]) => {
         setFavorites(next);
         try {
             localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+            unsaved.current = false;
             setStorageWarning(null);
             return true;
         } catch {
+            unsaved.current = true;
             setStorageWarning(
                 "브라우저 저장소를 사용할 수 없어 변경 사항은 현재 페이지에서만 유지됩니다."
             );
@@ -279,6 +307,7 @@ export function useAuctionFavorites() {
         rawName: string,
         activeSearch: AuctionUrlSearch | null
     ): FavoriteOperationResult => {
+        const favorites = latest();
         if (!activeSearch) {
             return {
                 success: false,
@@ -334,6 +363,7 @@ export function useAuctionFavorites() {
         currentName: string,
         rawName: string
     ): FavoriteOperationResult => {
+        const favorites = latest();
         const { name, error } = validateName(rawName);
         if (error) return { success: false, kind: "error", message: error };
         if (!favorites.some(favorite => favorite.name === currentName)) {
@@ -373,6 +403,7 @@ export function useAuctionFavorites() {
     };
 
     const remove = (name: string): FavoriteOperationResult => {
+        const favorites = latest();
         if (!favorites.some(favorite => favorite.name === name)) {
             return {
                 success: false,

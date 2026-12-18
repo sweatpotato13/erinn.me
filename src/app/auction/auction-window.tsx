@@ -14,6 +14,10 @@ type Props = {
     fallbackFocusId?: string;
 };
 
+// Shared by every open window, so closing one under another keeps the lock.
+let openWindows = 0;
+let unlockedOverflow = "";
+
 /** The auction's dialog window: a fixed title and buttons around a scrolling body. */
 export function AuctionWindow({
     title,
@@ -28,10 +32,12 @@ export function AuctionWindow({
     // The page behind stays put while the window is open.
     useEffect(() => {
         const { style } = document.documentElement;
-        const previous = style.overflow;
-        style.overflow = "hidden";
+        if (openWindows++ === 0) {
+            unlockedOverflow = style.overflow;
+            style.overflow = "hidden";
+        }
         return () => {
-            style.overflow = previous;
+            if (--openWindows === 0) style.overflow = unlockedOverflow;
         };
     }, []);
     // Outside the page, so no sticky bar it opens from can put it under the site header.

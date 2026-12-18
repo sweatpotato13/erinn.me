@@ -230,6 +230,64 @@ describe("auction favorite storage", () => {
         expect(result.current.storageWarning).toContain("현재 페이지");
     });
 
+    it("keeps a favourite another tab saved after this tab loaded", () => {
+        const { result } = renderHook(() => useAuctionFavorites());
+        // Saved elsewhere, before this tab hears about it.
+        localStorage.setItem(
+            FAVORITES_KEY,
+            JSON.stringify([favorite("다른 탭")])
+        );
+
+        act(() => {
+            result.current.add("이 탭", activeSearch);
+        });
+
+        expect(
+            JSON.parse(localStorage.getItem(FAVORITES_KEY)!).map(
+                (saved: AuctionFavorite) => saved.name
+            )
+        ).toEqual(["다른 탭", "이 탭"]);
+    });
+
+    it("keeps unsaved favourites when storage is readable but full", () => {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([favorite("기존")]));
+        jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+            throw new Error("full");
+        });
+        const { result } = renderHook(() => useAuctionFavorites());
+        act(() => {
+            result.current.add("첫째", activeSearch);
+        });
+        act(() => {
+            result.current.add("둘째", activeSearch);
+        });
+
+        expect(result.current.favorites.map(saved => saved.name)).toEqual([
+            "기존",
+            "첫째",
+            "둘째",
+        ]);
+    });
+
+    it("shows the list another tab saved", () => {
+        const { result } = renderHook(() => useAuctionFavorites());
+        const send = (storageArea: Storage) =>
+            act(() => {
+                window.dispatchEvent(
+                    new StorageEvent("storage", {
+                        key: FAVORITES_KEY,
+                        newValue: JSON.stringify([favorite("다른 탭")]),
+                        storageArea,
+                    })
+                );
+            });
+
+        send(sessionStorage);
+        expect(result.current.favorites).toEqual([]);
+        send(localStorage);
+        expect(result.current.favorites).toEqual([favorite("다른 탭")]);
+    });
+
     it("rejects missing and structurally invalid active searches", () => {
         const { result } = renderHook(() => useAuctionFavorites());
 
