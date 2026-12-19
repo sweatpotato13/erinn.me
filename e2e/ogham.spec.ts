@@ -8,7 +8,7 @@ async function configureLockedSession(page: Page) {
     const panel = page.getByRole('region', { name: '오검 효과 재설정', exact: true });
     const next = panel.getByRole('region', { name: '다음 재설정 비용' });
     const totals = panel.getByRole('region', { name: '누적 소모량' });
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('마비노기 오검 효과 재설정 시뮬레이터');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('오검 효과 재설정 시뮬레이터');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://erinn.me/simulators/ogham');
     await panel.getByRole('button', { name: '현재 효과 직접 설정' }).click();
     await panel.getByRole('combobox', { name: '1번 효과', exact: true }).selectOption('10015');
@@ -32,7 +32,7 @@ async function configureLockedSession(page: Page) {
 
 /** Verify reset costs, locked-effect preservation, and cumulative accounting. */
 async function assertResetAccounting(panel: Locator, totals: Locator, lock: Locator, lockedText: string) {
-    const reset = panel.getByRole('button', { name: '재설정', exact: true });
+    const reset = panel.getByRole('button', { name: '효과 재설정', exact: true });
     await reset.click();
     await reset.click();
     await expect(totals).toContainText('재설정 2회');
@@ -54,10 +54,10 @@ async function assertResetAccounting(panel: Locator, totals: Locator, lock: Loca
 /** Exercise both cancellation and confirmation of a session reset. */
 async function clearSession(page: Page, panel: Locator, totals: Locator, lock: Locator) {
     page.once('dialog', dialog => dialog.dismiss());
-    await panel.getByRole('button', { name: '시뮬레이션 초기화' }).click();
+    await panel.getByRole('button', { name: '초기화', exact: true }).click();
     await expect(totals).toContainText('재설정 3회');
     page.once('dialog', dialog => dialog.accept());
-    await panel.getByRole('button', { name: '시뮬레이션 초기화' }).click();
+    await panel.getByRole('button', { name: '초기화', exact: true }).click();
     await expect(totals).toContainText('재설정 0회');
     await expect(lock).toHaveAttribute('aria-pressed', 'false');
     await panel.getByRole('button', { name: '현재 효과 직접 설정' }).click();
@@ -84,12 +84,11 @@ test('configure, lock, reset and clear without network requests', async ({ page 
 
 test('word and grade changes clear only after confirmation, with legal pools and lock limits', async ({ page }) => {
     await page.goto('/simulators/ogham');
-    const word = page.getByRole('combobox', { name: '오검 워드', exact: true });
-    const grade = page.getByRole('combobox', { name: '등급', exact: true });
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
     const totals = page.getByRole('region', { name: '누적 소모량' });
     const general = data.words.find(word => !word.special)!;
-    await word.selectOption(String(general.id));
-    await grade.selectOption('1');
+    await button(general.name).click();
+    await button('엘리트').click();
     await expect(page.getByRole('button', { name: '1번 효과 잠금' })).toBeDisabled();
     await expect(page.getByRole('button', { name: '2번 효과 잠금' })).toHaveCount(0);
     await page.getByRole('button', { name: '현재 효과 직접 설정' }).click();
@@ -98,21 +97,22 @@ test('word and grade changes clear only after confirmation, with legal pools and
     await expect(effect.locator('option[value="10086"]')).toHaveCount(0);
     await effect.selectOption('10015');
     page.once('dialog', dialog => dialog.dismiss());
-    await grade.selectOption('2');
-    await expect(grade).toHaveValue('1');
+    await button('에픽').click();
+    await expect(button('엘리트')).toHaveAttribute('aria-pressed', 'true');
     await expect(effect).toHaveValue('10015');
     page.once('dialog', dialog => dialog.accept());
-    await grade.selectOption('2');
+    await button('에픽').click();
     await expect(page.getByRole('button', { name: '2번 효과 잠금' })).toBeVisible();
-    await page.getByRole('button', { name: '재설정', exact: true }).click();
+    await page.getByRole('button', { name: '효과 재설정', exact: true }).click();
     page.once('dialog', dialog => dialog.dismiss());
-    await word.selectOption('2');
-    await expect(word).toHaveValue(String(general.id));
+    await button('리스').click();
+    await expect(button(general.name)).toHaveAttribute('aria-pressed', 'true');
     await expect(totals).toContainText('재설정 1회');
     page.once('dialog', dialog => dialog.accept());
-    await word.selectOption('2');
-    await expect(grade).toHaveValue('3');
-    await expect(grade.locator('option')).toHaveCount(1);
+    await button('리스').click();
+    await expect(button('마스터')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button('에픽')).toBeDisabled();
+    await expect(button('엘리트')).toBeDisabled();
     await expect(totals).toContainText('재설정 0회');
     await expect(page.getByRole('button', { name: '3번 효과 잠금' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -140,7 +140,7 @@ test('maximum levels highlight the effect and level, and clear below the maximum
         const effect = data.effects.find(effect => effect.values.length === maximum)!;
         await page.getByRole('combobox', { name: '1번 효과', exact: true }).selectOption(String(effect.id));
         await level.selectOption(String(maximum));
-        await expect(summary.last()).toHaveText(`(${maximum}/${maximum} 레벨)`);
+        await expect(summary.last()).toHaveText(`${maximum} / ${maximum} 레벨 최대`);
         for (const line of await summary.all()) await expect(line).toHaveCSS('font-weight', '700');
         const highlightColor = await summary.first().evaluate(element => getComputedStyle(element).color);
         expect(highlightColor).not.toBe(normalColor);
@@ -150,4 +150,23 @@ test('maximum levels highlight the effect and level, and clear below the maximum
         await expect(summary.first()).toHaveCSS('font-weight', '400');
         await expect(summary.first()).toHaveCSS('color', normalColor);
     }
+});
+
+test('filtering and collapsing the word grid keep the active session', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/simulators/ogham');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('1번 효과 잠금').click();
+    await button('효과 재설정').click();
+    await button('일반').click();
+    await expect(button('리스')).toHaveCount(0);
+    await expect(button('우흐')).toBeVisible();
+    await button('오검 워드 목록').click();
+    await expect(button('우흐')).toBeHidden();
+    await expect(page.getByRole('heading', { name: '리스', exact: true })).toBeVisible();
+    await button('오검 워드 목록').click();
+    await button('특수').click();
+    await expect(button('리스')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button('1번 효과 잠금')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('region', { name: '누적 소모량' })).toContainText('재설정 1회');
 });

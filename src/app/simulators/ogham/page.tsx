@@ -35,16 +35,5 @@ export const metadata: Metadata = {
 
 /** Render the canonical Ogham reset simulator page. */
 export default function OghamPage() {
-    return (
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-            <h1 className="text-2xl font-bold break-keep text-slate-900 sm:text-3xl">
-                {title}
-            </h1>
-            <p className="mt-3 mb-6 text-slate-600">
-                간직할 효과는 잠그고, 나머지 효과를 다시 뽑아 보세요. 현재 효과
-                직접 설정은 무료입니다.
-            </p>
-            <OghamSimulator />
-        </div>
-    );
+    return <OghamSimulator />;
 }
