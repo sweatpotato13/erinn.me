@@ -192,6 +192,25 @@ describe("HornPage", () => {
         }
     });
 
+    it("filters by sender and content together and clears filters", async () => {
+        const user = userEvent.setup();
+        global.fetch = jest
+            .fn()
+            .mockResolvedValue(
+                hornResponse([
+                    message("앨리스", "거래 메시지"),
+                    message("밥", "거래 안내"),
+                ])
+            );
+        render(<HornPage />);
+        await user.click(await screen.findByRole("button", { name: "앨리스" }));
+        await user.type(screen.getByPlaceholderText("메시지 검색"), "거래");
+        expect(screen.getByText("1건")).toBeVisible();
+        expect(screen.getByText("거래", { selector: "mark" })).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "초기화" }));
+        expect(screen.getByText("2건")).toBeVisible();
+    });
+
     it("restores preferences before loading and keeps filters working", async () => {
         const user = userEvent.setup();
         localStorage.setItem(
@@ -221,15 +240,27 @@ describe("HornPage", () => {
                         : false
                 )
         ).toBe(true);
-        await user.type(screen.getByPlaceholderText("닉네임"), "앨리스");
-        expect(screen.getByText("거래 메시지")).toBeVisible();
+        await user.type(screen.getByPlaceholderText("캐릭터명"), "앨리스");
+        expect(
+            screen.getByText(
+                (_, element) =>
+                    element?.tagName === "P" &&
+                    element.textContent === "거래 메시지"
+            )
+        ).toBeVisible();
         expect(screen.queryByText("다른 내용")).not.toBeInTheDocument();
-        await user.clear(screen.getByPlaceholderText("닉네임"));
-        await user.type(screen.getByPlaceholderText("키워드"), "다른");
-        expect(screen.getByText("다른 내용")).toBeVisible();
+        await user.clear(screen.getByPlaceholderText("캐릭터명"));
+        await user.type(screen.getByPlaceholderText("메시지 검색"), "다른");
+        expect(
+            screen.getByText(
+                (_, element) =>
+                    element?.tagName === "P" &&
+                    element.textContent === "다른 내용"
+            )
+        ).toBeVisible();
         expect(screen.queryByText("거래 메시지")).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         expect(screen.getByText("거래", { exact: true })).toBeVisible();
         expect(
             screen.getByRole("checkbox", { name: "소리 알림 사용" })
@@ -244,7 +275,7 @@ describe("HornPage", () => {
 
         await user.click(screen.getByRole("button", { name: "류트" }));
         await user.click(screen.getByText("울프", { selector: "button" }));
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         await user.type(screen.getByPlaceholderText("알림 키워드"), "거래");
         await user.click(screen.getByRole("button", { name: "추가" }));
         await user.click(
@@ -272,7 +303,7 @@ describe("HornPage", () => {
             .mockResolvedValue(hornResponse([message("초기", "메시지")]));
         render(<HornPage />);
         expect(await screen.findByText("메시지")).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         const dialog = screen.getByRole("dialog", {
             name: "알림 키워드 목록",
         });
@@ -296,7 +327,7 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.type(screen.getByPlaceholderText("닉네임"), "a");
+        await user.type(screen.getByPlaceholderText("캐릭터명"), "a");
         expect(fetch).toHaveBeenCalledTimes(1);
 
         await act(async () => {
@@ -361,11 +392,11 @@ describe("HornPage", () => {
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
         expect(mockPlay).not.toHaveBeenCalled();
 
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         await user.click(
             screen.getByRole("checkbox", { name: "소리 알림 사용" })
         );
-        await user.click(screen.getByRole("button", { name: "검색" }));
+        await user.click(screen.getByRole("button", { name: "새로고침" }));
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
         expect(mockPlay).not.toHaveBeenCalled();
     });
@@ -380,7 +411,7 @@ describe("HornPage", () => {
         expect(await screen.findByText("메시지")).toBeVisible();
         expect(requestPermission).not.toHaveBeenCalled();
 
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         expect(requestPermission).not.toHaveBeenCalled();
         expect(
             screen.getByText("브라우저 알림 권한을 아직 요청하지 않았습니다.")
@@ -412,7 +443,7 @@ describe("HornPage", () => {
             .mockResolvedValue(hornResponse([message("초기", "메시지")]));
         render(<HornPage />);
         expect(await screen.findByText("메시지")).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
 
         await user.click(
             screen.getByRole("button", { name: "브라우저 알림 켜기" })
@@ -440,7 +471,7 @@ describe("HornPage", () => {
             .mockResolvedValue(hornResponse([message("초기", "메시지")]));
         render(<HornPage />);
         expect(await screen.findByText("메시지")).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
 
         await user.click(
             screen.getByRole("button", { name: "브라우저 알림 켜기" })
@@ -481,14 +512,14 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.click(screen.getByRole("button", { name: "검색" }));
+        await user.click(screen.getByRole("button", { name: "새로고침" }));
         await waitFor(() => expect(instances).toHaveLength(1));
         expect(instances[0]).toMatchObject({
             title: "울프 · 신규",
             options: { body: "거래 메시지" },
         });
         expect(mockPlay).not.toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: "검색" }));
+        await user.click(screen.getByRole("button", { name: "새로고침" }));
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
         expect(instances).toHaveLength(1);
 
@@ -517,7 +548,7 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.click(screen.getByRole("button", { name: "검색" }));
+        await user.click(screen.getByRole("button", { name: "새로고침" }));
         await waitFor(() => expect(mockPlay).toHaveBeenCalledTimes(1));
         expect(instances).toHaveLength(0);
     });
@@ -539,9 +570,11 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.click(screen.getByRole("button", { name: "검색" }));
-        expect(await screen.findByRole("cell", { name: "거래" })).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: "새로고침" }));
+        expect(
+            await screen.findByText("거래", { selector: "mark" })
+        ).toBeVisible();
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         expect(screen.getByRole("alert")).toHaveTextContent(
             "브라우저에서 시스템 알림을 표시하지 못했습니다."
         );
@@ -559,7 +592,7 @@ describe("HornPage", () => {
         global.fetch = jest.fn().mockResolvedValue(hornResponse([]));
         const view = render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalled());
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         await user.click(
             screen.getByRole("button", { name: "브라우저 알림 켜기" })
         );
@@ -575,7 +608,7 @@ describe("HornPage", () => {
         view.unmount();
         Reflect.deleteProperty(globalThis, "Notification");
         render(<HornPage />);
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         expect(
             screen.getByText(
                 "이 브라우저에서는 브라우저 알림을 사용할 수 없습니다."
@@ -669,7 +702,7 @@ describe("HornPage", () => {
 
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalled());
-        await user.click(screen.getByRole("button", { name: "알림" }));
+        await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         await user.type(screen.getByPlaceholderText("알림 키워드"), "거래");
         await user.click(screen.getByRole("button", { name: "추가" }));
 

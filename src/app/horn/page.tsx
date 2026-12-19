@@ -1,5 +1,6 @@
 "use client";
 
+import { Bell, Megaphone, RefreshCw, Search, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { HORN_SERVERS } from "@/app/horn/horn-preferences";
@@ -93,90 +94,6 @@ function BrowserNotificationControls({ horn }: HornControllerProps) {
     );
 }
 
-function ServerSelector({ horn }: HornControllerProps) {
-    return (
-        <div className="dropdown">
-            <div
-                tabIndex={0}
-                role="button"
-                className="btn m-1 whitespace-nowrap"
-            >
-                {horn.selectedServer}
-            </div>
-            <ul
-                tabIndex={0}
-                role="menu"
-                className="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow"
-            >
-                {HORN_SERVERS.map(server => (
-                    <li key={server}>
-                        <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => horn.selectServer(server)}
-                        >
-                            {server}
-                        </button>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-}
-
-function SearchFields({ horn }: HornControllerProps) {
-    return (
-        <div className="flex items-center gap-2">
-            <ServerSelector horn={horn} />
-            <input
-                className="input input-bordered w-full sm:w-48"
-                placeholder="닉네임"
-                value={horn.searchNickname}
-                onChange={event => horn.setSearchNickname(event.target.value)}
-            />
-            <input
-                className="input input-bordered w-full sm:w-48"
-                placeholder="키워드"
-                value={horn.searchTerm}
-                onChange={event => horn.setSearchTerm(event.target.value)}
-            />
-        </div>
-    );
-}
-
-function SearchActions({ horn }: HornControllerProps) {
-    return (
-        <div className="flex items-center justify-end gap-2 sm:ml-auto">
-            <button
-                className="btn btn-outline"
-                onClick={() => void horn.fetchMessages()}
-            >
-                검색
-            </button>
-            <div
-                className="tooltip tooltip-left"
-                data-tip="알림 키워드와 소리·브라우저 알림을 설정합니다."
-            >
-                <button
-                    className="btn btn-outline"
-                    onClick={() => horn.setShowAlertSettings(true)}
-                >
-                    알림
-                </button>
-            </div>
-        </div>
-    );
-}
-
-function HornSearchControls({ horn }: HornControllerProps) {
-    return (
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:gap-0">
-            <SearchFields horn={horn} />
-            <SearchActions horn={horn} />
-        </div>
-    );
-}
-
 function KeywordEditor({ horn }: HornControllerProps) {
     return (
         <div className="mb-3 flex items-center">
@@ -224,7 +141,7 @@ function AlertSettingsPanel({ horn }: HornControllerProps) {
     return (
         <dialog
             ref={dialogRef}
-            className="m-auto max-h-[80vh] w-80 overflow-y-auto rounded-lg border bg-white p-4 shadow-lg backdrop:bg-black/20"
+            className="m-auto max-h-[80vh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-lg backdrop:bg-black/20"
             aria-labelledby="horn-alert-settings-title"
             onCancel={() => horn.setShowAlertSettings(false)}
             onClose={() => horn.setShowAlertSettings(false)}
@@ -263,79 +180,186 @@ function AlertSettingsPanel({ horn }: HornControllerProps) {
     );
 }
 
-function MessageRows({
-    loading,
-    messages,
-}: {
-    loading: boolean;
-    messages: HornMessage[];
-}) {
-    if (loading)
-        return (
-            <tr>
-                <td colSpan={3} className="text-center">
-                    로딩 중...
-                </td>
-            </tr>
-        );
-    if (messages.length === 0)
-        return (
-            <tr>
-                <td colSpan={3} className="text-center">
-                    메시지가 없습니다.
-                </td>
-            </tr>
-        );
-    return messages.map((message, index) => (
-        <tr key={index}>
-            <td className="p-2">{message.character_name}</td>
-            <td className="p-2">{message.message}</td>
-            <td className="p-2">
-                {new Date(message.date_send).toLocaleString("ko-KR", {
-                    timeZone: "Asia/Seoul",
-                })}
-            </td>
-        </tr>
-    ));
-}
-
-function HornMessageTable({ horn }: HornControllerProps) {
+const clock = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+});
+function Sender({ m, horn }: { m: HornMessage } & HornControllerProps) {
     return (
-        <div className="max-h-[400px] overflow-auto">
-            <table className="table w-full">
-                <thead>
-                    <tr>
-                        <th className="text-left">캐릭터 이름</th>
-                        <th className="text-left">메시지</th>
-                        <th className="text-left">날짜</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <MessageRows
-                        loading={horn.loading}
-                        messages={horn.messages}
-                    />
-                </tbody>
-            </table>
-        </div>
+        <button
+            className="break-all text-left font-bold hover:underline"
+            title="이 캐릭터의 글만 보기"
+            onClick={() => horn.setSearchNickname(m.character_name)}
+        >
+            {m.character_name}
+        </button>
+    );
+}
+function Time({ m }: { m: HornMessage }) {
+    const date = new Date(m.date_send);
+    return (
+        <time
+            className="text-xs text-slate-500 tabular-nums"
+            dateTime={m.date_send}
+            title={date.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
+            aria-label={date.toLocaleString("ko-KR", {
+                timeZone: "Asia/Seoul",
+            })}
+        >
+            {clock.format(date)}
+        </time>
+    );
+}
+function Body({ m, horn }: { m: HornMessage } & HornControllerProps) {
+    const word =
+        horn.searchTerm || horn.alertKeywords.find(w => m.message.includes(w));
+    return (
+        <p className="min-w-0 break-all leading-relaxed">
+            {word
+                ? m.message.split(word).map((part, i) => (
+                      <span key={i}>
+                          {i > 0 && (
+                              <mark className="rounded bg-amber-200">
+                                  {word}
+                              </mark>
+                          )}
+                          {part}
+                      </span>
+                  ))
+                : m.message}
+        </p>
     );
 }
 
 function HornView({ horn }: HornControllerProps) {
+    function clear() {
+        horn.setSearchTerm("");
+        horn.setSearchNickname("");
+    }
     return (
-        <div className="flex h-[70vh] flex-col items-center justify-start p-6">
-            <div className="w-full max-w-4xl rounded-lg p-6 shadow-lg">
-                <h1 className="text-2xl font-bold">마비노기 뿔피리 조회</h1>
-                <p className="mt-2 mb-6 text-base-content/70">
-                    서버별 뿔피리 내역을 닉네임과 내용으로 검색하고, 원하면
-                    저장한 키워드의 새 메시지 알림을 설정하세요.
-                </p>
-                <h2 className="mb-4 text-xl font-bold">메시지 목록</h2>
-                <HornSearchControls horn={horn} />
-                {horn.error && <p className="text-red-500">{horn.error}</p>}
-                <AlertSettingsPanel horn={horn} />
-                <HornMessageTable horn={horn} />
+        <div className="mx-auto max-w-6xl px-4 pt-6 pb-28 text-slate-800 sm:px-8">
+            <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
+                    <Megaphone className="text-teal-700" />
+                    뿔피리
+                </h1>
+                <button
+                    className="btn rounded-xl bg-white"
+                    onClick={() => horn.setShowAlertSettings(true)}
+                >
+                    <Bell size={16} />
+                    알림 설정 · {horn.alertKeywords.length}
+                </button>
+            </header>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+                    {HORN_SERVERS.map(server => (
+                        <button
+                            key={server}
+                            aria-pressed={server === horn.selectedServer}
+                            className="btn btn-sm rounded-lg border-0 bg-transparent shadow-none aria-pressed:bg-white aria-pressed:shadow-sm"
+                            onClick={() => {
+                                if (server !== horn.selectedServer)
+                                    horn.selectServer(server);
+                            }}
+                        >
+                            {server}
+                        </button>
+                    ))}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <span className="size-2 rounded-full bg-teal-500" />
+                    1분마다 갱신
+                    <button
+                        className="btn btn-ghost btn-sm"
+                        disabled={horn.loading}
+                        onClick={() => void horn.fetchMessages()}
+                    >
+                        <RefreshCw
+                            size={14}
+                            className={horn.loading ? "animate-spin" : ""}
+                        />
+                        새로고침
+                    </button>
+                </div>
             </div>
+            <h2 className="sr-only">메시지 목록</h2>
+            <div className="flex flex-wrap gap-2">
+                <label className="input min-w-0 flex-[2_1_150px] rounded-xl bg-white">
+                    <Search size={17} />
+                    <input
+                        type="search"
+                        placeholder="메시지 검색"
+                        aria-label="메시지 검색"
+                        value={horn.searchTerm}
+                        onChange={e => horn.setSearchTerm(e.target.value)}
+                    />
+                </label>
+                <label className="input min-w-0 flex-[1_1_110px] rounded-xl bg-white">
+                    <UserRound size={16} />
+                    <input
+                        type="search"
+                        placeholder="캐릭터명"
+                        aria-label="캐릭터명"
+                        value={horn.searchNickname}
+                        onChange={e => horn.setSearchNickname(e.target.value)}
+                    />
+                </label>
+                {(horn.searchTerm || horn.searchNickname) && (
+                    <button className="btn rounded-xl" onClick={clear}>
+                        초기화
+                    </button>
+                )}
+            </div>
+            {horn.error && (
+                <p role="alert" className="p-6 text-red-700">
+                    {horn.error}
+                </p>
+            )}
+            <div className="py-3 text-sm text-slate-500" role="status">
+                <b className="text-slate-900">{horn.messages.length}건</b> /
+                전체 {horn.messagesData.length}건 · 한국 시간
+            </div>
+            {!horn.messages.length && (
+                <div className="py-12 text-center">
+                    {horn.loading ? (
+                        "불러오는 중…"
+                    ) : (
+                        <>
+                            조건에 맞는 글이 없습니다.{" "}
+                            <button className="btn btn-sm" onClick={clear}>
+                                전체 보기
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
+            <div
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white text-sm"
+                aria-busy={horn.loading}
+            >
+                <div
+                    aria-hidden="true"
+                    className="hidden grid-cols-[64px_140px_1fr] gap-3 bg-slate-100 px-4 py-2 text-xs text-slate-600 sm:grid"
+                >
+                    <span>시각</span>
+                    <span>캐릭터</span>
+                    <span>메시지</span>
+                </div>
+                {horn.messages.map((m, i) => (
+                    <article
+                        key={i}
+                        className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 border-t border-slate-100 px-4 py-2 hover:bg-teal-50 max-sm:[&>p]:col-span-2 sm:grid-cols-[64px_140px_1fr]"
+                    >
+                        <Time m={m} />
+                        <Sender m={m} horn={horn} />
+                        <Body m={m} horn={horn} />
+                    </article>
+                ))}
+            </div>
+            <AlertSettingsPanel horn={horn} />
         </div>
     );
 }
