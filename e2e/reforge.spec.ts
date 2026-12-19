@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { version } from "../src/data/reforge-reference.json";
 
 const base = "/simulators/reforge";
-const title = "마비노기 세공 시뮬레이터·확률·비용 계산기";
+const title = "마비노기 세공 시뮬레이터";
 const settings = `${base}?v=${version}&e=40878&t=1&goals=1:7&mode=and&cap=1000`;
 
 test.beforeEach(async ({ page }) => {
@@ -111,13 +111,13 @@ test("tool buttons run the chosen count, preserve tool totals and stop on target
     await expect(
         page.getByRole("status").filter({ hasText: "목표 달성" })
     ).toBeVisible();
-    await expect(page.getByTestId("target-probability")).toBeVisible();
+    await expect(page.getByTestId("target-probability")).toHaveCount(0);
     await page
         .getByLabel("자동 멈춤 옵션 2", { exact: true })
         .selectOption("15");
     await page.getByLabel("자동 멈춤 조건", { exact: true }).selectOption("or");
     await expect(page.getByTestId("session-attempts")).toHaveText("7회");
-    await page.getByLabel("확률 기준 도구").selectOption("6");
+    await expect(page.getByLabel("확률 기준 도구")).toHaveCount(0);
     await expect(page.getByTestId("session-attempts")).toHaveText("7회");
     await page
         .getByRole("button", { name: "횟수 초기화", exact: true })
@@ -301,7 +301,10 @@ test("reload refreshes automatic prices and preserves manual prices from both to
     const fine = page.getByLabel("영롱한 세공 도구 1회 가격 (Gold)", {
         exact: true,
     });
-    const selector = page.getByLabel("확률 기준 도구");
+    const useFine = page.getByRole("button", {
+        name: "영롱한 세공 도구 사용",
+        exact: true,
+    });
     await expect(regular).toHaveValue("100");
     await page
         .getByRole("button", { name: "정교한 세공 도구 사용", exact: true })
@@ -311,14 +314,16 @@ test("reload refreshes automatic prices and preserves manual prices from both to
     minPrice = 200;
     await page.reload();
     await expect(regular).toHaveValue("200");
-    await selector.selectOption("4");
+    await useFine.click();
     expect(new URL(page.url()).searchParams.has("price")).toBe(false);
     minPrice = 300;
     await page.reload();
     await expect(fine).toHaveValue("300");
     await fine.fill("0");
-    await selector.selectOption("1");
-    await selector.selectOption("4");
+    await page
+        .getByRole("button", { name: "정교한 세공 도구 사용", exact: true })
+        .click();
+    await useFine.click();
     expect(new URL(page.url()).searchParams.get("price")).toBe("0");
     minPrice = 400;
     await page.reload();
@@ -339,7 +344,7 @@ test("runs stay cancellable and invalid settings cannot execute", async ({
     page,
 }) => {
     await page.goto(settings.replace("goals=1:7", "goals=1:25") + "&price=0");
-    await expect(page.getByTestId("target-probability")).toBeVisible();
+    await expect(page.getByTestId("target-probability")).toHaveCount(0);
     await page.evaluate(() => {
         Math.random = () => 0;
     });
@@ -409,7 +414,7 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(settings);
-    await expect(page.getByTestId("target-probability")).toBeVisible();
+    await expect(page.getByTestId("target-probability")).toHaveCount(0);
     const tab = page
         .getByRole("navigation", { name: "분류 메뉴" })
         .getByRole("button", { name: "강화 시뮬레이터", exact: true });
@@ -536,10 +541,7 @@ test("large Gold assumptions stay approximate while session spending stays exact
     await page.goto(settings + "&price=9007199254740993");
     await expect(
         page.getByRole("heading", { name: "이론 확률과 비용" })
-    ).toBeVisible();
-    await expect(
-        page.locator("dl").filter({ hasText: "기대 비용" })
-    ).toContainText(/약 .*e\+/);
+    ).toHaveCount(0);
     await page.getByLabel("반복 횟수", { exact: true }).fill("1");
     await page
         .getByRole("button", { name: "정교한 세공 도구 사용", exact: true })
@@ -553,4 +555,24 @@ test("large Gold assumptions stay approximate while session spending stays exact
             .locator("option")
             .last()
     ).toHaveAttribute("value", "25");
+});
+
+test("equipment autocomplete supports keyboard selection and dismissal", async ({
+    page,
+}) => {
+    await page.goto(base);
+    const search = page.getByLabel("장비 이름 검색");
+    await search.fill("켈틱 드루이드 스태프");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await search.press("ArrowDown");
+    await search.press("Enter");
+    await expect(page.getByRole("region", { name: "세공 결과" })).toBeVisible();
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await search.fill("장갑");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await search.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(
+        page.getByRole("heading", { name: "이론 확률과 비용" })
+    ).toHaveCount(0);
 });

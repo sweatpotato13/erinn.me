@@ -6,9 +6,9 @@ import { REFORGE_PATH } from "@/lib/reforge-url";
 
 import ReforgeCalculator from "./reforge-calculator";
 
-const title = "마비노기 세공 시뮬레이터·확률·비용 계산기";
+const title = "마비노기 세공 시뮬레이터";
 const description =
-    "장비를 고르고 세공을 돌려보세요. 원하는 옵션에서 자동으로 멈추고, 성공 확률과 예상 비용을 확인할 수 있습니다.";
+    "장비를 고르고 세공을 돌려보세요. 원하는 옵션에서 자동으로 멈추고, 도구별 사용 횟수와 누적 비용을 확인할 수 있습니다.";
 const image = {
     url: `${REFORGE_PATH}/preview`,
     width: 1200,
@@ -67,12 +67,7 @@ export default function ReforgePage() {
                     질량을 따로 배분하고 각 구간 안에서는 균등 분포를
                     사용합니다.
                 </p>
-                <p>
-                    기대 횟수는 1/p, n회 안에 성공할 확률은 1−(1−p)ⁿ입니다. 기대
-                    비용은 입력한 1회 가격 × 기대 횟수입니다. 과거 시도의 실패는
-                    다음 시도의 확률을 바꾸지 않으며 기댓값은 성공이나 지출의
-                    보장이 아닙니다.
-                </p>
+
                 <p>
                     한손 검·한손 둔기·레이피어·셰프의 거친 손길과 액세서리는
                     해당 장비용 최대 레벨을 적용합니다. 도구 최소 레벨은 반올림,
