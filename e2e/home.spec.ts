@@ -48,9 +48,8 @@ const publicPages = [
         description:
             "마비노기 경매장 아이템의 현재 매물과 최근 거래가를 검색하고, 카테고리·세부 옵션·비교 기능으로 시세를 확인하세요.",
         canonical: "https://erinn.me/auction",
-        heading: "마비노기 경매장 시세 조회",
-        summary:
-            "아이템명·카테고리·세부 옵션으로 현재 매물을 검색하고 최근 거래가와 비교하세요.",
+        heading: "경매장",
+        summary: "아이템 이름이나 카테고리로 찾아보세요.",
     },
     {
         path: "/calculator",
@@ -68,9 +67,8 @@ const publicPages = [
         description:
             "마비노기 서버별 거대한 외침의 뿔피리 내역을 닉네임과 내용으로 검색하고, 저장한 키워드의 새 메시지 알림을 설정하세요.",
         canonical: "https://erinn.me/horn",
-        heading: "마비노기 뿔피리 조회",
-        summary:
-            "서버별 뿔피리 내역을 닉네임과 내용으로 검색하고, 원하면 저장한 키워드의 새 메시지 알림을 설정하세요.",
+        heading: "뿔피리",
+        summary: "1분마다 갱신",
     },
     {
         path: "/npc-shop",
