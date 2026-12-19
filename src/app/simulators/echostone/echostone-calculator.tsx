@@ -355,6 +355,27 @@ function useCalculator(props: CalculatorProps) {
             props.invalid ||
             state.running ||
             model.invalidCosts,
+        useAgent: (agent: EchoConfig["agent"]) => {
+            const config = { ...state.config, agent };
+            state.update({ agent });
+            const pool = createEchoPool(
+                props.data,
+                config.color,
+                config.grade,
+                agent
+            );
+            void runEcho(
+                {
+                    ...execution,
+                    pool,
+                    costs: {
+                        awakening: parseGold(config.prices[agent]),
+                        stone: BigInt(0),
+                    },
+                },
+                "awakening"
+            );
+        },
         run: (action: "awakening" | "polishing" | "auto") =>
             runEcho(execution, action),
     };
@@ -394,9 +415,24 @@ function Calculator(props: CalculatorProps) {
                 />
             ) : (
                 <>
-                    <div className={styles.workspace}>
+                    <div
+                        className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]"
+                        data-testid="echo-workspace"
+                    >
                         <AwakeningWindow {...view} />
-                        <AwakeningTarget {...view} />
+                        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:col-start-2 lg:row-start-1">
+                            <AwakeningAbility {...view} />
+                            <AwakeningNotice {...view} />
+                            <AwakeningActions {...view} />
+                            <ExistingStone {...view} />
+                        </section>
+                        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+                            <AwakeningTarget {...view} />
+                        </div>
+                        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 lg:col-start-1 lg:row-start-2">
+                            <UsageSummary {...view} />
+                            <AwakeningHistory {...view} />
+                        </section>
                     </div>
                     <CostSettings {...view} />
                 </>
@@ -481,46 +517,11 @@ function AwakeningColors(view: CalculatorView) {
     );
 }
 
-function AwakeningMaterials(view: CalculatorView) {
-    const { config, color, selected } = view;
-    return (
-        <div className={styles.materials}>
-            <div>
-                <div className={styles.slot}>
-                    <Image
-                        src={`/images/echostone/${53933 + color.id}.png`}
-                        alt={color.name}
-                        width={56}
-                        height={56}
-                        unoptimized
-                    />
-                </div>
-                <p>{color.name}</p>
-            </div>
-            <span className={styles.plus} aria-hidden="true">
-                +
-            </span>
-            <div>
-                <div className={`${styles.slot} ${styles.agentSlot}`}>
-                    <Image
-                        src={`/images/echostone/${config.agent}.png`}
-                        alt={selected.agent.name}
-                        width={32}
-                        height={64}
-                        unoptimized
-                    />
-                </div>
-                <p>각성제</p>
-            </div>
-        </div>
-    );
-}
-
 function AgentSelect(view: CalculatorView) {
     const { config, ready, running, update, agents } = view;
     return (
         <label className={styles.agentSelect}>
-            <span className="sr-only">각성제</span>
+            <span>자동 실행 각성제</span>
             <select
                 className="select w-full"
                 disabled={!ready || running}
@@ -545,7 +546,7 @@ function AgentSelect(view: CalculatorView) {
 function AwakeningAbility(view: CalculatorView) {
     const { config, color, current, currentOption } = view;
     return (
-        <div className={styles.result}>
+        <div className="overflow-hidden rounded-lg border border-teal-200 bg-teal-50 text-center [&_h3]:bg-teal-700 [&_h3]:p-2 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-white">
             <h3>현재 각성 능력</h3>
             <div
                 className={styles.ability}
@@ -581,7 +582,7 @@ function AwakeningAbility(view: CalculatorView) {
 function AwakeningNotice(view: CalculatorView) {
     const { current, currentEligible } = view;
     return (
-        <div className={styles.gameNotice}>
+        <div className="my-3 grid gap-1 text-sm text-slate-600">
             <p>
                 필요 AP <strong>25</strong>
             </p>
@@ -599,7 +600,7 @@ function AwakeningNotice(view: CalculatorView) {
 }
 
 function AwakeningActions(view: CalculatorView) {
-    const { pool, blocked, currentEligible, run } = view;
+    const { blocked, currentEligible, run } = view;
     return (
         <div className={styles.actions}>
             <button
@@ -615,13 +616,6 @@ function AwakeningActions(view: CalculatorView) {
                     unoptimized
                 />
                 레벨 재부여
-            </button>
-            <button
-                className={styles.gameButton}
-                disabled={blocked || !pool}
-                onClick={() => void run("awakening")}
-            >
-                각성
             </button>
         </div>
     );
@@ -751,25 +745,60 @@ function ExistingStone(view: CalculatorView) {
 }
 
 function AwakeningWindow(view: CalculatorView) {
-    const {} = view;
     return (
-        <section className={styles.window} aria-labelledby="echo-window-title">
-            <h2 id="echo-window-title" className={styles.windowTitle}>
+        <section
+            className="min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+            aria-labelledby="echo-window-title"
+        >
+            <h2 id="echo-window-title" className="text-lg font-bold">
                 에코스톤 각성
             </h2>
-            <p className={styles.hint}>
-                30등급 에코스톤과 각성제를 선택해 주세요.
+            <p className="my-2 text-sm text-slate-500">
+                30등급 · 각성제를 누르면 즉시 1회 각성합니다. 25 AP 소모
             </p>
             <AwakeningColors {...view} />
-            <AwakeningMaterials {...view} />
-            <AgentSelect {...view} />
-            <AwakeningAbility {...view} />
-            <AwakeningNotice {...view} />
-            <AwakeningActions {...view} />
-            <p className={styles.hint}>
-                레벨 재부여는 연마석 1개를 사용하며, 레벨이 낮아지지 않습니다.
-            </p>
-            <ExistingStone {...view} />
+            <div className="mt-4 grid gap-2">
+                {view.agents.map(agent => {
+                    const price = parseGold(
+                        view.config.prices[agent.id as PriceId]
+                    );
+                    return (
+                        <button
+                            key={agent.id}
+                            type="button"
+                            className="flex min-h-20 items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 text-left enabled:hover:border-teal-600 enabled:hover:bg-teal-50"
+                            aria-label={agent.name + " 사용"}
+                            aria-pressed={view.config.agent === agent.id}
+                            disabled={view.blocked}
+                            onClick={() =>
+                                view.useAgent(agent.id as EchoConfig["agent"])
+                            }
+                        >
+                            <Image
+                                src={`/images/echostone/${agent.id}.png`}
+                                alt=""
+                                width={40}
+                                height={48}
+                                unoptimized
+                            />
+                            <span className="min-w-0 flex-1">
+                                <strong className="block text-sm">
+                                    {agent.name}
+                                </strong>
+                                <span className="text-xs text-slate-500">
+                                    {price === null
+                                        ? "가격 미입력"
+                                        : price.toLocaleString("ko-KR") +
+                                          " Gold / 개"}
+                                </span>
+                            </span>
+                            <span className="text-sm font-semibold text-teal-700">
+                                각성
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
         </section>
     );
 }
@@ -942,11 +971,10 @@ function AwakeningTarget(view: CalculatorView) {
             <p className="text-sm text-slate-500">
                 목표를 정하면 달성할 때까지 반복합니다.
             </p>
+            <AgentSelect {...view} />
             <TargetFields {...view} />
             <TargetErrors {...view} />
             <AutomaticControls {...view} />
-            <UsageSummary {...view} />
-            <AwakeningHistory {...view} />
         </section>
     );
 }
