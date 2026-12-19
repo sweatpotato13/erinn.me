@@ -579,11 +579,11 @@ test("equipment autocomplete supports keyboard selection and dismissal", async (
         .getByRole("option", { selected: true });
     await expect(selected).toBeInViewport();
     await search.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(search).not.toHaveAttribute("aria-activedescendant");
     await search.press("ArrowDown");
     await expect(page.getByRole("listbox")).toBeVisible();
     await search.press("Tab");
-    await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(
         page.getByRole("heading", { name: "이론 확률과 비용" })

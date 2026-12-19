@@ -1621,7 +1621,7 @@ test("npc shop validates and renders upstream images without page errors", async
     await page.locator("#npc_name").selectOption("델");
     await page.locator("#server_name").selectOption("류트");
     await page.locator("#channel").fill("1");
-    await page.getByRole("button", { name: "조회" }).click();
+    await page.getByRole("button", { name: "상점 조회", exact: true }).click();
     await expect(page.getByText("테스트 아이템")).toBeVisible();
     const image = page.getByAltText("테스트 아이템");
     await expect(image).toHaveAttribute("width", "64");

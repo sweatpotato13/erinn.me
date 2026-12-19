@@ -195,6 +195,11 @@ test("same-name shop items keep distinct colors on hover, focus and touch", asyn
                                         option_sub_type: "파트 A",
                                         option_value: "12,34,56",
                                     },
+                                    {
+                                        option_type: "아이템 색상",
+                                        option_sub_type: "파트 B",
+                                        option_desc: "(반짝)",
+                                    },
                                 ],
                             },
                         ],
@@ -211,6 +216,7 @@ test("same-name shop items keep distinct colors on hover, focus and touch", asyn
     const first = page.getByRole("button", {
         name: "파트 A RGB(148, 171, 208)",
     });
+    await expect(page.getByText("파트 B (반짝)")).toBeVisible();
     if (isMobile) await first.tap();
     else await first.hover();
     await expect(page.getByRole("tooltip")).toHaveText(
