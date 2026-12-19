@@ -1,3 +1,4 @@
+import { Hammer } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -38,10 +39,11 @@ export const metadata: Metadata = {
 export default function ReforgePage() {
     return (
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-            <h1 className="text-2xl break-keep font-bold text-slate-900 sm:text-3xl">
+            <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+                <Hammer className="shrink-0 text-teal-700" />
                 세공 시뮬레이터
             </h1>
-            <p className="mt-3 mb-6 text-slate-600">
+            <p className="mt-2 mb-5 text-sm text-slate-500">
                 장비를 고르고, 세공 도구를 눌러보세요.
             </p>
             <Suspense fallback={<p>계산기 설정 불러오는 중…</p>}>

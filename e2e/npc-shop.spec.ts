@@ -9,7 +9,13 @@ const shopResponse = {
                 {
                     item_display_name: "광폭한 토끼 인형 (빨강)",
                     item_count: 2,
-                    item_option: [],
+                    item_option: [
+                        {
+                            option_type: "아이템 색상",
+                            option_sub_type: "파트 A",
+                            option_value: "148,171,208",
+                        },
+                    ],
                     image_url: "/logo.png",
                     price: [
                         { price_type: "Gold", price_value: 1200 },
@@ -162,5 +168,57 @@ test("submits, filters, and opens an NPC shop item from the keyboard", async ({
         )
     ).toBe(true);
 
+    await page.getByRole("button", { name: /교환 상품/ }).click();
     await openAuctionSearch(page, browserName, requests.auction);
+});
+
+test("same-name shop items keep distinct colors on hover, focus and touch", async ({
+    page,
+    isMobile,
+}) => {
+    const item = shopResponse.shop[0].item[0];
+    await page.route("**/api/npc-shop?**", route =>
+        route.fulfill({
+            json: {
+                ...shopResponse,
+                shop_tab_count: 1,
+                shop: [
+                    {
+                        tab_name: "색상",
+                        item: [
+                            item,
+                            {
+                                ...item,
+                                item_option: [
+                                    {
+                                        option_type: "색상",
+                                        option_sub_type: "파트 A",
+                                        option_value: "12,34,56",
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        })
+    );
+    await page.goto("/npc-shop");
+    await page.getByLabel("NPC 이름").selectOption("델");
+    await page.getByLabel("서버 이름").selectOption("류트");
+    await page.getByLabel("채널 번호").fill("1");
+    await page.getByRole("button", { name: "상점 조회" }).click();
+    const first = page.getByRole("button", {
+        name: "파트 A RGB(148, 171, 208)",
+    });
+    if (isMobile) await first.tap();
+    else await first.hover();
+    await expect(page.getByRole("tooltip")).toHaveText(
+        "파트 A RGB(148, 171, 208)"
+    );
+    await page.mouse.move(0, 0);
+    await page.getByRole("button", { name: "파트 A RGB(12, 34, 56)" }).focus();
+    await expect(page.getByRole("tooltip")).toHaveText(
+        "파트 A RGB(12, 34, 56)"
+    );
 });

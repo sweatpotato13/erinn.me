@@ -51,7 +51,7 @@ test("equipment search waits for hydration before accepting input", async ({
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
     expect((await searchResponse).status()).toBe(200);
     await expect(
-        page.getByRole("button", { name: /^켈틱 드루이드 스태프/ }).first()
+        page.getByRole("option", { name: /^켈틱 드루이드 스태프/ }).first()
     ).toBeVisible();
 });
 
@@ -62,7 +62,7 @@ test("tool buttons run the chosen count, preserve tool totals and stop on target
     await page.getByLabel("장비 이름 검색").fill("켈틱 드루이드 스태프");
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
     await page
-        .getByRole("button", { name: /^켈틱 드루이드 스태프/ })
+        .getByRole("option", { name: /^켈틱 드루이드 스태프/ })
         .first()
         .click();
     await expect(page.getByRole("region", { name: "세공 결과" })).toContainText(
@@ -144,7 +144,7 @@ test("tool buttons run the chosen count, preserve tool totals and stop on target
     );
     await page.getByLabel("장비 이름 검색").fill("장갑");
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
-    await page.getByRole("button", { name: /장갑/ }).first().click();
+    await page.getByRole("option", { name: /장갑/ }).first().click();
     await expect(page.getByTestId("session-attempts")).toHaveText("0회");
     for (const removed of [
         "설정 링크 복사",
@@ -227,7 +227,7 @@ test("auction defaults preserve manual prices through delayed responses and equi
     ).toHaveValue("");
     await page.getByLabel("장비 이름 검색").fill("장갑");
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
-    await page.getByRole("button", { name: /장갑/ }).first().click();
+    await page.getByRole("option", { name: /장갑/ }).first().click();
     await expect(regular).toHaveValue("123");
     await page.goto(settings.replace("cap=1000", "cap=1") + "&price=0");
     await expect(regular).toHaveAttribute("aria-busy", "false");
@@ -445,7 +445,7 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
     await page.getByLabel("장비 이름 검색").fill("스페셜");
     await page.getByRole("button", { name: "장비 검색", exact: true }).click();
     await expect(
-        page.getByRole("button", { name: /스페셜/ }).first()
+        page.getByRole("option", { name: /스페셜/ }).first()
     ).toBeVisible();
     expect(
         await page.evaluate(
@@ -570,7 +570,17 @@ test("equipment autocomplete supports keyboard selection and dismissal", async (
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await search.fill("장갑");
     await expect(page.getByRole("listbox")).toBeVisible();
+    for (let i = 0; i < 9; i++) await search.press("ArrowDown");
+    const selected = page
+        .getByRole("listbox")
+        .getByRole("option", { selected: true });
+    await expect(selected).toBeInViewport();
     await search.press("Escape");
+    await expect(search).not.toHaveAttribute("aria-activedescendant");
+    await search.press("ArrowDown");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await search.press("Tab");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(
         page.getByRole("heading", { name: "이론 확률과 비용" })

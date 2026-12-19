@@ -1,3 +1,4 @@
+import { Gem } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -38,11 +39,12 @@ export const metadata: Metadata = {
 };
 export default function EchostonePage() {
     return (
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-            <h1 className="text-2xl font-bold break-keep text-slate-900 sm:text-3xl">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+                <Gem className="shrink-0 text-teal-700" />
                 {title}
             </h1>
-            <p className="mt-3 mb-6 text-slate-600">
+            <p className="mt-2 mb-5 text-sm text-slate-500">
                 승급으로 고유 스탯을 키워 보세요.
             </p>
             <Suspense fallback={<p>계산기 설정 불러오는 중…</p>}>

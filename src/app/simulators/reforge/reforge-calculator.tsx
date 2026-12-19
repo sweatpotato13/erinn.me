@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { Target } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -106,6 +107,14 @@ export default function ReforgeCalculator({
     });
     const candidates =
         results.data?.equipment.filter(e => !e.unsupported) ?? [];
+    const input = useRef<HTMLInputElement>(null);
+    const expanded = open && candidates.length > 0;
+    useEffect(() => {
+        if (expanded && active >= 0)
+            document
+                .getElementById("reforge-equipment-" + active)
+                ?.scrollIntoView({ block: "nearest" });
+    }, [expanded, active]);
     const choose = (e: ReforgeEquipment) => {
         update({
             equipmentId: e.id,
@@ -134,27 +143,34 @@ export default function ReforgeCalculator({
             <form
                 onSubmit={e => {
                     e.preventDefault();
+                    input.current?.focus();
+                    setActive(-1);
                     setQuery(search.trim());
                     setOpen(true);
                 }}
                 className="relative flex items-end gap-2"
-                onBlur={e => {
-                    if (!e.currentTarget.contains(e.relatedTarget))
-                        setOpen(false);
-                }}
             >
                 <label className="min-w-0 flex-1 text-sm font-medium">
                     장비 이름 검색
                     <input
                         className="input mt-2 w-full"
+                        ref={input}
+                        autoComplete="off"
+                        onBlur={() => {
+                            setOpen(false);
+                            setActive(-1);
+                        }}
+                        aria-autocomplete="list"
                         value={search}
                         disabled={!ready}
                         maxLength={100}
                         role="combobox"
-                        aria-expanded={open}
-                        aria-controls="reforge-equipment-results"
+                        aria-expanded={expanded}
+                        aria-controls={
+                            expanded ? "reforge-equipment-results" : undefined
+                        }
                         aria-activedescendant={
-                            active >= 0
+                            expanded && active >= 0
                                 ? `reforge-equipment-${active}`
                                 : undefined
                         }
@@ -165,12 +181,20 @@ export default function ReforgeCalculator({
                             setActive(-1);
                         }}
                         onKeyDown={e => {
-                            if (e.nativeEvent.isComposing) return;
+                            if (
+                                e.nativeEvent.isComposing ||
+                                e.nativeEvent.keyCode === 229
+                            )
+                                return;
                             if (e.key === "Escape") {
+                                setActive(-1);
                                 setOpen(false);
                                 e.preventDefault();
                             }
-                            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                            if (
+                                candidates.length &&
+                                (e.key === "ArrowDown" || e.key === "ArrowUp")
+                            ) {
                                 e.preventDefault();
                                 setOpen(true);
                                 setActive(i =>
@@ -196,33 +220,48 @@ export default function ReforgeCalculator({
                         placeholder="예: 켈틱 드루이드 스태프"
                     />
                 </label>
-                <button className="btn" type="submit" disabled={!ready}>
+                <button
+                    className="btn border-0 bg-teal-700 text-white"
+                    type="submit"
+                    disabled={!ready}
+                >
                     장비 검색
                 </button>
-            </form>
-            {open && results.isFetching && <p role="status">장비 검색 중…</p>}
-            {open && results.error && (
-                <p role="alert">{results.error.message}</p>
-            )}
-            {open && query === search.trim() && results.data && (
-                <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
-                    {!candidates.length && (
-                        <p role="status" className="p-3">
-                            검색 결과가 없습니다.
-                        </p>
-                    )}
-                    <ul id="reforge-equipment-results" role="listbox">
-                        {candidates.map((e, i) => (
-                            <li
-                                key={e.id}
-                                role="option"
-                                aria-selected={active === i}
-                                id={`reforge-equipment-${i}`}
-                            >
-                                <button
-                                    type="button"
-                                    className="w-full p-3 text-left hover:bg-slate-100 disabled:opacity-50"
-                                    disabled={Boolean(e.unsupported)}
+                {open && results.isFetching && (
+                    <p
+                        role="status"
+                        className="absolute top-full z-30 w-full rounded bg-white p-3 text-sm shadow"
+                    >
+                        장비 검색 중…
+                    </p>
+                )}
+                {open && results.error && (
+                    <p
+                        role="alert"
+                        className="absolute top-full z-30 w-full rounded bg-white p-3 text-sm text-red-700 shadow"
+                    >
+                        {results.error.message}
+                    </p>
+                )}
+                {open && query === search.trim() && results.data && (
+                    <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                        {!candidates.length && (
+                            <p role="status" className="p-3">
+                                검색 결과가 없습니다.
+                            </p>
+                        )}
+                        <ul
+                            id="reforge-equipment-results"
+                            role="listbox"
+                            aria-label="장비 검색 결과"
+                        >
+                            {candidates.map((e, i) => (
+                                <li
+                                    key={e.id}
+                                    role="option"
+                                    aria-selected={active === i}
+                                    id={`reforge-equipment-${i}`}
+                                    className="cursor-pointer p-3 text-left hover:bg-slate-100 aria-selected:bg-teal-50 aria-selected:text-teal-800"
                                     onMouseDown={event =>
                                         event.preventDefault()
                                     }
@@ -234,14 +273,13 @@ export default function ReforgeCalculator({
                                     <span className="ml-2 text-sm text-slate-500">
                                         {EQUIPMENT_TYPES[e.type] ?? e.type} ·{" "}
                                         {raceLabel(e.races)}
-                                        {e.unsupported && ` · ${e.unsupported}`}
                                     </span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </form>
             {models.isFetching && <p role="status">장비 불러오는 중…</p>}
             {models.error && <p role="alert">{models.error.message}</p>}
             {!error &&
@@ -475,7 +513,7 @@ function CalculatorSession({
                         {m.tool.name} 1회 가격 (Gold)
                     </span>
                     <input
-                        className="input w-full px-2 text-xs sm:text-sm"
+                        className="input w-full px-1.5 text-xs"
                         inputMode="numeric"
                         maxLength={30}
                         placeholder={
@@ -513,8 +551,11 @@ function CalculatorSession({
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
             <div className="min-w-0 space-y-4">
                 <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                    <h2 className="mb-3 font-bold">세공 도구</h2>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
+                    <h2 className="font-bold">세공 도구</h2>
+                    <p className="mb-4 mt-1 text-xs text-slate-500">
+                        도구를 누르면 설정한 횟수만큼 바로 세공합니다.
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         {MAIN_TOOLS.map(id =>
                             models.find(m => m.tool.id === id)
                         )
@@ -532,7 +573,7 @@ function CalculatorSession({
                         </div>
                     </details>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3 text-sm rounded-xl bg-slate-50 p-4">
                     <label className="flex items-center gap-2">
                         반복 횟수
                         <input
@@ -595,56 +636,67 @@ function CalculatorSession({
                     aria-label="세공 결과"
                     className="min-h-60 rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
                 >
-                    <h2 className="mb-3 text-sm text-slate-900">
+                    <div className="mb-5 flex items-center gap-4">
                         <Image
                             src={`/api/item-image?id=${model.equipment.id}`}
                             alt=""
-                            width={64}
-                            height={64}
+                            width={80}
+                            height={80}
                             unoptimized
-                            className="mb-3 object-contain"
+                            className="size-20 shrink-0 rounded-xl bg-slate-100 object-contain p-2"
                         />
-                        {model.equipment.name}
-                    </h2>
-                    <p className="mb-2 text-xl font-bold text-teal-700">
-                        1 랭크
-                    </p>
-                    <h3 className="mb-3 font-semibold">
-                        신규 옵션 · {number(session.attempts)}회
-                    </h3>
-                    {last ? (
-                        <ul className="space-y-2 text-base font-medium text-teal-800">
-                            {last.options.map(o => {
-                                const option = lastModel.pool.find(
-                                    a => a.id === o.id
-                                )!;
-                                return (
-                                    <li key={o.id} className="break-words">
-                                        {option.name}
-                                        <span className="ml-2 whitespace-nowrap">
-                                            ({o.level}/{option.max})
-                                        </span>
-                                        {o.limitBreak && (
-                                            <span className="ml-2 text-sm text-amber-700">
-                                                한계 돌파
+                        <div>
+                            <span className="rounded-lg bg-fuchsia-50 px-2 py-1 text-sm font-bold text-fuchsia-700">
+                                1 랭크
+                            </span>
+                            <h2 className="mt-1 text-lg font-bold">
+                                {model.equipment.name}
+                            </h2>
+                        </div>
+                    </div>
+                    <div className="overflow-hidden rounded-xl border border-teal-200 bg-teal-50/40">
+                        <h3 className="flex justify-between bg-teal-100/70 px-4 py-2 text-sm font-bold text-teal-900">
+                            신규 옵션{" "}
+                            <span>{number(session.attempts)}회차</span>
+                        </h3>
+                        {last ? (
+                            <ul className="space-y-3 p-4 text-base font-medium">
+                                {last.options.map(o => {
+                                    const option = lastModel.pool.find(
+                                        a => a.id === o.id
+                                    )!;
+                                    return (
+                                        <li
+                                            key={o.id}
+                                            className="flex flex-wrap items-center gap-1 break-words"
+                                        >
+                                            {option.name}
+                                            <span className="order-last ml-auto whitespace-nowrap font-bold text-teal-800">
+                                                {o.level} / {option.max}
                                             </span>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    ) : (
-                        <p className="mt-5 text-sm text-slate-500">
-                            세공 도구를 눌러 시작하세요.
-                        </p>
-                    )}
+                                            {o.limitBreak && (
+                                                <span className="ml-2 text-sm text-amber-700">
+                                                    한계 돌파
+                                                </span>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <p className="p-5 text-sm text-slate-500">
+                                세공 도구를 눌러 시작하세요.
+                            </p>
+                        )}
+                    </div>
                 </section>
                 <fieldset
                     disabled={running}
                     className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
                 >
-                    <legend className="mb-3 text-sm font-semibold">
-                        자동 멈춤 옵션
+                    <legend className="float-left flex w-full items-center gap-2 font-bold">
+                        <Target className="text-teal-700" size={20} />
+                        목표 옵션 지정
                     </legend>
                     {[0, 1, 2].map(i => {
                         const target = targets[i];
