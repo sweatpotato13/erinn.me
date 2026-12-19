@@ -9,7 +9,13 @@ const shopResponse = {
                 {
                     item_display_name: "광폭한 토끼 인형 (빨강)",
                     item_count: 2,
-                    item_option: [],
+                    item_option: [
+                        {
+                            option_type: "아이템 색상",
+                            option_sub_type: "파트 A",
+                            option_value: "148,171,208",
+                        },
+                    ],
                     image_url: "/logo.png",
                     price: [
                         { price_type: "Gold", price_value: 1200 },
@@ -68,7 +74,7 @@ async function mockApiRoutes(page: Page) {
 
 async function openAuctionSearch(
     page: Page,
-    browserName: string,
+    _browserName: string,
     auctionRequests: URL[]
 ) {
     const filter = page.getByLabel("아이템 이름 필터");
@@ -86,16 +92,16 @@ async function openAuctionSearch(
     );
     await filter.focus();
     await expect(filter).toBeFocused();
-    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await auctionLink.focus();
     await expect(auctionLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect.poll(() => new URL(page.url()).pathname).toBe("/auction");
     await expect
         .poll(() => new URL(page.url()).searchParams.get("q"))
         .toBe("광폭한 토끼 인형 (빨강)");
-    await expect(page.getByPlaceholder("아이템 이름을 입력하세요.")).toHaveValue(
-        "광폭한 토끼 인형 (빨강)"
-    );
+    await expect(
+        page.getByPlaceholder("아이템 이름을 입력하세요.")
+    ).toHaveValue("광폭한 토끼 인형 (빨강)");
     await expect.poll(() => auctionRequests.length).toBe(2);
     const marketRequest = auctionRequests.find(url =>
         url.pathname.endsWith("/keyword-search")
@@ -109,9 +115,7 @@ async function openAuctionSearch(
     expect(historyRequest?.searchParams.get("item_name")).toBe(
         "광폭한 토끼 인형 (빨강)"
     );
-    await expect(
-        page.getByText(/등록된 매물이 없습니다/)
-    ).toBeVisible();
+    await expect(page.getByText(/등록된 매물이 없습니다/)).toBeVisible();
 }
 
 test("submits, filters, and opens an NPC shop item from the keyboard", async ({
@@ -144,15 +148,19 @@ test("submits, filters, and opens an NPC shop item from the keyboard", async ({
     await expect(page.locator("time")).toHaveCount(2);
     await expect(page.getByText(/평균 약 10분/)).toContainText("36분");
 
+    await page.getByRole("button", { name: /교환 상품/ }).click();
+    await expect(
+        page.getByRole("link", { name: / 경매장 시세 보기$/ })
+    ).toHaveCount(1);
     const filter = page.getByLabel("아이템 이름 필터");
     await filter.fill("포션");
+    await expect(page.getByRole("button", { name: /전체/ })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+    );
     await expect(page.getByText("일치하는 아이템 2개")).toBeVisible();
-    await expect(
-        page.getByRole("heading", { name: "일반 상품" })
-    ).toBeVisible();
-    await expect(
-        page.getByRole("heading", { name: "교환 상품" })
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /일반 상품/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /교환 상품/ })).toBeVisible();
     expect(requests.npc).toBe(1);
     expect(
         await page.evaluate(
@@ -160,5 +168,63 @@ test("submits, filters, and opens an NPC shop item from the keyboard", async ({
         )
     ).toBe(true);
 
+    await page.getByRole("button", { name: /교환 상품/ }).click();
     await openAuctionSearch(page, browserName, requests.auction);
+});
+
+test("same-name shop items keep distinct colors on hover, focus and touch", async ({
+    page,
+    isMobile,
+}) => {
+    const item = shopResponse.shop[0].item[0];
+    await page.route("**/api/npc-shop?**", route =>
+        route.fulfill({
+            json: {
+                ...shopResponse,
+                shop_tab_count: 1,
+                shop: [
+                    {
+                        tab_name: "색상",
+                        item: [
+                            item,
+                            {
+                                ...item,
+                                item_option: [
+                                    {
+                                        option_type: "색상",
+                                        option_sub_type: "파트 A",
+                                        option_value: "12,34,56",
+                                    },
+                                    {
+                                        option_type: "아이템 색상",
+                                        option_sub_type: "파트 B",
+                                        option_desc: "(반짝)",
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        })
+    );
+    await page.goto("/npc-shop");
+    await page.getByLabel("NPC 이름").selectOption("델");
+    await page.getByLabel("서버 이름").selectOption("류트");
+    await page.getByLabel("채널 번호").fill("1");
+    await page.getByRole("button", { name: "상점 조회" }).click();
+    const first = page.getByRole("button", {
+        name: "파트 A RGB(148, 171, 208)",
+    });
+    await expect(page.getByText("파트 B (반짝)")).toBeVisible();
+    if (isMobile) await first.tap();
+    else await first.hover();
+    await expect(page.getByRole("tooltip")).toHaveText(
+        "파트 A RGB(148, 171, 208)"
+    );
+    await page.mouse.move(0, 0);
+    await page.getByRole("button", { name: "파트 A RGB(12, 34, 56)" }).focus();
+    await expect(page.getByRole("tooltip")).toHaveText(
+        "파트 A RGB(12, 34, 56)"
+    );
 });

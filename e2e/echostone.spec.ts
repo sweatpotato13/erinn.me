@@ -14,13 +14,17 @@ const upgrading = (page: Page) =>
     page.getByRole("region", { name: "에코스톤 승급", exact: true });
 
 async function expectResponsiveWorkspace(page: Page, heading: string) {
-    const workspace = page
-        .getByRole("heading", { name: heading, exact: true })
-        .locator("../..");
+    const awakening = heading === "에코스톤 각성";
+    const workspace = awakening
+        ? page.getByTestId("echo-workspace")
+        : page
+              .getByRole("heading", { name: heading, exact: true })
+              .locator("../..");
     for (const [width, columns] of [
         [320, 1],
         [700, 1],
-        [701, 2],
+        [701, awakening ? 1 : 2],
+        [1024, 2],
         [1440, 2],
     ]) {
         await page.setViewportSize({ width, height: 720 });
@@ -61,7 +65,7 @@ test("game controls keep three agents and only the two official sources", async 
 }) => {
     await page.goto(base);
     await expect(
-        page.getByRole("button", { name: "각성", exact: true })
+        page.getByRole("button", { name: "에코스톤 각성제 사용", exact: true })
     ).toBeEnabled();
     await expect(
         page.getByRole("button", { name: "레벨 재부여", exact: true })
@@ -76,7 +80,7 @@ test("game controls keep three agents and only the two official sources", async 
     ).toHaveCount(0);
     await expect(
         page
-            .getByRole("combobox", { name: "각성제", exact: true })
+            .getByRole("combobox", { name: "자동 실행 각성제", exact: true })
             .locator("option")
     ).toHaveCount(3);
     const sources = page.getByRole("region", { name: "계산 규칙과 출처" });
@@ -98,7 +102,7 @@ test("icons load locally without runtime source requests", async ({ page }) => {
     });
     await page.goto(base);
     const icons = page.locator('img[src^="/images/echostone/"]');
-    await expect(icons).toHaveCount(8);
+    await expect(icons).toHaveCount(9);
     for (const icon of await icons.all()) {
         await icon.scrollIntoViewIfNeeded();
         await expect(icon).toHaveJSProperty("complete", true);
@@ -125,7 +129,10 @@ test("awakening layout fits a narrow viewport", async ({ page }) => {
 });
 test("awakening can be activated with the keyboard", async ({ page }) => {
     await page.goto(base);
-    const awaken = page.getByRole("button", { name: "각성", exact: true });
+    const awaken = page.getByRole("button", {
+        name: "에코스톤 각성제 사용",
+        exact: true,
+    });
     // focus() does not wait for the hydration-disabled button to be enabled.
     await expect(awaken).toBeEnabled();
     await awaken.focus();
@@ -232,7 +239,9 @@ test("awakening charges the loaded agent price and polishing consumes one chance
     await page.evaluate(() => {
         Math.random = () => 0;
     });
-    await page.getByRole("button", { name: "각성", exact: true }).click();
+    await page
+        .getByRole("button", { name: "에코스톤 각성제 사용", exact: true })
+        .click();
     await page
         .getByRole("button", { name: "레벨 재부여", exact: true })
         .click();
@@ -420,7 +429,9 @@ test("upgrade and awakening keep independent colors, progress and fixed grade30 
     await page.evaluate(() => {
         Math.random = () => 0;
     });
-    await page.getByRole("button", { name: "각성", exact: true }).click();
+    await page
+        .getByRole("button", { name: "에코스톤 각성제 사용", exact: true })
+        .click();
     const ability = await page.getByTestId("echo-current").textContent();
     await work(page).getByRole("button", { name: "승급", exact: true }).click();
     await expect(page.getByTestId("echo-growth")).toContainText(
@@ -561,17 +572,25 @@ test("old URLs normalize highest agent and grade and ignore removed costs and bu
     };
     await page.goto(echoConfigPath(config, reference));
     await expect(
-        page.getByRole("combobox", { name: "각성제", exact: true })
+        page.getByRole("combobox", { name: "자동 실행 각성제", exact: true })
     ).toHaveValue("53942");
     await expect(page.getByTestId("echo-current")).toContainText("30등급");
     await expect(
         page.getByRole("button", { name: "레벨 재부여", exact: true })
     ).toBeDisabled();
-    await page.getByRole("button", { name: "각성", exact: true }).click();
+    await page
+        .getByRole("button", {
+            name: "최고급 에코스톤 각성제 사용",
+            exact: true,
+        })
+        .click();
     await expect(page.getByTestId("echo-totals")).toContainText("각성 1회");
     await page.goto(base + "?s={bad");
     await expect(
-        page.getByRole("button", { name: "각성", exact: true })
+        page.getByRole("button", {
+            name: "최고급 에코스톤 각성제 사용",
+            exact: true,
+        })
     ).toBeDisabled();
 });
 
@@ -599,4 +618,43 @@ test("server HTML keeps metadata, official sources, image and base-only sitemap"
         sitemap.match(new RegExp(`<loc>https://erinn.me${base}</loc>`, "g"))
     ).toHaveLength(1);
     expect(sitemap).not.toMatch(/\/preview|\?s=/);
+});
+
+test("agent cards use their own price while automatic selection consumes nothing", async ({
+    page,
+}) => {
+    await page.goto(base);
+    await costs(page);
+    await page.getByLabel(normalPrice, { exact: true }).fill("10");
+    await page
+        .getByLabel("고급 에코스톤 각성제 1개 가격 (Gold)", { exact: true })
+        .fill("70");
+    await page
+        .getByRole("combobox", { name: "자동 실행 각성제", exact: true })
+        .selectOption("53942");
+    await expect(page.getByTestId("echo-totals")).toContainText("각성 0회");
+    await page
+        .getByRole("button", { name: "고급 에코스톤 각성제 사용", exact: true })
+        .click();
+    await expect(page.getByTestId("echo-totals")).toContainText(
+        "25 AP · 각성제 70 Gold"
+    );
+    await page
+        .getByRole("button", { name: "에코스톤 각성제 사용", exact: true })
+        .click();
+    await expect(page.getByTestId("echo-totals")).toContainText(
+        "50 AP · 각성제 80 Gold"
+    );
+    await page.setViewportSize({ width: 375, height: 900 });
+    const cards = await page
+        .getByRole("button", { name: "고급 에코스톤 각성제 사용", exact: true })
+        .boundingBox();
+    const current = await page.getByTestId("echo-current").boundingBox();
+    const target = await page
+        .getByRole("heading", { name: "원하는 옵션까지 각성하기" })
+        .boundingBox();
+    const totals = await page.getByTestId("echo-totals").boundingBox();
+    expect(cards!.y).toBeLessThan(current!.y);
+    expect(current!.y).toBeLessThan(target!.y);
+    expect(target!.y).toBeLessThan(totals!.y);
 });
