@@ -15,7 +15,7 @@ import {
 } from "@/lib/auction-market";
 
 const CELL =
-    "p-0 md:table-cell md:border-y md:border-r md:border-base-content/20 md:px-2 md:py-0.5";
+    "p-0 md:table-cell md:border-b md:border-slate-200 md:px-2 md:py-1.5";
 /** Keeps a focused control clear of the bar stuck to the window's bottom. */
 const ABOVE_BAR = "scroll-mt-20 scroll-mb-24";
 const FOCUS =
@@ -36,9 +36,9 @@ function ListingRow(props: RowProps) {
     const timeLeft = formatAuctionTimeLeft(item.date_auction_expire);
     return (
         <tr
-            className={`relative grid grid-cols-[3rem_minmax(0,1fr)_2.75rem] gap-x-2 border border-base-content/20 p-1 md:table-row md:border-0 ${compared ? "bg-info/20" : "bg-base-200/50"} ${current ? "outline-2 -outline-offset-1 outline-neutral" : ""}`}
+            className={`relative grid grid-cols-[3rem_minmax(0,1fr)_2.75rem] gap-x-2 border-b border-slate-200 p-2.5 md:table-row md:border-0 ${compared ? "bg-blue-50" : "bg-white hover:bg-slate-50"} ${current ? "bg-teal-50 shadow-[inset_3px_0_#0d9488]" : ""}`}
         >
-            <td className={`contents md:border-l ${CELL}`}>
+            <td className={`contents ${CELL}`}>
                 <div className="contents md:flex md:items-center md:gap-2">
                     <span className="col-start-1 row-span-3 row-start-1">
                         <ItemIcon item={item} />
@@ -46,7 +46,7 @@ function ListingRow(props: RowProps) {
                     <button
                         type="button"
                         aria-current={current || undefined}
-                        className={`col-start-2 row-start-1 min-w-0 cursor-pointer text-left break-keep [overflow-wrap:anywhere] hover:underline md:flex-1 md:self-stretch md:pr-12 md:text-center ${ABOVE_BAR} ${FOCUS}`}
+                        className={`col-start-2 row-start-1 min-w-0 cursor-pointer text-left break-keep [overflow-wrap:anywhere] hover:underline md:flex-1 md:self-stretch font-bold md:pr-0 ${ABOVE_BAR} ${FOCUS}`}
                         onClick={props.onOpen}
                     >
                         {item.item_display_name}
@@ -54,16 +54,22 @@ function ListingRow(props: RowProps) {
                 </div>
             </td>
             <td
-                className={`col-start-2 row-start-3 text-sm md:text-center md:text-base ${CELL}`}
+                className={`col-start-2 row-start-3 text-[0.8125rem] text-slate-500 md:text-center ${CELL}`}
             >
                 {timeLeft}
             </td>
-            <td className={`col-start-2 row-start-2 md:text-center ${CELL}`}>
-                <span className="block">
+            <td
+                className={`col-start-2 row-start-2 flex flex-wrap items-baseline gap-x-2 md:table-cell md:text-right ${CELL}`}
+            >
+                <span className="block font-bold">
                     개당 : <AuctionPrice value={unitPrice} />
                 </span>
                 <span
-                    className={item.item_count > 1 ? "block" : "max-md:hidden"}
+                    className={
+                        item.item_count > 1
+                            ? "block text-[0.8125rem] text-slate-500"
+                            : "text-[0.8125rem] text-slate-500 max-md:hidden"
+                    }
                 >
                     전체 : <AuctionPrice value={unitPrice * item.item_count} />
                 </span>
@@ -105,7 +111,7 @@ function SortHeader({
             aria-sort={
                 active ? (descending ? "descending" : "ascending") : undefined
             }
-            className={`flex-1 p-0 font-normal ${className}`}
+            className={`flex-1 p-0 font-normal ${active ? "text-teal-700" : ""} ${className}`}
         >
             <button
                 type="button"
@@ -123,7 +129,7 @@ function SortHeader({
 
 function ListingsHeader(props: SortProps) {
     return (
-        <thead className="block bg-base-200 md:table-header-group">
+        <thead className="block rounded-t-xl bg-slate-100 text-sm text-slate-600 md:table-header-group">
             <tr className="relative flex md:table-row">
                 <th
                     scope="col"
@@ -135,17 +141,17 @@ function ListingsHeader(props: SortProps) {
                     {...props}
                     sortKey="time"
                     label="남은 시간"
-                    className="md:w-28 min-[112rem]:w-40"
+                    className="md:w-[17%]"
                 />
                 <SortHeader
                     {...props}
                     sortKey="price"
                     label="가격"
-                    className="md:w-48 min-[112rem]:w-72"
+                    className="md:w-[32%]"
                 />
                 <th
                     scope="col"
-                    className="p-0 text-center font-normal max-md:sr-only md:w-14 min-[112rem]:w-24"
+                    className="p-0 text-center font-normal max-md:sr-only md:w-12"
                 >
                     비교
                     <span id="auction-comparison-help" className="sr-only">
@@ -282,7 +288,7 @@ export function AuctionResults(props: AuctionResultsProps) {
             id="auction-listings"
             aria-label="매물"
             tabIndex={-1}
-            className="min-w-0 scroll-mt-20 outline-none md:min-h-[38rem]"
+            className="min-w-0 rounded-2xl border border-slate-200 scroll-mt-20 outline-none md:min-h-[38rem]"
         >
             <OptionEvaluationNotice {...props} />
             {props.canLoadMore && <LoadMore {...props} />}
@@ -298,9 +304,9 @@ export function AuctionResults(props: AuctionResultsProps) {
                             />
                         )}
                     {/* `md:table` would also apply DaisyUI's table component. */}
-                    <table className="block w-full md:[display:table] md:table-fixed md:border-separate md:border-spacing-x-0 md:border-spacing-y-1 md:text-base">
+                    <table className="block w-full md:[display:table] md:table-fixed md:border-separate md:border-spacing-x-0 md:border-spacing-y-0 text-sm">
                         <ListingsHeader {...props} />
-                        <tbody className="grid gap-1 p-1 md:table-row-group">
+                        <tbody className="grid gap-0 p-0 md:table-row-group">
                             {pageItems.map(item => (
                                 <ListingRow
                                     key={item.listingId}

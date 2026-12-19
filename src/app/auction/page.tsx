@@ -30,7 +30,7 @@ import { toOptionRows } from "@/app/auction/auction-option-rows";
 import { AuctionOptionWindow } from "@/app/auction/auction-option-window";
 import { AuctionResults } from "@/app/auction/auction-results";
 import { AuctionStatus } from "@/app/auction/auction-status";
-import { BUTTON, COLUMNS, FRAME } from "@/app/auction/auction-styles";
+import { BUTTON, COLUMNS } from "@/app/auction/auction-styles";
 import type { AuctionItem } from "@/app/auction/types";
 import { useAuctionFavorites } from "@/app/auction/use-auction-favorites";
 import { useAuctionScreen } from "@/app/auction/use-auction-screen";
@@ -280,8 +280,8 @@ function useListingPages(model: PageModel) {
 function AuctionHeader({ model }: { model: PageModel }) {
     const { urlState } = model;
     return (
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-content/20 px-4 py-2">
-            <h1 className="mr-auto font-bold">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4">
+            <h1 className="mr-auto flex items-center gap-2 text-xl font-bold md:text-2xl">
                 <span aria-hidden="true">⚖</span> 경매장
             </h1>
             {model.auction.refreshedAt && (
@@ -398,9 +398,9 @@ function AuctionDetail({
     return (
         <aside
             aria-label={title}
-            className="relative border-l border-base-content/20"
+            className="relative rounded-2xl border border-slate-200"
         >
-            <h2 className="flex min-h-9 items-center justify-center border-b border-base-content/20 bg-base-200">
+            <h2 className="flex min-h-9 items-center justify-center rounded-t-xl border-b border-slate-200 bg-slate-100 text-sm text-slate-600">
                 {title}
             </h2>
             <div className="absolute inset-x-0 top-9 bottom-0 overflow-y-auto p-4">
@@ -430,7 +430,7 @@ function AuctionSearchRow({
 }) {
     const { auction, optionFilters, recentSales } = model;
     return (
-        <div className={`grid gap-2 p-2 md:p-3 ${COLUMNS}`}>
+        <div className={`grid gap-2 pb-4 md:gap-3 ${COLUMNS}`}>
             <div className="grid grid-cols-2 gap-1 md:grid-cols-1">
                 <button
                     ref={triggers.register}
@@ -563,7 +563,9 @@ function AuctionPageContent() {
                     : auction.refreshedAt &&
                       `매물 ${auction.items.length}개를 찾았습니다.`}
             </p>
-            <div className={`bg-base-100 shadow-xl ${FRAME}`}>
+            <div
+                className={`bg-white text-[0.9375rem] text-slate-800 accent-teal-700`}
+            >
                 <AuctionHeader model={model} />
                 <AuctionSearchRow {...{ model, triggers }} />
                 <AuctionFeedback feedback={model.urlState.feedback} />
@@ -588,9 +590,7 @@ function AuctionPageContent() {
                             );
                     }}
                 />
-                <div
-                    className={`grid border-t border-base-content/20 ${COLUMNS}`}
-                >
+                <div className={`grid gap-3 ${COLUMNS}`}>
                     <AuctionCategoryTree
                         selected={model.selectedCategory}
                         onSelect={model.selectCategory}

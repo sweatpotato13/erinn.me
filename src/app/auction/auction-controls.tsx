@@ -67,7 +67,7 @@ function SuggestionList({
                     }
                     role="option"
                     aria-selected={index === model.activeIndex}
-                    className={`cursor-pointer px-3 py-1.5 ${index === model.activeIndex ? "bg-neutral text-neutral-content" : "hover:bg-base-200"}`}
+                    className={`cursor-pointer px-3 py-1.5 ${index === model.activeIndex ? "bg-teal-100 text-teal-800" : "hover:bg-base-200"}`}
                     onMouseDown={event => event.preventDefault()}
                     onClick={() => {
                         // Leaves the input so a phone closes its keyboard.
@@ -166,7 +166,7 @@ export function AuctionControls(props: AuctionControlsProps) {
                 <SearchInput {...props} />
                 <button
                     type="submit"
-                    className={`${BUTTON} min-w-24 gap-1`}
+                    className={`${BUTTON} min-w-24 gap-1 border-teal-700 bg-teal-700 font-bold text-white hover:bg-teal-800 hover:text-white`}
                     aria-busy={props.loading}
                 >
                     {props.loading && (
@@ -208,9 +208,9 @@ export function AuctionSearchOptions({
 }) {
     return (
         <fieldset
-            className={`flex min-w-0 items-center gap-3 px-3 pb-2 md:col-start-2 xl:col-start-3 ${FRAME}`}
+            className={`flex min-w-0 items-center gap-3 bg-slate-50 px-3 pb-2 max-md:border-0 max-md:bg-white max-md:p-0 md:col-start-2 xl:col-start-3 ${FRAME}`}
         >
-            <legend className="px-1 text-sm">검색 옵션</legend>
+            <legend className="px-1 text-sm max-md:sr-only">검색 옵션</legend>
             <label className="flex min-h-10 cursor-pointer items-center gap-2 whitespace-nowrap">
                 <input
                     type="checkbox"
