@@ -1423,10 +1423,10 @@ test("auction keeps a short item name and both prices readable without horizonta
     await expect(unit).toBeVisible();
     await expect(total).toBeVisible();
     if (page.viewportSize()!.width < 768) {
-        const a = (await unit.boundingBox())!;
-        const b = (await total.boundingBox())!;
-        expect(b.y).toBeLessThan(a.y + a.height);
-        expect(b.x).toBeGreaterThanOrEqual(a.x + a.width);
+        const unitBox = (await unit.boundingBox())!;
+        const totalBox = (await total.boundingBox())!;
+        expect(totalBox.y).toBeLessThan(unitBox.y + unitBox.height);
+        expect(totalBox.x).toBeGreaterThanOrEqual(unitBox.x + unitBox.width);
     }
     expect(
         await page.evaluate(() => document.body.scrollWidth)

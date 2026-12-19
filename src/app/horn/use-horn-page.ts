@@ -200,7 +200,7 @@ function useHornFilters(
     );
     function addKeyword() {
         const keyword = alertKeyword.trim();
-        if (!keyword) return;
+        if (!keyword || alertKeywords.includes(keyword)) return;
         setAlertKeywords([...alertKeywords, keyword]);
         setAlertKeyword("");
     }

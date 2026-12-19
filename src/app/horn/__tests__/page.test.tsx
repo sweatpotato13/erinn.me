@@ -270,12 +270,11 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalled());
 
-        await user.click(screen.getByRole("button", { name: "류트" }));
-        await user.click(screen.getByText("울프", { selector: "button" }));
+        await user.click(screen.getByRole("button", { name: "울프" }));
         await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         await user.type(
             screen.getByPlaceholderText("알림 키워드"),
-            "거래{Enter}"
+            "거래{Enter}  거래  {Enter}"
         );
         await user.click(
             screen.getByRole("checkbox", { name: "소리 알림 사용" })
@@ -324,7 +323,7 @@ describe("HornPage", () => {
         });
         global.fetch = jest.fn().mockResolvedValue(hornResponse([]));
         render(<HornPage />);
-        await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+        await screen.findByText("메시지가 없습니다.");
 
         await user.type(screen.getByPlaceholderText("캐릭터명"), "a");
         expect(fetch).toHaveBeenCalledTimes(1);
@@ -351,8 +350,7 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.click(screen.getByRole("button", { name: "류트" }));
-        await user.click(screen.getByText("울프", { selector: "button" }));
+        await user.click(screen.getByRole("button", { name: "울프" }));
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
         await act(async () => {
             newRequest.resolve(hornResponse([message("최신", "새 서버")]));
@@ -638,8 +636,7 @@ describe("HornPage", () => {
         render(<HornPage />);
         expect(await screen.findByText("기준")).toBeVisible();
 
-        await user.click(screen.getByRole("button", { name: "류트" }));
-        await user.click(screen.getByText("울프", { selector: "button" }));
+        await user.click(screen.getByRole("button", { name: "울프" }));
         expect(await screen.findByText("테스터")).toBeVisible();
 
         expect(mockPlay).not.toHaveBeenCalled();
@@ -667,8 +664,7 @@ describe("HornPage", () => {
         render(<HornPage />);
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
-        await user.click(screen.getByRole("button", { name: "류트" }));
-        await user.click(screen.getByText("울프", { selector: "button" }));
+        await user.click(screen.getByRole("button", { name: "울프" }));
         await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
         await act(async () => {
             oldRequest.resolve(

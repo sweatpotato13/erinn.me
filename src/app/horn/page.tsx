@@ -239,6 +239,8 @@ function MessageBody({ text, word }: { text: string; word?: string }) {
     );
 }
 
+const MESSAGE_COLUMNS = "sm:grid-cols-[64px_140px_1fr]";
+
 function HornView({ horn }: HornControllerProps) {
     function clear() {
         horn.setSearchTerm("");
@@ -350,7 +352,7 @@ function HornView({ horn }: HornControllerProps) {
             >
                 <div
                     aria-hidden="true"
-                    className="hidden grid-cols-[64px_140px_1fr] gap-3 bg-slate-100 px-4 py-2 text-xs text-slate-600 sm:grid"
+                    className={`hidden gap-3 bg-slate-100 px-4 py-2 text-xs text-slate-600 sm:grid ${MESSAGE_COLUMNS}`}
                 >
                     <span>시각</span>
                     <span>캐릭터</span>
@@ -360,7 +362,7 @@ function HornView({ horn }: HornControllerProps) {
                     ({ character_name, date_send, message }, i) => (
                         <article
                             key={i}
-                            className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 border-t border-slate-100 px-4 py-2 hover:bg-teal-50 max-sm:[&>p]:col-span-2 sm:grid-cols-[64px_140px_1fr]"
+                            className={`grid grid-cols-[auto_1fr] items-baseline gap-x-3 border-t border-slate-100 px-4 py-2 hover:bg-teal-50 max-sm:[&>p]:col-span-2 ${MESSAGE_COLUMNS}`}
                         >
                             <MessageTime sent={date_send} />
                             <button
