@@ -3,8 +3,6 @@ import type { ItemOption } from "@/types/item-option";
 
 export type { ItemOption } from "@/types/item-option";
 
-export type Favorite = { itemName: string; category: string };
-
 export type AuctionItem = {
     listingId: string;
     item_name: string;
@@ -46,5 +44,3 @@ export interface RecentSalesState {
 export interface RecentSalesModel extends RecentSalesState {
     search: (itemName: string) => Promise<void>;
 }
-
-export type SortDirection = "asc" | "desc" | null;

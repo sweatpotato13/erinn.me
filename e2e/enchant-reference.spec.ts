@@ -56,34 +56,31 @@ test("equipment and scrolls use local references and annotate only variable roll
         route.fulfill({ json: { suggestions: [] } })
     );
     await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByPlaceholder("아이템명").fill("인챈트");
-    await page.getByRole("button", { name: "검색", exact: true }).click();
-    await page.getByText("굴레 대형 낫", { exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "아이템 옵션" });
-    await expect(dialog.getByText(/• 마법 공격력 50 증가/)).toContainText(
-        "최대치 -5"
-    );
-    await expect(dialog.getByText(/• 피어싱 레벨 2 증가/)).toContainText(
-        "최대치 -1"
-    );
-    await expect(dialog.getByText(/• 지력 30 증가/)).not.toContainText(
-        "최대치"
-    );
-    await expect(dialog.getByText(/• 수리비 200% 증가/)).not.toContainText(
-        "최대치"
-    );
-    await dialog.locator("summary").click();
+    await page.getByPlaceholder("아이템 이름을 입력하세요.").fill("인챈트");
+    await page.getByRole("button", { name: "찾기", exact: true }).click();
+    const listings = page.getByRole("table");
+    await listings.getByRole("button", { name: "굴레 대형 낫" }).click();
+    // Docked beside the list from 1280px, a window below.
+    const dialog = page.getByLabel("아이템 상세 정보");
     await expect(
-        dialog.getByText(
-            "스핀 스퍼트 랭크 3단 이상일 때 마법 공격력 40~55 증가"
-        )
-    ).toBeVisible();
-    await dialog.getByRole("button", { name: "닫기" }).click();
-    await page.getByText("어스름한 인챈트 스크롤", { exact: true }).click();
-    await expect(dialog.getByText("접두 · 6 랭크")).toBeVisible();
+        dialog.getByRole("group", { name: "인챈트" }).getByRole("listitem")
+    ).toHaveText([
+        /^\[접미\] 굴레/,
+        "피어싱 레벨 2 증가 (2~3)",
+        "마법 공격력 50 증가 (40~55)",
+        "지력 30 증가",
+        "수리비 200% 증가",
+    ]);
+    await page.keyboard.press("Escape");
+    await listings
+        .getByRole("button", { name: "어스름한 인챈트 스크롤" })
+        .click();
+    await expect(dialog.getByText("어스름한 (접두:랭크 6)")).toBeVisible();
     await expect(
         dialog.getByText("아이스볼트 랭크 3단 이상일 때 마법 공격력 50~65 증가")
     ).toBeVisible();
-    await expect(dialog.getByText("[수리비 200% 증가]")).toBeVisible();
+    await expect(
+        dialog.getByText("수리비 200% 증가", { exact: true })
+    ).toBeVisible();
     expect(referenceRequests).toEqual([]);
 });

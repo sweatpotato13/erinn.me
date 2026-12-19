@@ -488,7 +488,7 @@
         display: flex;
         position: fixed;
         z-index: 30;
-        bottom: 16px;
+        bottom: calc(var(--app-bottom-nav) + 16px);
         left: 16px;
         right: 16px;
         justify-content: space-between;
@@ -533,6 +533,6 @@
 }
 @media (max-width: 420px) {
     .mobileJump {
-        bottom: 70px;
+        bottom: calc(var(--app-bottom-nav) + 70px);
     }
 }

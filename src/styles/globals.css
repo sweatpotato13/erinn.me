@@ -11,3 +11,19 @@
   html {
     font-family: 'MabinogiClassic', sans-serif;
   }
+
+/* Site navigation: the mobile bottom tab bar, or from xl the left sidebar. Fixed bars offset by these; both include the safe-area inset. */
+:root {
+    --app-bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+    --app-sidebar: 0px;
+}
+@media (width >= 80rem) {
+    :root {
+        /* No tab bar: keep the old home-indicator clearance for fixed bars. */
+        --app-bottom-nav: env(safe-area-inset-bottom);
+        --app-sidebar: 16rem;
+    }
+}
+html {
+    scroll-padding-bottom: var(--app-bottom-nav);
+}

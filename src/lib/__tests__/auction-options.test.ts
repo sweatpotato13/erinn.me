@@ -146,10 +146,10 @@ describe("auction option filter query", () => {
     });
 
     it.each([
-        ["option_unknown=x", "지원하지 않는 검색 필터입니다: option_unknown"],
+        ["option_unknown=x", "지원하지 않는 세부 옵션입니다: option_unknown"],
         [
             "option_enchant=a&option_enchant=b",
-            "검색 필터는 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
+            "세부 옵션은 같은 항목을 한 번만 지정할 수 있습니다: option_enchant",
         ],
         [
             "option_reforge=볼트",

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import season from "../src/data/barter-season.json";
 import { buildBarterShare } from "../src/lib/barter-state";
+import { expectToolInNavigation } from "./site-navigation";
 
 const path = "/tools/barter";
 const key = "erinn-barter-v1";
@@ -294,35 +295,11 @@ test("released navigation, SSR metadata, base sitemap and Korean preview", async
     const png = await preview.body();
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        await expect(
-            page
-                .getByRole("dialog")
-                .getByRole("link", { name: "제작 원가 계산기", exact: true })
-        ).toHaveAttribute("href", "/tools/crafting");
-        await expect(
-            page.getByRole("dialog").getByRole("link", {
-                name: "물물교환 준비 계산기",
-                exact: true,
-            })
-        ).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeFocused();
-    } else {
-        const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
-        const group = nav.getByText("생활·파티 계산", { exact: true });
-        await group.click();
-        await expect(
-            nav.getByRole("link", { name: "제작 원가 계산기", exact: true })
-        ).toBeVisible();
-        await expect(
-            nav.getByRole("link", { name: "물물교환 준비 계산기", exact: true })
-        ).toBeVisible();
-        await group.press("Escape");
-        await expect(group).toBeFocused();
-    }
+    await expectToolInNavigation(
+        page,
+        "생활·파티 계산",
+        "물물교환 준비 계산기"
+    );
 });
 
 test("saved plans wait for hydration before accepting changes", async ({

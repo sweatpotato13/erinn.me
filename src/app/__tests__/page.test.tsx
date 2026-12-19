@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import React from "react";
 
 // Wrapper component for testing with Next.js app router
@@ -19,31 +19,6 @@ jest.mock("next/link", () => {
     };
     MockLink.displayName = "MockLink";
     return MockLink;
-});
-
-// Mock icon components
-jest.mock("@/components/icons/auction-icon", () => {
-    const MockIcon = () => <div data-testid="auction-icon" />;
-    MockIcon.displayName = "MockAuctionIcon";
-    return MockIcon;
-});
-
-jest.mock("@/components/icons/document-icon", () => {
-    const MockIcon = () => <div data-testid="document-icon" />;
-    MockIcon.displayName = "MockDocumentIcon";
-    return MockIcon;
-});
-
-jest.mock("@/components/icons/horn-icon", () => {
-    const MockIcon = () => <div data-testid="horn-icon" />;
-    MockIcon.displayName = "MockHornIcon";
-    return MockIcon;
-});
-
-jest.mock("@/components/icons/shop-icon", () => {
-    const MockIcon = () => <div data-testid="shop-icon" />;
-    MockIcon.displayName = "MockShopIcon";
-    return MockIcon;
 });
 
 describe("Homepage Component", () => {
@@ -108,6 +83,23 @@ describe("Homepage Component", () => {
                 .getByRole("heading", { name: "물물교환 준비 계산기" })
                 .closest("a")
         ).toHaveAttribute("href", "/tools/barter");
+    });
+
+    test("Each tool sits once inside its group's section", () => {
+        const enhance = screen.getByRole("region", { name: "강화 시뮬레이터" });
+        expect(
+            within(enhance).getByRole("heading", { level: 2 })
+        ).toHaveTextContent("강화 시뮬레이터");
+        expect(
+            within(enhance).getByRole("link", { name: /세공 시뮬레이터/ })
+        ).toHaveAttribute("href", "/simulators/reforge");
+        expect(
+            within(enhance).queryByRole("link", { name: /경매장/ })
+        ).toBeNull();
+        expect(
+            screen.getAllByRole("link", { name: /세공 시뮬레이터/ })
+        ).toHaveLength(1);
+        expect(screen.queryByRole("region", { name: "도움" })).toBeNull();
     });
 
     test("Retired feature links should not render", () => {

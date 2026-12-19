@@ -125,8 +125,13 @@ async function openMarket(page: Page, options?: MarketRouteOptions) {
     return counts;
 }
 
-async function searchMarket(page: Page, itemName = "아이템") {
-    await page.getByPlaceholder("아이템명").fill(itemName);
+function searchInput(page: Page) {
+    return page.getByPlaceholder("아이템 이름을 입력하세요.");
+}
+
+/** Searches with Enter, as the in-game auction does. */
+async function searchMarket(page: Page, itemName = "공통 아이템") {
+    await searchInput(page).fill(itemName);
     await Promise.all([
         page.waitForResponse(
             response =>
@@ -138,17 +143,67 @@ async function searchMarket(page: Page, itemName = "아이템") {
                 new URL(response.url()).pathname === "/api/auction/history" &&
                 response.ok()
         ),
-        page.getByRole("button", { name: "검색", exact: true }).click(),
+        searchInput(page).press("Enter"),
     ]);
-    await expect(
-        page.getByRole("button", { name: "검색", exact: true })
-    ).toBeVisible();
+    await expect(listingsOf(page).getByRole("table")).toBeVisible();
+}
+
+/** Narrows the mixed "아이템" listings to every loaded one. */
+async function showAllListings(page: Page) {
+    await page.getByRole("checkbox", { name: "이름 일치" }).uncheck();
+}
+
+function listingsOf(page: Page) {
+    return page.getByRole("region", { name: "매물" });
+}
+
+function optionWindow(page: Page) {
+    return page.getByRole("dialog", { name: "세부 옵션 검색" });
+}
+
+function conditionsOf(page: Page) {
+    return page.getByRole("region", { name: "적용한 세부 옵션" });
+}
+
+async function openOptionWindow(page: Page) {
+    await page.getByRole("button", { name: /^세부 옵션 검색/ }).click();
+    return optionWindow(page);
+}
+
+async function addOption(dialog: Locator, row: number, kind: string) {
+    await dialog.getByLabel(`옵션 ${row} 종류`).selectOption({ label: kind });
+    return dialog.getByRole("group", { name: `옵션 ${row}`, exact: true });
+}
+
+async function selectCategory(page: Page, group: string, category: string) {
+    const tree = page.getByRole("navigation", { name: "카테고리" });
+    const toggle = tree.getByRole("button", { name: /^카테고리:/ });
+    if (await toggle.isVisible()) await toggle.click();
+    await tree.getByRole("button", { name: group }).click();
+    await tree.getByRole("button", { name: category, exact: true }).click();
+}
+
+async function expectNoSidewaysScroll(page: Page) {
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () =>
+                    document.documentElement.scrollWidth <=
+                    document.documentElement.clientWidth
+            )
+        )
+        .toBe(true);
 }
 
 function recentSalesButton(page: Page) {
-    return page.getByRole("button", {
-        name: "최근 1시간 완료 거래 3건 보기",
-    });
+    return page.getByRole("button", { name: /^최근 1시간 거래.*3건/ });
+}
+
+/** From 1280px the detail is docked; below, it is a window. */
+function itemDetail(page: Page) {
+    const role =
+        page.viewportSize()!.width >= 1280 ? "complementary" : "dialog";
+    return page.getByRole(role, { name: "아이템 상세 정보" });
 }
 
 function recentSalesDialog(page: Page) {
@@ -189,9 +244,9 @@ async function closeRecentSalesChart(
     trigger: Locator,
     listings: Locator
 ) {
-    await dialog.getByRole("button", { name: "닫기" }).click();
+    await dialog.getByRole("button", { name: "닫기" }).last().click();
     await expect(trigger).toBeFocused();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
+    await expect(searchInput(page)).toHaveValue("공통 아이템");
     await expect(listings.getByRole("table")).toBeVisible();
 }
 
@@ -199,132 +254,6 @@ function comparisonCheckbox(page: Page, itemNumber: number) {
     return page.getByRole("checkbox", {
         name: new RegExp(`^아이템 ${itemNumber}, .*비교 선택$`),
     });
-}
-
-function resultFilterDialog(page: Page) {
-    return page.getByRole("dialog", { name: "결과 필터" });
-}
-
-async function applyAuctionResultFilters(
-    page: Page,
-    filters: { exactItemName?: string; min?: string; max?: string }
-) {
-    await page.getByRole("button", { name: /^결과 필터(?:,|$)/ }).click();
-    const dialog = resultFilterDialog(page);
-    if (filters.exactItemName) {
-        await dialog
-            .getByLabel("정확한 아이템")
-            .selectOption(filters.exactItemName);
-    }
-    if (filters.min) await dialog.getByLabel("최소 단가").fill(filters.min);
-    if (filters.max) await dialog.getByLabel("최대 단가").fill(filters.max);
-    await dialog.getByRole("button", { name: "적용" }).click();
-}
-
-async function expectResponsiveResultFilterDialog(
-    page: Page,
-    table: Locator,
-    trigger: Locator
-) {
-    await trigger.scrollIntoViewIfNeeded();
-    // The image column is deliberately hidden below md.
-    if (
-        await table.locator("tbody tr:first-child td:first-child").isVisible()
-    ) {
-        await expect
-            .poll(() =>
-                table
-                    .locator("img:visible")
-                    .evaluateAll(
-                        images =>
-                            images.length > 0 &&
-                            images.every(
-                                image => (image as HTMLImageElement).complete
-                            )
-                    )
-            )
-            .toBe(true);
-    }
-    const tableBefore = await table.boundingBox();
-    const triggerBox = await trigger.boundingBox();
-    await trigger.click();
-    const dialog = resultFilterDialog(page);
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "닫기" })).toBeFocused();
-    const dialogBox = await dialog.boundingBox();
-    const viewport = page.viewportSize()!;
-    expect(tableBefore).not.toBeNull();
-    await expect.poll(() => table.boundingBox()).toEqual(tableBefore);
-    expect(triggerBox).not.toBeNull();
-    expect(dialogBox).not.toBeNull();
-    if (viewport.width < 640) {
-        expect(
-            await dialog.evaluate(node => getComputedStyle(node).position)
-        ).toBe("fixed");
-        expect(
-            await dialog.evaluate(node => getComputedStyle(node).bottom)
-        ).toBe("0px");
-        expect(dialogBox!.width).toBeGreaterThanOrEqual(viewport.width - 32);
-        expect(dialogBox!.width).toBeLessThanOrEqual(viewport.width);
-        expect(dialogBox!.y).toBeGreaterThanOrEqual(0);
-        expect(dialogBox!.y + dialogBox!.height).toBeLessThanOrEqual(
-            viewport.height
-        );
-    } else {
-        expect(dialogBox!.width).toBeLessThan(400);
-        expect(dialogBox!.y).toBeGreaterThanOrEqual(triggerBox!.y);
-        expect(
-            Math.abs(
-                dialogBox!.x +
-                    dialogBox!.width -
-                    (triggerBox!.x + triggerBox!.width)
-            )
-        ).toBeLessThanOrEqual(2);
-    }
-    return dialog;
-}
-
-async function expectFilteredAuctionResults(page: Page, listings: Locator) {
-    await expect(
-        page.getByRole("button", { name: "결과 필터, 2개 적용" })
-    ).toBeVisible();
-    await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
-    await expect(listings.locator("tbody tr")).toHaveCount(4);
-    for (const itemNumber of [1, 2, 3, 4]) {
-        await expect(
-            page.getByRole("button", { name: `아이템 ${itemNumber}` })
-        ).toBeVisible();
-    }
-    const metrics = listings.locator("dl");
-    await expect(metrics.getByText("100 Gold")).toBeVisible();
-    await expect(metrics.getByText("250 Gold")).toBeVisible();
-    await expect(metrics.getByText("4개")).toBeVisible();
-    await expect(metrics.getByText("10개")).toBeVisible();
-    await expect(listings.getByText(/최근 1시간 거래 중앙값 대비/)).toHaveCount(
-        0
-    );
-    await expect(
-        listings.getByText(
-            "필터 선택지와 요약은 현재 불러온 일부 매물만 반영합니다."
-        )
-    ).toBeVisible();
-}
-
-async function verifyMobileListingScroll(page: Page, listings: Locator) {
-    if ((page.viewportSize()?.width ?? 1000) >= 640) return;
-    const scroll = listings.getByRole("table").locator("..");
-    await scroll.scrollIntoViewIfNeeded();
-    await expect
-        .poll(() =>
-            scroll.evaluate(node => node.scrollWidth > node.clientWidth)
-        )
-        .toBe(true);
-    await scroll.evaluate(node => {
-        node.scrollLeft = node.scrollWidth;
-    });
-    await expect(
-        listings.getByRole("columnheader", { name: /비교/ })
-    ).toBeInViewport();
 }
 
 async function selectComparisonItems(page: Page, itemNumbers: number[]) {
@@ -335,84 +264,50 @@ async function selectComparisonItems(page: Page, itemNumbers: number[]) {
     }
 }
 
-async function verifyMobileComparisonScroll(page: Page) {
-    if ((page.viewportSize()?.width ?? 1000) >= 640) return;
-    const scroll = page.getByTestId("auction-comparison-scroll");
-    await expect
-        .poll(() =>
-            scroll.evaluate(node => node.scrollWidth > node.clientWidth)
-        )
-        .toBe(true);
-    await scroll.evaluate(node => {
-        node.scrollLeft = node.scrollWidth;
-    });
-    await expect(
-        page.getByRole("columnheader", { name: /매물 4/ })
-    ).toBeInViewport();
-}
-
-const filteredAuctionPreset = {
+const filteredFavorite = {
     name: "주력 장비",
-    itemName: "아이템",
+    itemName: "공통 아이템",
     category: "검",
     optionFilters: {
-        enchantName: "여명",
-        reforge: { optionName: "볼트 대미지", minLevel: 10 },
+        enchantPrefix: "여명",
+        reforges: [{ optionName: "볼트 대미지", minLevel: 10 }],
         erg: { grade: "S", minLevel: 40 },
     },
 };
+const FILTERED_QUERY = new URLSearchParams({
+    q: "공통 아이템",
+    category: "검",
+    option_enchant_prefix: "여명",
+    option_reforge_1: "볼트 대미지",
+    option_reforge_1_min_level: "10",
+    option_erg: "present",
+    option_erg_grade: "S",
+    option_erg_min_level: "40",
+});
 
-function auctionPresetDialog(page: Page) {
-    return page.getByRole("dialog", { name: "검색 프리셋" });
-}
-
-function auctionPresetRow(dialog: Locator, name: string) {
-    return dialog.getByRole("heading", { name }).locator("..");
-}
-
-async function storedAuctionPresets(page: Page): Promise<unknown[]> {
-    const presets: unknown = await page.evaluate(() =>
-        JSON.parse(localStorage.getItem("auctionOptionPresets")!)
+async function readStorage(page: Page, key: string): Promise<unknown> {
+    return page.evaluate(
+        name => JSON.parse(localStorage.getItem(name)!) as unknown,
+        key
     );
-    if (!Array.isArray(presets)) {
-        throw new Error("Stored auction presets must be an array");
-    }
-    return presets;
 }
 
-async function seedAuctionPreset(page: Page) {
-    await page.addInitScript(preset => {
-        localStorage.setItem("auctionOptionPresets", JSON.stringify([preset]));
-    }, filteredAuctionPreset);
+/** Seeds storage once, so a reload keeps what the page wrote since. */
+async function seedStorage(page: Page, values: Record<string, unknown>) {
+    await page.addInitScript(entries => {
+        if (sessionStorage.getItem("seeded")) return;
+        sessionStorage.setItem("seeded", "true");
+        for (const [key, value] of Object.entries(entries))
+            localStorage.setItem(
+                key,
+                typeof value === "string" ? value : JSON.stringify(value)
+            );
+    }, values);
 }
 
-async function saveFilteredAuctionPreset(page: Page) {
-    const counts = await setupMarketRoutes(page);
-    await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByPlaceholder("아이템명").fill("아이템");
-    await page.getByRole("button", { name: "모든 카테고리" }).click();
-    await page.getByRole("button", { name: "검", exact: true }).click();
-    await page.locator("summary").filter({ hasText: "검색 필터" }).click();
-    await page.getByLabel("접두 인챈트").fill("여명");
-    await page.getByLabel("세공 1 옵션 이름").fill("볼트 대미지");
-    await page.getByLabel("세공 1 최소 레벨").fill("10");
-    await page.getByRole("checkbox", { name: "에르그 있음" }).check();
-    await page.getByLabel("에르그 등급").selectOption("S");
-    await page.getByLabel("에르그 최소 레벨").fill("40");
-    await page.getByRole("button", { name: "조건 적용" }).click();
-    await expect.poll(() => counts.auction).toBe(1);
-    await page.getByPlaceholder("아이템명").fill("저장하면 안 되는 초안");
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    const dialog = auctionPresetDialog(page);
-    await expect(
-        dialog.getByText(/다른 기기와 동기화되지 않습니다/)
-    ).toBeVisible();
-    await dialog.getByLabel("프리셋 이름").fill(filteredAuctionPreset.name);
-    await dialog.getByRole("button", { name: "저장" }).click();
-    await expect(dialog.getByRole("status")).toHaveText(
-        "프리셋을 저장했습니다."
-    );
-    return { counts, dialog };
+async function manageFavorites(page: Page) {
+    await page.getByRole("button", { name: "즐겨찾기 관리" }).click();
+    return page.getByRole("dialog", { name: "즐겨찾기 관리" });
 }
 
 async function installHornNotificationFake(page: Page) {
@@ -476,93 +371,83 @@ test("auction URL restores on open and refresh", async ({ page }) => {
         { waitUntil: "networkidle" }
     );
 
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("한글 검");
+    await expect(searchInput(page)).toHaveValue("한글 검");
     await expect(
-        page.getByRole("button", { name: "검", exact: true })
-    ).toBeVisible();
+        page
+            .getByRole("navigation", { name: "카테고리" })
+            .locator('[aria-current="true"]')
+    ).toHaveText("검");
     await expect(page.getByText("인챈트 (위치 무관): 여명")).toBeVisible();
     await expect(page.getByText("에르그: 있음, S등급")).toBeVisible();
     await expect.poll(() => counts).toEqual({ auction: 1, history: 1 });
 
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("한글 검");
+    await expect(searchInput(page)).toHaveValue("한글 검");
     await expect(page.getByText("인챈트 (위치 무관): 여명")).toBeVisible();
     await expect.poll(() => counts).toEqual({ auction: 2, history: 2 });
 });
 
-test("auction option filters validate, apply, remove, clear, and follow history", async ({
+test("auction options validate, search, remove, clear, and follow history", async ({
     page,
 }) => {
     const counts = await setupMarketRoutes(page);
     await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByPlaceholder("아이템명").fill("아이템");
-    await page.locator("summary").filter({ hasText: "검색 필터" }).click();
-    await page.getByLabel("세공 1 옵션 이름").fill("볼트 대미지");
-    await page.getByRole("button", { name: "조건 적용" }).click();
-    await expect(
-        page.getByRole("alert").filter({
-            hasText: "세공 옵션 이름과 최소 레벨을 함께 입력해주세요.",
-        })
-    ).toBeVisible();
+    await searchInput(page).fill("공통 아이템");
+    const dialog = await openOptionWindow(page);
+    const reforge = await addOption(dialog, 1, "세공");
+    await reforge.getByLabel("세공 이름").fill("볼트 대미지");
+    await reforge.getByLabel("최소 레벨").press("Enter");
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "세공 옵션 이름과 최소 레벨을 함께 입력해주세요."
+    );
     expect(counts).toEqual({ auction: 0, history: 0 });
     expect(new URL(page.url()).searchParams.has("q")).toBe(false);
 
-    await page.getByLabel("접두 인챈트").fill("여명");
-    await page.getByLabel("세공 1 최소 레벨").fill("10");
-    await page.getByRole("checkbox", { name: "에르그 있음" }).check();
-    await page.getByLabel("에르그 등급").selectOption("S");
-    await page.getByLabel("에르그 최소 레벨").fill("40");
-    await page.getByRole("button", { name: "조건 적용" }).click();
+    await reforge.getByLabel("최소 레벨").fill("10");
+    const prefix = await addOption(dialog, 2, "접두 인챈트");
+    await prefix.getByLabel("접두 인챈트 이름").fill("여명");
+    const erg = await addOption(dialog, 3, "에르그");
+    await erg.getByLabel("에르그 등급").selectOption("S");
+    await erg.getByLabel("최소 레벨").fill("40");
+    await erg.getByLabel("최소 레벨").press("Enter");
+    await expect(dialog).not.toBeVisible();
 
-    await expect.poll(() => counts.auction).toBe(1);
-    await expect.poll(() => counts.history).toBe(1);
-    const appliedUrl = new URL(page.url());
-    expect(appliedUrl.searchParams.get("q")).toBe("아이템");
-    expect(appliedUrl.searchParams.get("option_enchant_prefix")).toBe("여명");
-    expect(appliedUrl.searchParams.get("option_reforge_1")).toBe("볼트 대미지");
-    expect(appliedUrl.searchParams.get("option_reforge_1_min_level")).toBe("10");
-    expect(appliedUrl.searchParams.get("option_erg_grade")).toBe("S");
-    expect(appliedUrl.searchParams.get("option_erg_min_level")).toBe("40");
+    await expect.poll(() => counts).toEqual({ auction: 1, history: 1 });
+    const applied = new URL(page.url()).searchParams;
+    for (const [key, value] of FILTERED_QUERY)
+        expect(applied.get(key)).toBe(key === "category" ? null : value);
 
-    const active = page.getByRole("region", {
-        name: "활성 검색 필터 조건",
-    });
-    await expect(active.getByText("접두 인챈트: 여명")).toBeVisible();
-    await expect(active.getByText(/모든 활성 조건을 만족/)).toContainText(
-        "최근 완료 거래에는 적용되지 않습니다."
-    );
+    const active = conditionsOf(page);
+    await expect(active).toContainText("최근 거래가에는 적용되지 않습니다.");
     await expect(
-        page.getByText(/검색 필터 조건으로 전체 11개 매물을 확인했습니다/)
-    ).toContainText("판정할 수 없는 1개 매물은 결과에서 제외했습니다.");
-    await expect(page.getByText(/최근 1시간 거래 중앙값 대비/)).toHaveCount(0);
+        page.getByRole("button", { name: "세부 옵션 검색 (3)" })
+    ).toBeVisible();
+    await expect(
+        listingsOf(page).getByText(
+            "전체 11개 매물 가운데 옵션 값을 판정할 수 없는 1개는 결과에서 제외했습니다."
+        )
+    ).toBeVisible();
+    await expect(page.getByRole("search")).toContainText(
+        "조건에 맞는 최저가 100 Gold"
+    );
+    await expect(page.getByText(/거래 중앙값 대비/)).toHaveCount(0);
 
-    const details = page.locator("details").filter({
-        hasText: "검색 필터",
-    });
-    await details.locator(":scope > summary").click();
-    await expect(details).not.toHaveAttribute("open", "");
-    await expect(active.getByText("접두 인챈트: 여명")).toBeVisible();
-
-    await page.getByPlaceholder("아이템명").fill("미제출 검색어");
+    await searchInput(page).fill("미제출 검색어");
     await active
         .getByRole("button", {
             name: "세공: 볼트 대미지 10레벨 이상 조건 제거",
         })
         .click();
     await expect.poll(() => counts.auction).toBe(2);
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
-    expect(new URL(page.url()).searchParams.get("q")).toBe("아이템");
-    expect(new URL(page.url()).searchParams.has("option_reforge_1")).toBe(false);
+    await expect(searchInput(page)).toHaveValue("공통 아이템");
+    expect(new URL(page.url()).searchParams.get("q")).toBe("공통 아이템");
+    expect(new URL(page.url()).searchParams.has("option_reforge_1")).toBe(
+        false
+    );
 
-    await active
-        .getByRole("button", { name: "검색 필터 조건 전체 해제" })
-        .click();
+    await active.getByRole("button", { name: "모두 지우기" }).click();
     await expect.poll(() => counts.auction).toBe(3);
-    expect(
-        Array.from(new URL(page.url()).searchParams.keys()).some(key =>
-            key.startsWith("option_")
-        )
-    ).toBe(false);
+    expect(Array.from(new URL(page.url()).searchParams.keys())).toEqual(["q"]);
     await expect(active).not.toBeVisible();
 
     await page.goBack();
@@ -571,166 +456,108 @@ test("auction option filters validate, apply, remove, clear, and follow history"
     await page.goForward();
     await expect(page.getByText("접두 인챈트: 여명")).not.toBeVisible();
     await expect.poll(() => counts.auction).toBe(5);
-
-    if ((page.viewportSize()?.width ?? 1000) < 640) {
-        await expect
-            .poll(() =>
-                page.evaluate(
-                    () =>
-                        document.documentElement.scrollWidth <=
-                        document.documentElement.clientWidth
-                )
-            )
-            .toBe(true);
-    }
+    await expectNoSidewaysScroll(page);
 });
 
-test("auction presets persist and restore the committed search", async ({
-    page,
-}) => {
-    const { counts, dialog } = await saveFilteredAuctionPreset(page);
-    expect(await storedAuctionPresets(page)).toEqual([{ ...filteredAuctionPreset, optionFilters: { enchantPrefix: "여명", reforges: [filteredAuctionPreset.optionFilters.reforge], erg: filteredAuctionPreset.optionFilters.erg } }]);
-    await dialog.getByRole("button", { name: "닫기" }).click();
-    await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    const beforeLoad = counts.auction;
-    await auctionPresetRow(auctionPresetDialog(page), "주력 장비")
-        .getByRole("button", { name: "불러오기" })
-        .click();
-    await expect.poll(() => counts.auction).toBe(beforeLoad + 1);
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
-    await expect(page.getByText("접두 인챈트: 여명")).toBeVisible();
-    await expect(page.getByText("세공: 볼트 대미지 10레벨 이상")).toBeVisible();
-    await expect(
-        page.getByText("에르그: 있음, S등급, 40레벨 이상")
-    ).toBeVisible();
-});
-
-test("auction presets can be renamed", async ({ page }) => {
-    await seedAuctionPreset(page);
-    await openMarket(page);
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    const dialog = auctionPresetDialog(page);
-    const row = auctionPresetRow(dialog, "주력 장비");
-    await row.getByRole("button", { name: "이름 변경" }).click();
-    await row.getByLabel("주력 장비 새 이름").fill("에르그 장비");
-    await row.getByRole("button", { name: "확인" }).click();
-    await expect(
-        dialog.getByRole("heading", { name: "에르그 장비" })
-    ).toBeVisible();
-    expect(await storedAuctionPresets(page)).toEqual([
-        { ...filteredAuctionPreset, name: "에르그 장비" },
-    ]);
-});
-
-test("auction presets can be deleted", async ({ page }) => {
-    await seedAuctionPreset(page);
-    await openMarket(page);
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    const dialog = auctionPresetDialog(page);
-    const row = auctionPresetRow(dialog, "주력 장비");
-    await row.getByRole("button", { name: "삭제" }).click();
-    await expect(
-        dialog.getByText("저장된 검색 프리셋이 없습니다.")
-    ).toBeVisible();
-    expect(await storedAuctionPresets(page)).toEqual([]);
-});
-
-test("auction preset duplicate names and the 20-item limit show feedback", async ({
-    page,
-}) => {
-    await page.addInitScript(() => {
-        localStorage.setItem(
-            "auctionOptionPresets",
-            JSON.stringify(
-                Array.from({ length: 20 }, (_, index) => ({
-                    name: `프리셋 ${index}`,
-                    itemName: "아이템",
-                    category: "모든 카테고리",
-                    optionFilters: {},
-                }))
-            )
-        );
-    });
-    await openMarket(page);
-    await searchMarket(page);
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    const dialog = page.getByRole("dialog", { name: "검색 프리셋" });
-    const name = dialog.getByLabel("프리셋 이름");
-
-    await name.fill(" 프리셋   0 ");
-    await dialog.getByRole("button", { name: "저장" }).click();
-    await expect(dialog.getByRole("alert")).toHaveText(
-        "같은 이름의 프리셋이 이미 있습니다."
-    );
-    await name.fill("추가 프리셋");
-    await dialog.getByRole("button", { name: "저장" }).click();
-    await expect(dialog.getByRole("alert")).toHaveText(
-        "프리셋은 최대 20개까지 저장할 수 있습니다."
-    );
-    await expect(dialog.getByText("저장된 프리셋 (20/20)")).toBeVisible();
-});
-
-test("auction presets recover from corrupt storage and preview obsolete filters", async ({
+test("auction favourites save the committed search and drop current options", async ({
     page,
 }) => {
     const counts = await setupMarketRoutes(page);
-    await page.addInitScript(() => {
-        if (sessionStorage.getItem("auctionPresetSeeded")) return;
-        sessionStorage.setItem("auctionPresetSeeded", "true");
-        localStorage.setItem("auctionOptionPresets", "{broken");
-    });
-    await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    let dialog = page.getByRole("dialog", { name: "검색 프리셋" });
-    await expect(dialog.getByRole("status")).toHaveText(
-        "읽을 수 없는 저장 프리셋 1개를 제외했습니다."
-    );
+    await page.goto(`/auction?${FILTERED_QUERY}`, { waitUntil: "networkidle" });
+    await searchInput(page).fill("저장하면 안 되는 초안");
+    await page.getByRole("button", { name: "즐겨찾기 등록" }).click();
+    const dialog = page.getByRole("dialog", { name: "즐겨찾기 등록" });
     await expect(
-        dialog.getByText("저장된 검색 프리셋이 없습니다.")
+        dialog.getByText("세공: 볼트 대미지 10레벨 이상")
     ).toBeVisible();
-    await dialog.getByRole("button", { name: "닫기" }).click();
-    await searchMarket(page);
+    await dialog.getByLabel("즐겨찾기 이름").fill(filteredFavorite.name);
+    await dialog.getByLabel("즐겨찾기 이름").press("Enter");
+    await expect(
+        page.getByRole("status").filter({ hasText: "즐겨찾기를 저장했습니다." })
+    ).toBeVisible();
+    expect(await readStorage(page, "auctionFavorites")).toEqual([
+        filteredFavorite,
+    ]);
 
-    await page.evaluate(() => {
-        localStorage.setItem(
-            "auctionOptionPresets",
-            JSON.stringify([
-                {
-                    name: "구형 프리셋",
-                    itemName: "복구 검",
-                    category: "모든 카테고리",
-                    optionFilters: {
-                        enchantName: "여명",
-                        removedFilter: true,
-                    },
-                },
-            ])
-        );
-    });
-    await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "검색 프리셋" }).click();
-    dialog = page.getByRole("dialog", { name: "검색 프리셋" });
-    const row = dialog
-        .getByRole("heading", { name: "구형 프리셋" })
-        .locator("..");
+    await page.goto("/auction", { waitUntil: "networkidle" });
     const beforeLoad = counts.auction;
-    await row.getByRole("button", { name: "불러오기" }).click();
-    const warning = dialog.getByRole("alert");
-    await expect(warning.getByText(/removedFilter/)).toBeVisible();
-    await expect(warning.getByText(/인챈트 \(위치 무관\): 여명/)).toBeVisible();
-    expect(counts.auction).toBe(beforeLoad);
+    await page.getByRole("button", { name: /^주력 장비/ }).click();
+    await expect.poll(() => counts.auction).toBe(beforeLoad + 1);
+    await expect(searchInput(page)).toHaveValue("공통 아이템");
+    await expect(
+        conditionsOf(page).getByRole("button", { name: /조건 제거$/ })
+    ).toHaveCount(3);
+});
 
-    await warning
+test("earlier favourites and presets move once without being changed", async ({
+    page,
+}) => {
+    const old = {
+        auctionOptionPresets: Array.from({ length: 20 }, (_, index) => ({
+            name: `프리셋 ${index}`,
+            itemName: "공통 아이템",
+            category: "모든 카테고리",
+            optionFilters: { enchantName: "여명" },
+        })),
+        favorites: Array.from({ length: 20 }, (_, index) => ({
+            itemName: `예전 아이템 ${index}`,
+            category: "모든 카테고리",
+        })),
+    };
+    await seedStorage(page, old);
+    await setupMarketRoutes(page);
+    await page.goto("/auction", { waitUntil: "networkidle" });
+    let dialog = await manageFavorites(page);
+    const rows = dialog
+        .getByRole("list", { name: "즐겨찾기 목록" })
+        .getByRole("button");
+    await expect(rows).toHaveCount(40);
+    await rows.filter({ hasText: /^예전 아이템 19$/ }).click();
+    await dialog.getByRole("button", { name: "즐겨찾기 이름 변경" }).click();
+    await dialog.getByLabel("즐겨찾기 이름").fill(" 프리셋   0 ");
+    await dialog.getByRole("button", { name: "이 이름으로 변경" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "같은 이름의 즐겨찾기가 이미 있습니다."
+    );
+    await dialog.getByRole("button", { name: "즐겨찾기 삭제" }).click();
+    await expect(rows).toHaveCount(39);
+
+    await page.reload({ waitUntil: "networkidle" });
+    dialog = await manageFavorites(page);
+    await expect(rows).toHaveCount(39);
+    expect(await readStorage(page, "auctionOptionPresets")).toEqual(
+        old.auctionOptionPresets
+    );
+    expect(await readStorage(page, "favorites")).toEqual(old.favorites);
+});
+
+test("a favourite with obsolete options is reviewed before searching", async ({
+    page,
+}) => {
+    await seedStorage(page, {
+        auctionFavorites: [
+            {
+                name: "구형 검색",
+                itemName: "복구 검",
+                category: "모든 카테고리",
+                optionFilters: { enchantName: "여명", removedFilter: true },
+            },
+        ],
+    });
+    const counts = await openMarket(page);
+    await page.getByRole("button", { name: /^구형 검색/ }).click();
+    const dialog = page.getByRole("dialog", { name: "즐겨찾기 관리" });
+    await expect(dialog.getByRole("alert")).toContainText("removedFilter");
+    await expect(dialog.getByText("인챈트 (위치 무관): 여명")).toBeVisible();
+    expect(counts.auction).toBe(0);
+    await dialog
         .getByRole("button", { name: "지원되는 조건으로 검색" })
         .click();
-    await expect.poll(() => counts.auction).toBe(beforeLoad + 1);
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("복구 검");
-    await expect(page.getByText("인챈트 (위치 무관): 여명")).toBeVisible();
-    expect(new URL(page.url()).searchParams.get("option_enchant")).toBe("여명");
-    expect(new URL(page.url()).searchParams.has("option_removedFilter")).toBe(
-        false
-    );
+    await expect.poll(() => counts.auction).toBe(1);
+    await expect(searchInput(page)).toHaveValue("복구 검");
+    const params = new URL(page.url()).searchParams;
+    expect(params.get("option_enchant")).toBe("여명");
+    expect(params.has("option_removedFilter")).toBe(false);
 });
 
 test("auction URL removes invalid option filters with visible feedback", async ({
@@ -741,7 +568,7 @@ test("auction URL removes invalid option filters with visible feedback", async (
         waitUntil: "networkidle",
     });
 
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("한글 검");
+    await expect(searchInput(page)).toHaveValue("한글 검");
     await expect(
         page.getByRole("alert").filter({
             hasText: "세공 옵션 이름과 최소 레벨을 함께 입력해주세요.",
@@ -765,18 +592,18 @@ test("auction history follows committed searches without duplicate entries", asy
     expect(counts).toEqual({ auction: 3, history: 3 });
 
     await page.goBack();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("첫 검색");
+    await expect(searchInput(page)).toHaveValue("첫 검색");
     await expect.poll(() => counts.auction).toBe(4);
     await page.goBack();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("");
+    await expect(searchInput(page)).toHaveValue("");
     expect(new URL(page.url()).searchParams.get("view")).toBe("compact");
     expect(new URL(page.url()).searchParams.has("q")).toBe(false);
 
     await page.goForward();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("첫 검색");
+    await expect(searchInput(page)).toHaveValue("첫 검색");
     await expect.poll(() => counts.auction).toBe(5);
     await page.goForward();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("두 번째 검색");
+    await expect(searchInput(page)).toHaveValue("두 번째 검색");
     await expect.poll(() => counts.auction).toBe(6);
 });
 
@@ -799,8 +626,10 @@ test("auction URL replaces obsolete values with visible feedback", async ({
         })
     ).toBeVisible();
     await expect(
-        page.getByRole("button", { name: "모든 카테고리", exact: true })
-    ).toBeVisible();
+        page
+            .getByRole("navigation", { name: "카테고리" })
+            .locator('[aria-current="true"]')
+    ).toHaveText("전체");
     expect(counts).toEqual({ auction: 1, history: 1 });
 });
 
@@ -915,153 +744,133 @@ test("auction search reports a copy failure", async ({ page }) => {
     ).toBeVisible();
 });
 
-test("auction search renders the incomplete market snapshot", async ({
-    page,
-}) => {
+test("the market line covers only the searched item", async ({ page }) => {
     const counts = await openMarket(page);
     await searchMarket(page);
-    const snapshot = page.getByRole("region", { name: "경매 시장 현황" });
-    await expect(
-        snapshot.getByText(
-            "현재 매물은 판매자의 제시 가격이며, 최근 거래는 최근 1시간 동안 실제 완료된 가격입니다."
-        )
-    ).toBeVisible();
-    const listings = page.getByRole("region", { name: "현재 등록 매물" });
-    const metrics = listings.locator("dl");
-    await expect(metrics.getByText("100 Gold")).toBeVisible();
-    await expect(metrics.getByText("600 Gold")).toBeVisible();
-    await expect(metrics.getByText("11개")).toBeVisible();
-    await expect(metrics.getByText("66개")).toBeVisible();
-    await expect(listings.getByText(/조회 완료:/)).toBeVisible();
-    await expect(
-        listings.getByText(
-            "필터 선택지와 요약은 현재 불러온 일부 매물만 반영합니다."
-        )
-    ).toBeVisible();
-    await expect(listings.getByText(/최근 1시간 거래 중앙값 대비/)).toHaveCount(
-        0
-    );
+    const search = page.getByRole("search");
+    // Four of the eleven loaded listings carry the searched name.
+    await expect(search).toContainText("불러온 매물 중 최저가 100 Gold");
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(4);
+    await expect(page.getByText(/거래 중앙값 대비/)).toHaveCount(0);
     await expect(recentSalesButton(page)).toBeVisible();
     await expect(recentSalesDialog(page)).not.toBeVisible();
-    await expect.poll(() => counts.auction).toBe(1);
-    await expect.poll(() => counts.history).toBe(1);
-});
-
-test("auction result filter dialog stays responsive", async ({ page }) => {
-    const counts = await openMarket(page);
-    await searchMarket(page);
-    const listings = page.getByRole("region", { name: "현재 등록 매물" });
-    const table = listings.getByRole("table");
-    const trigger = page.getByRole("button", { name: "결과 필터" });
-    const dialog = await expectResponsiveResultFilterDialog(
-        page,
-        table,
-        trigger
-    );
+    await showAllListings(page);
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(10);
+    await expect(search).toContainText("불러온 매물 중 최저가 100 Gold");
     expect(counts).toEqual({ auction: 1, history: 1 });
-    const initialViewport = page.viewportSize()!;
-    const alternateViewport = {
-        ...initialViewport,
-        width: initialViewport.width < 640 ? 800 : 390,
-    };
-    const expectScrollLock = (locked: boolean) =>
-        expect
-            .poll(() =>
-                page.evaluate(() => [
-                    document.documentElement.style.overflow,
-                    document.body.style.overflow,
-                ])
-            )
-            .toEqual(locked ? ["hidden", "hidden"] : ["", ""]);
-    await expectScrollLock(initialViewport.width < 640);
-    await page.setViewportSize(alternateViewport);
-    await expectScrollLock(alternateViewport.width < 640);
-    await expect(dialog).toBeVisible();
-    await page.setViewportSize(initialViewport);
-    await expectScrollLock(initialViewport.width < 640);
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(dialog).not.toBeVisible();
-    await expectScrollLock(false);
-    await page.setViewportSize({ ...initialViewport, width: 800 });
-    await page.setViewportSize({ ...initialViewport, width: 390 });
-    await expectScrollLock(false);
-    await expect(trigger).toBeFocused();
 });
 
-test("auction result filters apply and clear without fetching", async ({
+test("mixed listings ask for one item before showing a market", async ({
     page,
 }) => {
     const counts = await openMarket(page);
+    await searchMarket(page, "아이템");
+    await expect(page.getByRole("search")).toContainText(
+        "아이템 이름을 하나로 정하면 시세가 나옵니다."
+    );
+    await page
+        .getByRole("combobox", { name: "아이템 선택" })
+        .selectOption("기타 아이템");
+    await expect(searchInput(page)).toHaveValue("기타 아이템");
+    await expect(page.getByRole("search")).toContainText("최저가 500 Gold");
+    await expect.poll(() => counts).toEqual({ auction: 2, history: 2 });
+});
+
+test("ranges narrow the loaded listings without fetching", async ({ page }) => {
+    const counts = await openMarket(page);
     await searchMarket(page);
-    const listings = page.getByRole("region", { name: "현재 등록 매물" });
+    await showAllListings(page);
     await comparisonCheckbox(page, 5).click();
-    await page.getByLabel("다음 페이지").click();
-    await expect(page.getByText("2 / 2", { exact: true })).toBeVisible();
-    await applyAuctionResultFilters(page, {
-        exactItemName: "공통 아이템",
-        min: "100",
-        max: "400",
-    });
-    await expectFilteredAuctionResults(page, listings);
-    expect(counts).toEqual({ auction: 1, history: 1 });
-    const sort = page.getByRole("button", { name: /^가격 기준 정렬/ });
+    await page.getByRole("button", { name: "다음 쪽" }).click();
+    await expect(page.getByText("[ 2 / 2 ]")).toBeVisible();
+
+    const dialog = await openOptionWindow(page);
+    const price = await addOption(dialog, 1, "개당 가격(Gold)");
+    await price.getByLabel("최소").fill("300");
+    await price.getByLabel("최대").fill("600");
+    await price.getByLabel("최대").press("Enter");
+    const rows = listingsOf(page).locator("tbody tr");
+    await expect(rows).toHaveCount(4);
+    await expect(page.getByText("[ 1 / 1 ]")).toBeVisible();
+    await expect(page.getByRole("search")).toContainText("최저가 100 Gold");
+
+    const sort = listingsOf(page).getByRole("button", { name: /^가격/ });
     await sort.click();
-    await sort.click();
-    await expect(listings.locator("tbody tr").first()).toContainText(
-        "아이템 4"
-    );
-    await page.getByRole("button", { name: "결과 필터 전체 해제" }).click();
-    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
-    await expect(listings.locator("tbody tr")).toHaveCount(10);
+    await expect(rows.first()).toContainText("아이템 6");
+    await expect(
+        listingsOf(page).getByRole("columnheader", { name: /^가격/ })
+    ).toHaveAttribute("aria-sort", "descending");
+
+    await conditionsOf(page)
+        .getByRole("button", {
+            name: "개당 가격(Gold): 300 이상 600 이하 조건 제거",
+        })
+        .click();
+    await expect(page.getByText("[ 1 / 2 ]")).toBeVisible();
     await expect(comparisonCheckbox(page, 5)).toBeChecked();
-    await expect(listings.locator("tbody tr").last()).toContainText("아이템 2");
-    const lastRow = listings.locator("tbody tr").last();
-    await expect(lastRow.locator("td").nth(2)).toHaveText("200 Gold");
-    await expect(lastRow.locator("td").nth(3)).toHaveText("2");
     expect(counts).toEqual({ auction: 1, history: 1 });
-    await verifyMobileListingScroll(page, listings);
-});
 
-test("auction navigation clears result filters", async ({ page }) => {
-    const counts = await openMarket(page);
-    await searchMarket(page);
-    await applyAuctionResultFilters(page, { min: "300" });
-    await expect(
-        page.getByRole("button", { name: "결과 필터, 1개 적용" })
-    ).toBeVisible();
+    const again = await openOptionWindow(page);
+    await (
+        await addOption(again, 1, "개당 가격(Gold)")
+    )
+        .getByLabel("최소")
+        .fill("300");
+    await again.getByRole("button", { name: "찾기" }).click();
     await searchMarket(page, "새 아이템");
-    await expect(page.getByRole("button", { name: "결과 필터" })).toBeVisible();
-    await expect(
-        page.getByRole("button", { name: "결과 필터 전체 해제" })
-    ).toHaveCount(0);
+    await expect(conditionsOf(page)).not.toBeVisible();
     await page.goBack({ waitUntil: "networkidle" });
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
-    await expect(page.getByRole("button", { name: "결과 필터" })).toBeVisible();
-    await expect(
-        page.getByRole("button", { name: "결과 필터 전체 해제" })
-    ).toHaveCount(0);
-    await expect.poll(() => counts.auction).toBe(3);
-    await expect.poll(() => counts.history).toBe(3);
+    await expect(searchInput(page)).toHaveValue("공통 아이템");
+    await expect(conditionsOf(page)).not.toBeVisible();
 });
 
-test("compact recent-sale context stays inline and on demand", async ({
-    page,
-}) => {
-    const counts = await openMarket(page, { currentHasMore: false });
+test("every listing cell lines up with its header", async ({ page }) => {
+    await openMarket(page);
     await searchMarket(page);
-    const listings = page.getByRole("region", { name: "현재 등록 매물" });
-    const lowestMetric = listings.getByText("최저 단가").locator("..");
-    const trigger = recentSalesButton(page);
+    await expectNoSidewaysScroll(page);
+    const listings = listingsOf(page);
+    const boxes = await listings.locator("tr").evaluateAll(rows =>
+        rows.map(row =>
+            Array.from(row.children, cell => {
+                const { left, right } = cell.getBoundingClientRect();
+                return [Math.round(left), Math.round(right)];
+            })
+        )
+    );
+    if (page.viewportSize()!.width >= 768) {
+        for (const row of boxes) expect(row).toEqual(boxes[0]);
+        return;
+    }
+    // Stacked on phones: the name, price and time share a left edge in that order.
+    const row = listings.locator("tbody tr").first();
+    const name = (await row.getByRole("button").boundingBox())!;
+    const price = (await row.getByText("개당 :").boundingBox())!;
+    expect(price.x).toBeCloseTo(name.x, 0);
+    expect(price.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+});
 
-    await expect(lowestMetric.locator("dd")).toContainText("100 Gold");
-    await expect(lowestMetric.locator("dd")).toContainText(
-        "최근 1시간 거래 중앙값 대비 50% 낮음"
+test("recent sales stay inline and open on demand", async ({ page }) => {
+    const counts = await openMarket(page, { currentHasMore: false });
+    await page.unroute("**/api/auction/keyword-search?**");
+    await page.route("**/api/auction/keyword-search?**", route => {
+        counts.auction += 1;
+        return route.fulfill({
+            json: {
+                items: marketItems.map(item => ({ ...item, item_option: [] })),
+                hasMore: false,
+                nextCursor: null,
+            },
+        });
+    });
+    await searchMarket(page);
+    const listings = listingsOf(page);
+    const trigger = recentSalesButton(page);
+    await expect(page.getByRole("search")).toContainText(
+        /등록 최저가 100 Gold\s*· 거래 중앙값 대비 50% 낮음/
     );
     await expect(
         page.getByRole("img", { name: "최근 1시간 완료 거래 단가 추이" })
     ).toHaveCount(0);
-    await expect(listings.getByRole("table")).toBeVisible();
 
     await trigger.click();
     const dialog = recentSalesDialog(page);
@@ -1070,26 +879,87 @@ test("compact recent-sale context stays inline and on demand", async ({
     expect(counts).toEqual({ auction: 1, history: 1 });
 });
 
+test("loading more keeps the comparison and updates the market", async ({
+    page,
+}) => {
+    await openMarket(page);
+    await page.unroute("**/api/auction/keyword-search?**");
+    let failing = true;
+    await page.route("**/api/auction/keyword-search?**", route => {
+        const cursor = new URL(route.request().url()).searchParams.get(
+            "cursor"
+        );
+        if (!cursor)
+            return route.fulfill({
+                json: { items: marketItems, hasMore: true, nextCursor: "next" },
+            });
+        if (failing) return route.fulfill({ status: 502, json: {} });
+        return route.fulfill({
+            json: {
+                items: [
+                    {
+                        ...marketItems[0],
+                        item_display_name: "이어 받은 매물",
+                        auction_price_per_unit: 50,
+                    },
+                ],
+                hasMore: false,
+                nextCursor: null,
+            },
+        });
+    });
+    await searchMarket(page);
+    await comparisonCheckbox(page, 1).click();
+    const listings = listingsOf(page);
+    await listings.getByRole("button", { name: "더 불러오기" }).click();
+    await expect(listings.getByRole("alert")).toHaveText(
+        "매물을 더 불러오지 못했습니다."
+    );
+    await expect(listings.locator("tbody tr")).toHaveCount(4);
+    failing = false;
+    await listings.getByRole("button", { name: "다시 시도" }).click();
+    await expect(listings.locator("tbody tr")).toHaveCount(5);
+    await expect(listings.locator("tbody tr").first()).toContainText(
+        "이어 받은 매물"
+    );
+    await expect(page.getByRole("search")).toContainText("등록 최저가 50 Gold");
+    await expect(comparisonCheckbox(page, 1)).toBeChecked();
+    await expect(listings).toBeFocused();
+});
+
 test("auction comparison limits and clears selected listings", async ({
     page,
 }) => {
     await openMarket(page);
     await searchMarket(page);
-    await selectComparisonItems(page, [1, 2, 3, 4]);
-    const selection = page.getByRole("region", { name: "비교할 매물" });
-
-    await expect(selection.getByText("(4/4)", { exact: false })).toBeVisible();
-    await comparisonCheckbox(page, 5).click();
-    await expect(selection.getByRole("alert")).toHaveText(
-        "최대 4개까지 비교할 수 있습니다."
+    await showAllListings(page);
+    const list = listingsOf(page).getByRole("table");
+    const before = await list.evaluate(
+        node => node.getBoundingClientRect().top + window.scrollY
     );
+    await selectComparisonItems(page, [1, 2, 3, 4]);
+    expect(
+        await list.evaluate(
+            node => node.getBoundingClientRect().top + window.scrollY
+        )
+    ).toBe(before);
+
+    await expect(page.getByRole("button", { name: "비교 4/4" })).toBeVisible();
+    await comparisonCheckbox(page, 5).click();
+    await expect(
+        page
+            .getByRole("alert")
+            .filter({ hasText: "최대 4개까지 비교할 수 있습니다." })
+    ).toBeVisible();
     await expect(comparisonCheckbox(page, 5)).not.toBeChecked();
-    await selection
-        .getByRole("button", { name: /아이템 1 비교에서 제거/ })
-        .click();
-    await expect(selection.getByText("(3/4)", { exact: false })).toBeVisible();
-    await selection.getByRole("button", { name: "전체 해제" }).click();
-    await expect(selection).not.toBeVisible();
+    await page.getByRole("button", { name: "비교 4/4" }).click();
+    await page.getByRole("button", { name: /아이템 1 비교에서 빼기/ }).click();
+    await expect(
+        page.getByRole("dialog", { name: "매물 비교 3/4" })
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "비교 비우기" }).click();
+    await expect(page.getByRole("button", { name: "비교 0/4" })).toBeDisabled();
 });
 
 test("auction comparison aligns options in an accessible dialog", async ({
@@ -1097,28 +967,28 @@ test("auction comparison aligns options in an accessible dialog", async ({
 }) => {
     const counts = await openMarket(page);
     await searchMarket(page);
-    await selectComparisonItems(page, [1, 2, 3, 4]);
-    const selection = page.getByRole("region", { name: "비교할 매물" });
-    await selection.getByText("아이템 1 옵션 보기").click();
-    await expect(selection.getByText("공격 10~20")).toBeVisible();
-    const trigger = page.getByRole("button", { name: "선택한 매물 비교" });
+    await selectComparisonItems(page, [1, 2]);
+    const trigger = page.getByRole("button", { name: "비교 2/4" });
     await trigger.click();
-    const dialog = page.getByRole("dialog", { name: "장비 매물 비교" });
+    const dialog = page.getByRole("dialog", { name: "매물 비교 2/4" });
 
-    await expect(
-        dialog.getByRole("columnheader", { name: /매물 1/ })
-    ).toContainText("100 Gold");
-    await expect(dialog.getByRole("row", { name: /공격/ })).toContainText(
+    const price = dialog.getByRole("row", { name: /^개당 가격/ });
+    await expect(price).toContainText("100 Gold");
+    // Both values fit on screen together, also at 390px.
+    for (const cell of await price.getByRole("cell").all())
+        await expect(cell).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole("row", { name: /^공격/ })).toContainText(
         "수치 차이 있음"
     );
     await expect(
-        dialog.getByRole("row", { name: /밸런스/ }).getByText("—")
-    ).toHaveCount(3);
+        dialog.getByRole("row", { name: /^밸런스/ }).getByText("없음")
+    ).toHaveCount(1);
     await expect(
         dialog.getByRole("row", { name: /최대 대미지 증가/ })
     ).toContainText("최대 대미지 10 증가");
-    await verifyMobileComparisonScroll(page);
-    await dialog.getByRole("button", { name: "닫기" }).click();
+    // The site header must not cover the window.
+    await expect(dialog.getByRole("heading")).toBeInViewport({ ratio: 1 });
+    await dialog.getByRole("button", { name: "닫기" }).first().click();
     await expect(trigger).toBeFocused();
     expect(counts).toEqual({ auction: 1, history: 1 });
 });
@@ -1133,7 +1003,7 @@ test("inexact item names show recent-sales guidance", async ({ page }) => {
         })
     );
 
-    await page.getByPlaceholder("아이템명").fill("부분 이름");
+    await searchInput(page).fill("부분 이름");
     await Promise.all([
         page.waitForResponse(
             response =>
@@ -1145,16 +1015,12 @@ test("inexact item names show recent-sales guidance", async ({ page }) => {
                 new URL(response.url()).pathname === "/api/auction/history" &&
                 response.status() === 422
         ),
-        page.getByRole("button", { name: "검색", exact: true }).click(),
+        page.getByRole("button", { name: "찾기", exact: true }).click(),
     ]);
-    await expect(
-        page.getByText(
-            "최근 완료 거래는 정확한 아이템명으로만 조회할 수 있습니다. 검색 제안에서 아이템을 선택해 주세요.",
-            { exact: true }
-        )
-    ).toHaveAttribute("role", "status");
-    const listings = page.getByRole("region", { name: "현재 등록 매물" });
-    await expect(listings.getByRole("alert")).not.toBeVisible();
+    await expect(page.getByRole("search")).toContainText(
+        "아이템 이름을 하나로 정하면 시세가 나옵니다."
+    );
+    await expect(listingsOf(page).getByRole("alert")).not.toBeVisible();
 });
 
 test("auction comparison survives pagination and resets on search", async ({
@@ -1162,27 +1028,19 @@ test("auction comparison survives pagination and resets on search", async ({
 }) => {
     const counts = await openMarket(page);
     await searchMarket(page);
-    const firstItem = comparisonCheckbox(page, 1);
-    await firstItem.click();
-    await expect(firstItem).toBeChecked();
-    await page.getByLabel("다음 페이지").click();
-    await expect(page.getByText("2 / 2", { exact: true })).toBeVisible();
+    await showAllListings(page);
+    await comparisonCheckbox(page, 1).click();
+    await page.getByRole("button", { name: "다음 쪽" }).click();
     await comparisonCheckbox(page, 11).click();
-    await expect(
-        page
-            .getByRole("region", { name: "비교할 매물" })
-            .getByText("아이템 1", { exact: true })
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "비교 2/4" })).toBeEnabled();
 
     await searchMarket(page, "새 아이템");
-    await expect(
-        page.getByRole("region", { name: "비교할 매물" })
-    ).not.toBeVisible();
+    await expect(page.getByRole("button", { name: "비교 0/4" })).toBeVisible();
     await expect(comparisonCheckbox(page, 1)).not.toBeChecked();
     expect(counts).toEqual({ auction: 2, history: 2 });
 });
 
-test("recent-sales modal preserves search context without requests", async ({
+test("recent sales and item detail preserve the search without requests", async ({
     page,
 }) => {
     const counts = await openMarket(page);
@@ -1195,24 +1053,27 @@ test("recent-sales modal preserves search context without requests", async ({
         "두 번째 거래",
         "첫 번째 거래",
     ]);
-    await dialog.getByRole("button", { name: "닫기" }).click();
+    await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
-    await page.getByRole("button", { name: "아이템 1", exact: true }).click();
+    await listingsOf(page)
+        .getByRole("button", { name: "아이템 2", exact: true })
+        .click();
+    const detail = itemDetail(page);
     await expect(
-        page.getByRole("dialog", { name: "아이템 옵션" })
+        detail.getByRole("heading", { name: "아이템 2" })
     ).toBeVisible();
-    await page.getByRole("button", { name: "닫기" }).click();
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("아이템");
-    await expect(
-        page.getByRole("button", { name: "모든 카테고리", exact: true })
-    ).toBeVisible();
+    await expect(detail.getByText("공격 12~20")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(searchInput(page)).toHaveValue("공통 아이템");
     expect(counts).toEqual({ auction: 1, history: 1 });
 });
 
-test("long item options keep the dialog close control visible", async ({
-    page,
-}) => {
+test("long item options scroll inside the detail window", async ({ page }) => {
+    await page.setViewportSize({
+        width: Math.min(1024, page.viewportSize()!.width),
+        height: 800,
+    });
     await openMarket(page);
     await page.unroute("**/api/auction/keyword-search?**");
     await page.route("**/api/auction/keyword-search?**", route =>
@@ -1241,57 +1102,39 @@ test("long item options keep the dialog close control visible", async ({
     await searchMarket(page);
     await page.getByRole("button", { name: "아이템 1", exact: true }).click();
 
-    const dialog = page.getByRole("dialog", { name: "아이템 옵션" });
-    const close = dialog.getByRole("button", { name: "닫기" });
-    const scroll = dialog.getByTestId("item-options-scroll");
-    await expect(scroll.getByText("• 60", { exact: true })).toBeVisible();
-    const viewport = page.viewportSize()!;
-    const dialogBox = (await dialog.boundingBox())!;
-    const closeBoxBefore = (await close.boundingBox())!;
-    expect(dialogBox.y).toBeGreaterThanOrEqual(0);
-    expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(viewport.height);
-    expect(closeBoxBefore.y + closeBoxBefore.height).toBeLessThanOrEqual(
-        viewport.height
-    );
-    await expect
-        .poll(() =>
-            scroll.evaluate(node => node.scrollHeight > node.clientHeight)
-        )
-        .toBe(true);
+    const dialog = page.getByRole("dialog", { name: "아이템 상세 정보" });
+    const scroll = dialog.getByTestId("auction-window-body");
+    await expect(scroll.getByText("60", { exact: true })).toBeAttached();
+    const buttons = dialog.getByRole("button", { name: "닫기" });
     await scroll.evaluate(node => {
         node.scrollTop = node.scrollHeight;
     });
-    expect(await close.boundingBox()).toEqual(closeBoxBefore);
-    await close.click();
+    expect(await scroll.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    for (const button of await buttons.all())
+        await expect(button).toBeInViewport({ ratio: 1 });
+    await buttons.last().click();
     await expect(dialog).not.toBeVisible();
 });
 
-test("auction pagination survives the recent-sales modal", async ({ page }) => {
-    const counts = await openMarket(page);
-    await searchMarket(page);
-    await page.getByLabel("다음 페이지").click();
-    await expect(page.getByRole("button", { name: "아이템 11" })).toBeVisible();
-    await recentSalesButton(page).click();
-    await recentSalesDialog(page).getByRole("button", { name: "닫기" }).click();
-    await expect(page.getByRole("button", { name: "아이템 11" })).toBeVisible();
-    expect(counts).toEqual({ auction: 1, history: 1 });
-});
-
-test("a new auction search resets pagination after closing the modal", async ({
+test("pagination survives the recent-sales window and resets on search", async ({
     page,
 }) => {
     const counts = await openMarket(page);
     await searchMarket(page);
-    await page.getByLabel("다음 페이지").click();
+    await showAllListings(page);
+    await page.getByRole("button", { name: "다음 쪽" }).click();
+    const last = listingsOf(page).getByRole("button", { name: "아이템 11" });
+    await expect(last).toBeVisible();
     await recentSalesButton(page).click();
     await page.keyboard.press("Escape");
+    await expect(last).toBeVisible();
+    expect(counts).toEqual({ auction: 1, history: 1 });
+
     await searchMarket(page, "새 아이템");
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue("새 아이템");
+    await expect(page.getByText("[ 1 / 2 ]")).toBeVisible();
     await expect(
-        page.getByRole("button", { name: "아이템 1", exact: true })
+        listingsOf(page).getByRole("button", { name: "아이템 1", exact: true })
     ).toBeVisible();
-    await expect(recentSalesDialog(page)).not.toBeVisible();
-    await expect(recentSalesButton(page)).toBeVisible();
     expect(counts).toEqual({ auction: 2, history: 2 });
 });
 
@@ -1320,8 +1163,7 @@ test("favorite click uses the selected favorite in its first request", async ({
     });
 
     await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "즐겨찾기 보기" }).click();
-    await page.getByRole("button", { name: "테스트+검 (검)" }).click();
+    await page.getByRole("button", { name: /^테스트\+검/ }).click();
     await expect.poll(() => auctionRequests.length).toBe(1);
     await expect.poll(() => historyRequests.length).toBe(1);
     expect(auctionRequests[0].searchParams.get("item_name")).toBe("테스트+검");
@@ -1331,16 +1173,141 @@ test("favorite click uses the selected favorite in its first request", async ({
     expect(historyRequests[0].searchParams.get("item_name")).toBe("테스트+검");
 });
 
-test("corrupt favorite storage does not crash auction", async ({ page }) => {
+test("corrupt favourite storage does not crash auction", async ({ page }) => {
     const errors: Error[] = [];
     page.on("pageerror", error => errors.push(error));
-    await page.addInitScript(() =>
-        localStorage.setItem("favorites", "{broken")
+    await seedStorage(page, {
+        favorites: "{broken",
+        auctionOptionPresets: "{broken",
+    });
+    await page.goto("/auction", { waitUntil: "networkidle" });
+    const dialog = await manageFavorites(page);
+    await expect(dialog.getByText("등록한 즐겨찾기가 없습니다.")).toBeVisible();
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "읽을 수 없는 즐겨찾기 1개를 제외했습니다."
+    );
+    expect(errors).toEqual([]);
+});
+
+test("empty and failed searches say what to do next", async ({ page }) => {
+    await page.route("**/api/suggest?**", route =>
+        route.fulfill({
+            json: { suggestions: ["나이트브링어 워로드", "나이트브링어 로그"] },
+        })
+    );
+    await page.route("**/api/auction/history?**", route =>
+        route.fulfill({ status: 422, json: {} })
+    );
+    let status = 200;
+    await page.route("**/api/auction/keyword-search?**", route =>
+        route.fulfill({
+            status,
+            json: { items: [], hasMore: false, nextCursor: null },
+        })
     );
     await page.goto("/auction", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "즐겨찾기 보기" }).click();
-    await expect(page.getByText("저장된 즐겨찾기가 없습니다.")).toBeVisible();
-    expect(errors).toEqual([]);
+    await expect(page.getByText(/매물이 없습니다/)).toHaveCount(0);
+    await page.goto("/auction?q=나이트브", { waitUntil: "networkidle" });
+    await listingsOf(page)
+        .getByRole("button", { name: "나이트브링어 로그" })
+        .click();
+    await expect(searchInput(page)).toHaveValue("나이트브링어 로그");
+
+    status = 502;
+    await page.getByRole("button", { name: "찾기", exact: true }).click();
+    await expect(
+        listingsOf(page).getByRole("button", { name: "다시 시도" })
+    ).toBeVisible();
+    await expect(page.getByText(/매물이 없습니다/)).toHaveCount(0);
+});
+
+test("retrying a failed search keeps its ranges, also from a %20 link", async ({
+    page,
+}) => {
+    await openMarket(page);
+    await page.unroute("**/api/auction/keyword-search?**");
+    let failing = false;
+    const keywords: string[] = [];
+    await page.route("**/api/auction/keyword-search?**", route => {
+        const params = new URL(route.request().url()).searchParams;
+        keywords.push(params.get("keyword")!);
+        return failing
+            ? route.fulfill({ status: 502, json: {} })
+            : route.fulfill({
+                  json: {
+                      items: marketItems,
+                      hasMore: false,
+                      nextCursor: null,
+                      evaluation: { scannedCount: 11, unevaluableCount: 0 },
+                  },
+              });
+    });
+    await searchMarket(page);
+    failing = true;
+    const dialog = await openOptionWindow(page);
+    await addOption(dialog, 1, "에르그");
+    const price = await addOption(dialog, 2, "개당 가격(Gold)");
+    await price.getByLabel("최소").fill("300");
+    await dialog.getByRole("button", { name: "찾기" }).click();
+    const retry = listingsOf(page).getByRole("button", { name: "다시 시도" });
+    await expect(retry).toBeVisible();
+    failing = false;
+    await retry.click();
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(2);
+    await expect(conditionsOf(page)).toContainText("300 이상");
+
+    failing = true;
+    await page.goto(
+        "/auction?q=%EA%B3%B5%ED%86%B5%20%EC%95%84%EC%9D%B4%ED%85%9C"
+    );
+    await expect(retry).toBeVisible();
+    failing = false;
+    const before = keywords.length;
+    await retry.click();
+    await expect(listingsOf(page).locator("tbody tr")).toHaveCount(4);
+    expect(keywords.slice(before)).toEqual(["공통 아이템"]);
+});
+
+test("the comparison limit is explained inside the detail window", async ({
+    page,
+}) => {
+    await page.setViewportSize({
+        width: Math.min(1024, page.viewportSize()!.width),
+        height: 800,
+    });
+    await openMarket(page);
+    await searchMarket(page);
+    await showAllListings(page);
+    await selectComparisonItems(page, [1, 2, 3, 4]);
+    await listingsOf(page)
+        .getByRole("button", { name: "아이템 5", exact: true })
+        .click();
+    const dialog = itemDetail(page);
+    await dialog.getByRole("button", { name: "비교에 담기" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+        "최대 4개까지 비교할 수 있습니다."
+    );
+});
+
+test("a category lists at once and drops the typed name", async ({ page }) => {
+    const requests: URL[] = [];
+    await setupMarketRoutes(page);
+    page.on("request", request => {
+        const url = new URL(request.url());
+        if (url.pathname === "/api/auction") requests.push(url);
+    });
+    await page.goto("/auction", { waitUntil: "networkidle" });
+    await searchInput(page).fill("지워질 이름");
+    await selectCategory(page, "근거리 장비", "검");
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0].searchParams.get("auction_item_category")).toBe("검");
+    expect(requests[0].searchParams.has("item_name")).toBe(false);
+    await expect(searchInput(page)).toHaveValue("");
+    await page.getByRole("button", { name: "검색 초기화" }).click();
+    await expect(
+        page.getByText("아이템 이름이나 카테고리로 찾아보세요.")
+    ).toBeVisible();
+    expect(new URL(page.url()).search).toBe("");
 });
 
 test("superseded suggestions cannot overwrite the latest results", async ({
@@ -1361,7 +1328,7 @@ test("superseded suggestions cannot overwrite the latest results", async ({
     });
 
     await page.goto("/auction", { waitUntil: "networkidle" });
-    const input = page.getByPlaceholder("아이템명");
+    const input = searchInput(page);
     const oldRequest = page.waitForRequest(request => {
         const url = new URL(request.url());
         return (

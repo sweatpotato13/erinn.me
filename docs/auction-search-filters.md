@@ -1,6 +1,6 @@
-# Auction search filters
+# Auction detailed options (`세부 옵션`)
 
-The `/auction` search filters apply to current listings. Relic conditions
+The `/auction` detailed options apply to current listings. Relic conditions
 automatically select `무리아스의 유물`; echostone conditions select the chosen
 color name, or the `에코스톤` category when color is unspecified. Totem conditions
 clear the item name and select the `토템` category, since a stat can occur on many
@@ -30,14 +30,24 @@ other unnumbered descriptions must not be assumed to be level 1.
 
 ## Matching and editing
 
-The main search button and the filter apply button submit the same current
-filter form. Neither silently reuses older applied filters while a draft is edited.
+`세부 옵션 검색` opens one window with up to five rows, as in the game. Its `찾기`
+button (or Enter) searches the typed item name and category with those rows; blank
+rows are ignored, except `에르그`, whose blank row means "has erg". Closing the
+window discards the draft. The main search keeps the applied options, except
+that typing another name drops relic, echostone and totem conditions, which would
+override it. Links and
+favourites holding more than five conditions keep them all and stay searchable.
+
+The unit price, maximum damage, critical, balance, defence and protection rows are
+ranges over the loaded listings. They are not sent to the API, stored in the URL or
+saved in favourites, and never change the market figures. Changing only a range
+does not search again; a new search from the main box clears the ranges.
 
 Prefix and suffix names are separate conditions. Exact names match within their
 position; aliases use the reference's position, usage and reported rank. Missing
 or conflicting position and ambiguous identities remain unevaluable. The legacy
-position-independent name keeps literal matching and remains editable until
-explicitly removed.
+position-independent name keeps literal matching. Its row is offered only to
+searches that already have one, and can be edited until removed.
 
 One to three distinct reforge names can each specify a minimum integer level.
 Both `name N 레벨` and `name(N레벨:effect)` are supported, including levels above 20. All rows must match, regardless of the order on the item. Plain values have
@@ -63,11 +73,11 @@ own threshold; reference bounds are not needed for listing matching.
 Missing required options do not match. Malformed or duplicate required options
 remain unevaluable rather than being guessed. An independently failing AND
 condition still excludes the listing. Suggestions are optional: manual names
-are accepted. Relic, echostone and totem groups cannot be combined with each other; an error toast
-retains the draft and current search. Automatic targets are normalized in the
-shared URL parser, including restored links and preset searches.
+are accepted. Relic, echostone and totem groups cannot be combined with each other; the
+window explains it and retains the draft and current search. Automatic targets are normalized in the
+shared URL parser, including restored links and favourites.
 
-## URL and preset compatibility
+## URL and favourite compatibility
 
 Both existing auction endpoints and the page URL share these keys:
 
@@ -83,7 +93,7 @@ Both existing auction endpoints and the page URL share these keys:
 | Murias relic                | `option_murias_effect`, `option_murias_min_level`                |
 | Totem stat                  | `option_totem_<stat>` (keys from `TOTEM_STATS`)                  |
 
-The old `option_reforge` / `option_reforge_min_level` pair and preset `reforge`
+The old `option_reforge` / `option_reforge_min_level` pair and saved `reforge`
 object are read as a single row. New URLs and saves use indexed keys and the
 `reforges` array. Combining old and new representations is an error, even if
 values agree. Rows must be consecutive; names and paired minima must be complete.
@@ -92,8 +102,10 @@ is limited to 8192 characters, excluding unrelated query and cursor parameters.
 Serialization orders keys deterministically and preserves reforge row order.
 
 Invalid links retain the base search and show the existing recovery warning.
-Presets validate entire groups and preview discarded conditions before loading.
-Reading legacy or invalid presets does not overwrite local storage. Removing a
+Favourites validate entire groups and show discarded conditions before searching.
+They are stored under `auctionFavorites` (at most 40). While that key is missing,
+the earlier `auctionOptionPresets` and `favorites` are copied into it once; those
+two keys are only read, never changed or deleted. Removing a
 chip deletes only that condition; clear-all retains the base search. Existing
 Back/Forward and shared URL behavior use the same canonical parser.
 
@@ -104,4 +116,6 @@ Conditions are evaluated locally on the server after each upstream response;
 batch bound and cursor contract. The client continues the full filtered scan,
 up to the existing 100-batch guard, and preserves cancellation, repeated/missing
 cursor detection and failure reporting. Recent-sale comparisons are suppressed
-for filtered listings, and local price/name filters do not initiate a new scan.
+for filtered listings, and local ranges do not initiate a new scan. Unfiltered
+searches stop after the first batch; `더 불러오기` continues from its `nextCursor`
+and `searchMode` and appends without replacing the loaded listing objects.

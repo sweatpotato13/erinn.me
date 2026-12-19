@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { AuctionItem } from "@/app/auction/types";
 
@@ -14,6 +14,14 @@ const EMPTY_SELECTION: ComparisonSelection = { items: [], notice: null };
 export function useComparisonSelection() {
     const [comparison, setComparison] =
         useState<ComparisonSelection>(EMPTY_SELECTION);
+    useEffect(() => {
+        if (!comparison.notice) return;
+        const timer = setTimeout(
+            () => setComparison(current => ({ ...current, notice: null })),
+            4000
+        );
+        return () => clearTimeout(timer);
+    }, [comparison]);
     const toggleComparison = (item: AuctionItem) =>
         setComparison(current => {
             if (current.items.includes(item)) {

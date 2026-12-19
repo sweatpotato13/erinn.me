@@ -93,7 +93,7 @@ async function openAuctionSearch(
     await expect
         .poll(() => new URL(page.url()).searchParams.get("q"))
         .toBe("광폭한 토끼 인형 (빨강)");
-    await expect(page.getByPlaceholder("아이템명")).toHaveValue(
+    await expect(page.getByPlaceholder("아이템 이름을 입력하세요.")).toHaveValue(
         "광폭한 토끼 인형 (빨강)"
     );
     await expect.poll(() => auctionRequests.length).toBe(2);
@@ -110,7 +110,7 @@ async function openAuctionSearch(
         "광폭한 토끼 인형 (빨강)"
     );
     await expect(
-        page.getByText("현재 검색 조건에 유효한 매물이 없습니다.")
+        page.getByText(/등록된 매물이 없습니다/)
     ).toBeVisible();
 }
 

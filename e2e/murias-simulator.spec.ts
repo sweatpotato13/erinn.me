@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import reference from "../src/data/murias-reference.json";
+import { expectToolInNavigation } from "./site-navigation";
 
 const path = "/tools/murias-relics/simulator";
 const snapshot = {
@@ -113,29 +114,9 @@ test("home, canonical and desktop/mobile menu link to simulator with one active 
         "href",
         `https://erinn.me${path}`
     );
-    const menu = page.getByRole("button", { name: "전체 메뉴", exact: true });
-    if (await menu.isVisible()) {
-        await menu.click();
-        const dialog = page.getByRole("dialog");
-        await expect(dialog.locator('[aria-current="page"]')).toHaveCount(1);
-        await expect(
-            dialog.getByRole("link", {
-                name: "무리아스 유물 복원 시뮬레이터",
-                exact: true,
-            })
-        ).toHaveAttribute("aria-current", "page");
-    } else {
-        const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
-        await nav
-            .locator("summary")
-            .filter({ hasText: "강화 시뮬레이터" })
-            .click();
-        await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-        await expect(
-            nav.getByRole("link", {
-                name: "무리아스 유물 복원 시뮬레이터",
-                exact: true,
-            })
-        ).toBeVisible();
-    }
+    await expectToolInNavigation(
+        page,
+        "강화 시뮬레이터",
+        "무리아스 유물 복원 시뮬레이터"
+    );
 });

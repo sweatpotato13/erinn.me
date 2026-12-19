@@ -251,21 +251,21 @@ strong.value {
 }
 .footerBar {
     position: fixed;
-    bottom: 0;
-    left: 50%;
+    bottom: var(--app-bottom-nav);
+    left: calc(50% + var(--app-sidebar) / 2);
     transform: translateX(-50%);
     z-index: 30;
-    width: min(100%, 1280px);
+    width: min(100% - var(--app-sidebar), 1280px);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
     background: var(--color-base-100);
     border: 1px solid var(--color-base-300);
-    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    padding: 8px 16px;
 }
 .hasCandidates {
-    padding-bottom: calc(120px + env(safe-area-inset-bottom));
+    padding-bottom: 120px;
 }
 @media (min-width: 1024px) {
     .columns {
