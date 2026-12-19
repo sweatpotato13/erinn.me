@@ -1,9 +1,11 @@
 "use client";
 
+import { Store } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { buildSections } from "@/components/option-renderer/sections";
 import { getAuctionSearchPath } from "@/lib/auction-url";
 import {
     NpcShopChannelQuerySchema,
@@ -47,6 +49,7 @@ export default function NPCShopPage() {
     const [channel, setChannel] = useState("");
     const [shopData, setShopData] = useState<NpcShopResponse | null>(null);
     const [itemFilter, setItemFilter] = useState("");
+    const [activeTab, setActiveTab] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [preferencesReady, setPreferencesReady] = useState(false);
@@ -112,6 +115,7 @@ export default function NPCShopPage() {
         setError("");
         setShopData(null);
         setItemFilter("");
+        setActiveTab("");
     };
 
     const failValidation = (message: string, field: HTMLElement | null) => {
@@ -152,6 +156,7 @@ export default function NPCShopPage() {
         setError("");
         setShopData(null);
         setItemFilter("");
+        setActiveTab("");
 
         try {
             const params = new URLSearchParams({
@@ -172,6 +177,7 @@ export default function NPCShopPage() {
                 return;
             setShopData(data);
             setItemFilter("");
+            setActiveTab("");
         } catch {
             if (
                 !controller.signal.aborted &&
@@ -207,8 +213,11 @@ export default function NPCShopPage() {
     );
 
     return (
-        <main className="container mx-auto p-7">
-            <h1 className="text-2xl mb-4">NPC 상점 조회</h1>
+        <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 text-sm sm:px-8">
+            <h1 className="mb-4 flex items-center gap-2 text-2xl font-bold">
+                <Store className="text-teal-700" />
+                NPC 상점
+            </h1>
             <p className="mb-2 text-base-content/70">
                 서버·채널·NPC를 선택해 상점 탭별 판매 아이템과 가격 정보를
                 확인하세요.
@@ -220,10 +229,10 @@ export default function NPCShopPage() {
 
             <form
                 noValidate
-                className="mb-8 flex flex-wrap gap-4"
+                className="mb-8 grid grid-cols-2 items-end gap-3 md:grid-cols-[1fr_1fr_7rem_auto]"
                 onSubmit={event => void fetchShopData(event)}
             >
-                <div className="flex-1 mb-4 min-w-[250px]">
+                <div className="min-w-0">
                     <label
                         className="block text-sm font-medium mb-2"
                         htmlFor="npc_name"
@@ -252,7 +261,7 @@ export default function NPCShopPage() {
                     </select>
                 </div>
 
-                <div className="flex-1 mb-4 min-w-[250px]">
+                <div className="min-w-0">
                     <label
                         className="block text-sm font-medium mb-2"
                         htmlFor="server_name"
@@ -281,7 +290,7 @@ export default function NPCShopPage() {
                     </select>
                 </div>
 
-                <div className="flex-1 mb-4 min-w-[100px]">
+                <div className="min-w-0">
                     <label
                         className="block text-sm font-medium mb-2"
                         htmlFor="channel"
@@ -308,13 +317,13 @@ export default function NPCShopPage() {
                 <div className="flex-none">
                     <button
                         type="submit"
-                        className="btn btn-primary mt-6"
+                        className="btn btn-primary w-full bg-teal-700 text-white"
                         aria-busy={loading}
                     >
                         {loading && (
                             <span className="loading loading-spinner" />
                         )}
-                        {loading ? "조회 중…" : "조회"}
+                        {loading ? "조회 중…" : "상점 조회"}
                     </button>
                 </div>
             </form>
@@ -334,10 +343,14 @@ export default function NPCShopPage() {
                                 상점 정보
                             </h2>
                             <p className="text-sm text-base-content/70">
-                                상점 탭 {shopData.shop_tab_count}개
+                                <b>{matchingItemCount}개</b> / 전체{" "}
+                                {totalItemCount}개{" "}
+                                <span className="ml-3 border-l pl-3">
+                                    상점 탭 {shopData.shop_tab_count}개
+                                </span>
                             </p>
                         </div>
-                        <dl className="text-sm text-base-content/70">
+                        <dl className="text-sm text-base-content/70 [&>div:last-child]:font-bold [&>div:last-child]:text-teal-700">
                             <div>
                                 <dt className="inline font-medium">
                                     데이터 조회 시각:{" "}
@@ -385,12 +398,14 @@ export default function NPCShopPage() {
                             </label>
                             <div className="flex flex-wrap gap-2">
                                 <input
+                                    placeholder="상점에서 아이템 찾기"
                                     id="item_filter"
                                     type="search"
                                     value={itemFilter}
-                                    onChange={event =>
-                                        setItemFilter(event.target.value)
-                                    }
+                                    onChange={event => {
+                                        setItemFilter(event.target.value);
+                                        setActiveTab("");
+                                    }}
                                     className="input input-bordered min-w-0 flex-1"
                                 />
                                 {normalizedFilter && (
@@ -416,106 +431,192 @@ export default function NPCShopPage() {
                             필터와 일치하는 아이템이 없습니다.
                         </p>
                     ) : (
-                        filteredTabs.map((tab, tabIndex) => (
-                            <section
-                                key={[tab.tab_name, tabIndex].join("-")}
-                                className="mb-6"
+                        <div className="grid items-start gap-4 md:grid-cols-[11.75rem_1fr]">
+                            <nav
+                                aria-label="상점 탭"
+                                className="flex flex-wrap gap-1 rounded-xl border p-2 md:flex-col"
                             >
-                                <h3 className="text-lg font-semibold mb-2">
-                                    {tab.tab_name}
-                                </h3>
-                                <ul className="space-y-2">
-                                    {tab.item.map((item, itemIndex) => (
-                                        <li
-                                            key={[
-                                                item.item_display_name,
-                                                itemIndex,
-                                            ].join("-")}
-                                            className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-start"
-                                        >
-                                            <Image
-                                                src={item.image_url}
-                                                alt={item.item_display_name}
-                                                width={64}
-                                                height={64}
-                                                sizes="64px"
-                                                className="h-16 w-16 object-contain"
-                                            />
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-medium break-words">
-                                                    {item.item_display_name}
+                                {[
+                                    {
+                                        tab_name: "",
+                                        item: filteredTabs.flatMap(
+                                            tab => tab.item
+                                        ),
+                                    },
+                                    ...filteredTabs,
+                                ].map((tab, index) => (
+                                    <button
+                                        type="button"
+                                        key={index}
+                                        aria-pressed={
+                                            activeTab === tab.tab_name
+                                        }
+                                        onClick={() =>
+                                            setActiveTab(tab.tab_name)
+                                        }
+                                        className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 aria-pressed:bg-teal-50 aria-pressed:text-teal-800"
+                                    >
+                                        {tab.tab_name || "전체"}{" "}
+                                        <span>{tab.item.length}</span>
+                                    </button>
+                                ))}
+                            </nav>
+                            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                                {filteredTabs
+                                    .filter(
+                                        tab =>
+                                            !activeTab ||
+                                            tab.tab_name === activeTab
+                                    )
+                                    .flatMap((tab, tabIndex) =>
+                                        tab.item.map((item, itemIndex) => (
+                                            <li
+                                                key={tabIndex + "-" + itemIndex}
+                                                className="flex min-w-0 flex-col gap-2 rounded-xl border p-3 hover:border-teal-600"
+                                            >
+                                                <p className="text-xs text-base-content/60">
+                                                    {tab.tab_name}
                                                 </p>
-                                                {item.item_count != null && (
-                                                    <p>
-                                                        수량:{" "}
-                                                        {NUMBER_FORMATTER.format(
-                                                            item.item_count
+                                                <Image
+                                                    src={item.image_url}
+                                                    alt={item.item_display_name}
+                                                    width={64}
+                                                    height={64}
+                                                    sizes="64px"
+                                                    className="h-16 w-16 object-contain"
+                                                />
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="font-medium break-words">
+                                                        {item.item_display_name}
+                                                    </p>
+                                                    {item.item_count !=
+                                                        null && (
+                                                        <p>
+                                                            수량:{" "}
+                                                            {NUMBER_FORMATTER.format(
+                                                                item.item_count
+                                                            )}
+                                                            개
+                                                        </p>
+                                                    )}
+                                                    <ul
+                                                        aria-label={
+                                                            item.item_display_name +
+                                                            " 가격"
+                                                        }
+                                                    >
+                                                        {item.price.map(
+                                                            (
+                                                                price,
+                                                                priceIndex
+                                                            ) => (
+                                                                <li
+                                                                    key={[
+                                                                        price.price_type,
+                                                                        priceIndex,
+                                                                    ].join("-")}
+                                                                >
+                                                                    가격:{" "}
+                                                                    {formatNumber(
+                                                                        price.price_value
+                                                                    )}{" "}
+                                                                    (
+                                                                    {
+                                                                        price.price_type
+                                                                    }
+                                                                    )
+                                                                </li>
+                                                            )
                                                         )}
-                                                        개
-                                                    </p>
-                                                )}
-                                                <ul
-                                                    aria-label={
-                                                        item.item_display_name +
-                                                        " 가격"
-                                                    }
-                                                >
-                                                    {item.price.map(
-                                                        (price, priceIndex) => (
-                                                            <li
-                                                                key={[
-                                                                    price.price_type,
-                                                                    priceIndex,
-                                                                ].join("-")}
-                                                            >
-                                                                가격:{" "}
-                                                                {formatNumber(
-                                                                    price.price_value
-                                                                )}{" "}
-                                                                (
-                                                                {
-                                                                    price.price_type
-                                                                }
-                                                                )
-                                                            </li>
+                                                    </ul>
+                                                    {(item.limit_type != null ||
+                                                        item.limit_value !=
+                                                            null) && (
+                                                        <p>
+                                                            구매 제한:{" "}
+                                                            {item.limit_type ??
+                                                                "제한"}
+                                                            {item.limit_value !=
+                                                            null
+                                                                ? " " +
+                                                                  NUMBER_FORMATTER.format(
+                                                                      item.limit_value
+                                                                  ) +
+                                                                  "개"
+                                                                : ""}
+                                                        </p>
+                                                    )}
+                                                    <div className="relative flex flex-wrap gap-1">
+                                                        {buildSections(
+                                                            item.item_option ??
+                                                                []
                                                         )
-                                                    )}
-                                                </ul>
-                                                {(item.limit_type != null ||
-                                                    item.limit_value !=
-                                                        null) && (
-                                                    <p>
-                                                        구매 제한:{" "}
-                                                        {item.limit_type ??
-                                                            "제한"}
-                                                        {item.limit_value !=
-                                                        null
-                                                            ? " " +
-                                                              NUMBER_FORMATTER.format(
-                                                                  item.limit_value
-                                                              ) +
-                                                              "개"
-                                                            : ""}
-                                                    </p>
-                                                )}
-                                                <Link
-                                                    href={getAuctionSearchPath(
-                                                        item.item_display_name
-                                                    )}
-                                                    aria-label={
-                                                        item.item_display_name +
-                                                        " 경매장 시세 보기"
-                                                    }
-                                                    className="link link-primary mt-2 inline-block"
-                                                >
-                                                    경매장 시세 보기
-                                                </Link>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        ))
+                                                            .flatMap(
+                                                                section =>
+                                                                    section.dyes ??
+                                                                    []
+                                                            )
+                                                            .map(
+                                                                (
+                                                                    dye,
+                                                                    index
+                                                                ) => (
+                                                                    <details
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                        className="group relative"
+                                                                    >
+                                                                        <summary
+                                                                            aria-label={
+                                                                                dye.name +
+                                                                                " " +
+                                                                                (dye.rgb
+                                                                                    ? `RGB(${dye.rgb.join(", ")})`
+                                                                                    : dye.label)
+                                                                            }
+                                                                            className="flex size-8 cursor-pointer list-none items-center justify-center rounded focus-visible:outline-2"
+                                                                        >
+                                                                            <span
+                                                                                className="size-4 rounded-full border border-black/20"
+                                                                                style={{
+                                                                                    backgroundColor:
+                                                                                        dye.rgb
+                                                                                            ? `rgb(${dye.rgb.join(",")})`
+                                                                                            : undefined,
+                                                                                }}
+                                                                            />
+                                                                        </summary>
+                                                                        <span className="pointer-events-none absolute bottom-full left-0 z-20 w-32 rounded bg-slate-900 p-2 text-xs text-white opacity-0 group-open:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100">
+                                                                            {
+                                                                                dye.name
+                                                                            }{" "}
+                                                                            {dye.rgb
+                                                                                ? `RGB(${dye.rgb.join(", ")})`
+                                                                                : dye.label}
+                                                                        </span>
+                                                                    </details>
+                                                                )
+                                                            )}
+                                                    </div>
+                                                    <Link
+                                                        href={getAuctionSearchPath(
+                                                            item.item_display_name
+                                                        )}
+                                                        aria-label={
+                                                            item.item_display_name +
+                                                            " 경매장 시세 보기"
+                                                        }
+                                                        className="link link-primary mt-2 inline-block"
+                                                    >
+                                                        시세
+                                                    </Link>
+                                                </div>
+                                            </li>
+                                        ))
+                                    )}
+                            </ul>
+                        </div>
                     )}
                 </section>
             )}

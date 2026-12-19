@@ -243,7 +243,7 @@ describe("NPCShopPage", () => {
 
         render(<NPCShopPage />);
         await fillForm(user);
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
 
         expect(
             await screen.findByText("광폭한 토끼 인형 (빨강)")
@@ -255,21 +255,21 @@ describe("NPCShopPage", () => {
         const user = userEvent.setup();
         render(<NPCShopPage />);
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(screen.getByRole("alert")).toHaveTextContent(
             "NPC를 선택해주세요."
         );
         expect(screen.getByLabelText("NPC 이름")).toHaveFocus();
 
         await user.selectOptions(screen.getByLabelText("NPC 이름"), "델");
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(screen.getByRole("alert")).toHaveTextContent(
             "서버를 선택해주세요."
         );
         expect(screen.getByLabelText("서버 이름")).toHaveFocus();
 
         await user.selectOptions(screen.getByLabelText("서버 이름"), "류트");
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(screen.getByRole("alert")).toHaveTextContent(
             "채널 번호를 입력해주세요."
         );
@@ -278,7 +278,7 @@ describe("NPCShopPage", () => {
         fireEvent.change(screen.getByLabelText("채널 번호"), {
             target: { value: "1.5" },
         });
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(screen.getByRole("alert")).toHaveTextContent(
             "1부터 42 사이의 정수"
         );
@@ -293,7 +293,7 @@ describe("NPCShopPage", () => {
         render(<NPCShopPage />);
         await fillForm(user, "상인 라누", "만돌린", "12");
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
 
         expect(screen.getByRole("status")).toHaveTextContent(
             "상점 정보를 불러오는 중입니다."
@@ -317,12 +317,8 @@ describe("NPCShopPage", () => {
         });
 
         expect(await screen.findByText("상점 탭 2개")).toBeVisible();
-        expect(
-            screen.getByRole("heading", { name: "일반 상품" })
-        ).toBeVisible();
-        expect(
-            screen.getByRole("heading", { name: "교환 상품" })
-        ).toBeVisible();
+        expect(screen.getByRole("button", { name: /일반 상품/ })).toBeVisible();
+        expect(screen.getByRole("button", { name: /교환 상품/ })).toBeVisible();
         expect(screen.getByText("수량: 2개")).toBeVisible();
         const prices = screen.getByRole("list", {
             name: "광폭한 토끼 인형 (빨강) 가격",
@@ -361,7 +357,7 @@ describe("NPCShopPage", () => {
         render(<NPCShopPage />);
         await fillForm(user);
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
 
         const links = await screen.findAllByRole("link", {
             name: / 경매장 시세 보기$/,
@@ -393,7 +389,7 @@ describe("NPCShopPage", () => {
         render(<NPCShopPage />);
         await fillForm(user);
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "데이터를 가져오는 데 실패했습니다."
@@ -417,12 +413,12 @@ describe("NPCShopPage", () => {
         render(<NPCShopPage />);
         await fillForm(user);
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "데이터를 가져오는 데 실패했습니다."
         );
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(await screen.findByRole("status")).toHaveTextContent(
             "판매 중인 아이템이 없습니다."
         );
@@ -439,7 +435,7 @@ describe("NPCShopPage", () => {
         render(<NPCShopPage />);
         await fillForm(user);
 
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         const oldSignal = jest.mocked(fetch).mock.calls[0][1]?.signal;
         await user.click(screen.getByRole("button", { name: "조회 중…" }));
         expect(oldSignal?.aborted).toBe(true);
@@ -463,7 +459,7 @@ describe("NPCShopPage", () => {
             "datetime",
             "2026-09-02T01:00:00Z"
         );
-        expect(screen.getByRole("button", { name: "조회" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "상점 조회" })).toBeVisible();
     });
 
     it("aborts a pending response when a lookup control changes", async () => {
@@ -472,7 +468,7 @@ describe("NPCShopPage", () => {
         jest.mocked(fetch).mockReturnValue(pending.promise);
         render(<NPCShopPage />);
         await fillForm(user);
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         const signal = jest.mocked(fetch).mock.calls[0][1]?.signal;
 
         await user.selectOptions(screen.getByLabelText("서버 이름"), "울프");
@@ -488,6 +484,25 @@ describe("NPCShopPage", () => {
         expect(screen.queryByText("무시할 아이템")).not.toBeInTheDocument();
     });
 
+    it("selects tabs locally and resets selection when the name filter changes", async () => {
+        const user = userEvent.setup();
+        jest.mocked(fetch).mockResolvedValueOnce(response(shopResponse()));
+        render(<NPCShopPage />);
+        await fillForm(user);
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
+        const filter = await screen.findByLabelText("아이템 이름 필터");
+        await user.click(screen.getByRole("button", { name: /교환 상품/ }));
+        expect(
+            screen.queryByText("광폭한 토끼 인형 (빨강)")
+        ).not.toBeInTheDocument();
+        await user.type(filter, "포션");
+        expect(screen.getByRole("button", { name: /전체/ })).toHaveAttribute(
+            "aria-pressed",
+            "true"
+        );
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
     it("filters committed tabs locally with normalized text and resets", async () => {
         const user = userEvent.setup();
         jest.mocked(fetch)
@@ -495,17 +510,13 @@ describe("NPCShopPage", () => {
             .mockResolvedValueOnce(response(shopResponse("새 조회 아이템")));
         render(<NPCShopPage />);
         await fillForm(user);
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         const filter = await screen.findByLabelText("아이템 이름 필터");
 
         await user.type(filter, "  포션  ");
         expect(screen.getByText("일치하는 아이템 2개")).toBeVisible();
-        expect(
-            screen.getByRole("heading", { name: "일반 상품" })
-        ).toBeVisible();
-        expect(
-            screen.getByRole("heading", { name: "교환 상품" })
-        ).toBeVisible();
+        expect(screen.getByRole("button", { name: /일반 상품/ })).toBeVisible();
+        expect(screen.getByRole("button", { name: /교환 상품/ })).toBeVisible();
         expect(
             screen.queryByText("광폭한 토끼 인형 (빨강)")
         ).not.toBeInTheDocument();
@@ -529,7 +540,7 @@ describe("NPCShopPage", () => {
         expect(
             screen.queryByLabelText("아이템 이름 필터")
         ).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "조회" }));
+        await user.click(screen.getByRole("button", { name: "상점 조회" }));
         expect(await screen.findByText("새 조회 아이템")).toBeVisible();
         expect(screen.getByLabelText("아이템 이름 필터")).toHaveValue("");
         expect(fetch).toHaveBeenCalledTimes(2);

@@ -76,7 +76,7 @@ const publicPages = [
         description:
             "마비노기 서버·채널·NPC를 선택해 NPC 상점의 판매 아이템과 가격 정보를 조회하세요.",
         canonical: "https://erinn.me/npc-shop",
-        heading: "NPC 상점 조회",
+        heading: "NPC 상점",
         summary:
             "서버·채널·NPC를 선택해 상점 탭별 판매 아이템과 가격 정보를 확인하세요.",
     },

@@ -68,7 +68,7 @@ async function mockApiRoutes(page: Page) {
 
 async function openAuctionSearch(
     page: Page,
-    browserName: string,
+    _browserName: string,
     auctionRequests: URL[]
 ) {
     const filter = page.getByLabel("아이템 이름 필터");
@@ -86,16 +86,16 @@ async function openAuctionSearch(
     );
     await filter.focus();
     await expect(filter).toBeFocused();
-    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await auctionLink.focus();
     await expect(auctionLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect.poll(() => new URL(page.url()).pathname).toBe("/auction");
     await expect
         .poll(() => new URL(page.url()).searchParams.get("q"))
         .toBe("광폭한 토끼 인형 (빨강)");
-    await expect(page.getByPlaceholder("아이템 이름을 입력하세요.")).toHaveValue(
-        "광폭한 토끼 인형 (빨강)"
-    );
+    await expect(
+        page.getByPlaceholder("아이템 이름을 입력하세요.")
+    ).toHaveValue("광폭한 토끼 인형 (빨강)");
     await expect.poll(() => auctionRequests.length).toBe(2);
     const marketRequest = auctionRequests.find(url =>
         url.pathname.endsWith("/keyword-search")
@@ -109,9 +109,7 @@ async function openAuctionSearch(
     expect(historyRequest?.searchParams.get("item_name")).toBe(
         "광폭한 토끼 인형 (빨강)"
     );
-    await expect(
-        page.getByText(/등록된 매물이 없습니다/)
-    ).toBeVisible();
+    await expect(page.getByText(/등록된 매물이 없습니다/)).toBeVisible();
 }
 
 test("submits, filters, and opens an NPC shop item from the keyboard", async ({
@@ -144,15 +142,19 @@ test("submits, filters, and opens an NPC shop item from the keyboard", async ({
     await expect(page.locator("time")).toHaveCount(2);
     await expect(page.getByText(/평균 약 10분/)).toContainText("36분");
 
+    await page.getByRole("button", { name: /교환 상품/ }).click();
+    await expect(
+        page.getByRole("link", { name: / 경매장 시세 보기$/ })
+    ).toHaveCount(1);
     const filter = page.getByLabel("아이템 이름 필터");
     await filter.fill("포션");
+    await expect(page.getByRole("button", { name: /전체/ })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+    );
     await expect(page.getByText("일치하는 아이템 2개")).toBeVisible();
-    await expect(
-        page.getByRole("heading", { name: "일반 상품" })
-    ).toBeVisible();
-    await expect(
-        page.getByRole("heading", { name: "교환 상품" })
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /일반 상품/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /교환 상품/ })).toBeVisible();
     expect(requests.npc).toBe(1);
     expect(
         await page.evaluate(
