@@ -1,7 +1,12 @@
 import { Loader, Share2 } from "lucide-react";
 import { type KeyboardEvent, useId, useRef } from "react";
 
-import { BUTTON, FIELD, FRAME } from "@/app/auction/auction-styles";
+import {
+    BUTTON,
+    FIELD,
+    FRAME,
+    SEARCH_BUTTON,
+} from "@/app/auction/auction-styles";
 import type { useAuctionSuggestions } from "@/app/auction/use-auction-suggestions";
 import type { AuctionUrlFeedback } from "@/app/auction/use-auction-url-state";
 
@@ -156,7 +161,7 @@ export function AuctionControls(props: AuctionControlsProps) {
         <form
             role="search"
             aria-label="경매장 검색"
-            className="min-w-0"
+            className="min-w-0 max-md:row-start-1"
             onSubmit={event => {
                 event.preventDefault();
                 props.onSearch(props.searchTerm);
@@ -166,7 +171,7 @@ export function AuctionControls(props: AuctionControlsProps) {
                 <SearchInput {...props} />
                 <button
                     type="submit"
-                    className={`${BUTTON} min-w-24 gap-1 border-teal-700 bg-teal-700 font-bold text-white hover:bg-teal-800 hover:text-white`}
+                    className={`${SEARCH_BUTTON} min-w-24 gap-1`}
                     aria-busy={props.loading}
                 >
                     {props.loading && (

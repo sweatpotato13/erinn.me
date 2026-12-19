@@ -9,7 +9,12 @@ import {
 } from "react";
 
 import { describeAuctionOptionFilters } from "@/app/auction/auction-conditions";
-import { BUTTON, FIELD, FRAME } from "@/app/auction/auction-styles";
+import {
+    BUTTON,
+    FIELD,
+    FRAME,
+    SEARCH_BUTTON,
+} from "@/app/auction/auction-styles";
 import { AuctionWindow } from "@/app/auction/auction-window";
 import {
     type AuctionFavorite,
@@ -258,7 +263,7 @@ function FavoriteDetail({
             </div>
             <button
                 type="button"
-                className={`${BUTTON} bg-neutral text-neutral-content`}
+                className={SEARCH_BUTTON}
                 onClick={() => onSearch(search)}
             >
                 {unsupportedConditions.length

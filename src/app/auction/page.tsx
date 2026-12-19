@@ -1,5 +1,6 @@
 "use client";
 
+import { Gavel } from "lucide-react";
 import { type RefObject, Suspense, useRef, useState } from "react";
 
 import { AuctionBottomBar } from "@/app/auction/auction-bottom-bar";
@@ -282,7 +283,7 @@ function AuctionHeader({ model }: { model: PageModel }) {
     return (
         <header className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4">
             <h1 className="mr-auto flex items-center gap-2 text-xl font-bold md:text-2xl">
-                <span aria-hidden="true">⚖</span> 경매장
+                <Gavel aria-hidden="true" className="text-teal-700" /> 경매장
             </h1>
             {model.auction.refreshedAt && (
                 <p className="text-sm text-base-content/70 max-sm:order-last max-sm:w-full">
@@ -563,9 +564,7 @@ function AuctionPageContent() {
                     : auction.refreshedAt &&
                       `매물 ${auction.items.length}개를 찾았습니다.`}
             </p>
-            <div
-                className={`bg-white text-[0.9375rem] text-slate-800 accent-teal-700`}
-            >
+            <div className="bg-white text-[0.9375rem] text-slate-800 accent-teal-700">
                 <AuctionHeader model={model} />
                 <AuctionSearchRow {...{ model, triggers }} />
                 <AuctionFeedback feedback={model.urlState.feedback} />

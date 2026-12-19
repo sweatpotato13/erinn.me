@@ -36,7 +36,7 @@ function ListingRow(props: RowProps) {
     const timeLeft = formatAuctionTimeLeft(item.date_auction_expire);
     return (
         <tr
-            className={`relative grid grid-cols-[3rem_minmax(0,1fr)_2.75rem] gap-x-2 border-b border-slate-200 p-2.5 md:table-row md:border-0 ${compared ? "bg-blue-50" : "bg-white hover:bg-slate-50"} ${current ? "bg-teal-50 shadow-[inset_3px_0_#0d9488]" : ""}`}
+            className={`relative grid grid-cols-[3rem_minmax(0,1fr)_2.75rem] gap-x-2 border-b border-slate-200 p-2.5 md:table-row md:border-0 ${current ? "bg-teal-50 shadow-[inset_3px_0_#0d9488]" : compared ? "bg-blue-50" : "hover:bg-slate-50"}`}
         >
             <td className={`contents ${CELL}`}>
                 <div className="contents md:flex md:items-center md:gap-2">
@@ -46,7 +46,7 @@ function ListingRow(props: RowProps) {
                     <button
                         type="button"
                         aria-current={current || undefined}
-                        className={`col-start-2 row-start-1 min-w-0 cursor-pointer text-left break-keep [overflow-wrap:anywhere] hover:underline md:flex-1 md:self-stretch font-bold md:pr-0 ${ABOVE_BAR} ${FOCUS}`}
+                        className={`col-start-2 row-start-1 min-w-0 cursor-pointer text-left break-keep [overflow-wrap:anywhere] hover:underline md:flex-1 md:self-stretch font-bold ${ABOVE_BAR} ${FOCUS}`}
                         onClick={props.onOpen}
                     >
                         {item.item_display_name}
@@ -59,7 +59,7 @@ function ListingRow(props: RowProps) {
                 {timeLeft}
             </td>
             <td
-                className={`col-start-2 row-start-2 flex flex-wrap items-baseline gap-x-2 md:table-cell md:text-right ${CELL}`}
+                className={`col-start-2 row-start-2 flex flex-wrap items-baseline gap-x-2 md:text-right ${CELL}`}
             >
                 <span className="block font-bold">
                     개당 : <AuctionPrice value={unitPrice} />

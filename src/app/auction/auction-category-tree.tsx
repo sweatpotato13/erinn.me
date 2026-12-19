@@ -82,7 +82,7 @@ export function AuctionCategoryTree({ selected, onSelect }: Props) {
             <button
                 ref={disclosureRef}
                 type="button"
-                className="flex min-h-11 w-full cursor-pointer items-center justify-between border-b border-base-content/20 bg-slate-100 text-sm text-slate-600 px-4 md:hidden"
+                className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl bg-slate-100 text-sm text-slate-600 px-4 md:hidden"
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
             >

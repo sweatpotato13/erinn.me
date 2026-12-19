@@ -192,6 +192,17 @@ describe("HornPage", () => {
         }
     });
 
+    it("keeps the message readable when the server returns an invalid date", async () => {
+        global.fetch = jest
+            .fn()
+            .mockResolvedValue(
+                hornResponse([message("앨리스", "모집 중", "invalid")])
+            );
+        render(<HornPage />);
+        expect(await screen.findByText("모집 중")).toBeVisible();
+        expect(screen.getByText("시간 미상")).toBeVisible();
+    });
+
     it("filters by sender and content together and clears filters", async () => {
         const user = userEvent.setup();
         global.fetch = jest
@@ -241,24 +252,10 @@ describe("HornPage", () => {
                 )
         ).toBe(true);
         await user.type(screen.getByPlaceholderText("캐릭터명"), "앨리스");
-        expect(
-            screen.getByText(
-                (_, element) =>
-                    element?.tagName === "P" &&
-                    element.textContent === "거래 메시지"
-            )
-        ).toBeVisible();
-        expect(screen.queryByText("다른 내용")).not.toBeInTheDocument();
+        expect(screen.getByRole("article")).toHaveTextContent("거래 메시지");
         await user.clear(screen.getByPlaceholderText("캐릭터명"));
         await user.type(screen.getByPlaceholderText("메시지 검색"), "다른");
-        expect(
-            screen.getByText(
-                (_, element) =>
-                    element?.tagName === "P" &&
-                    element.textContent === "다른 내용"
-            )
-        ).toBeVisible();
-        expect(screen.queryByText("거래 메시지")).not.toBeInTheDocument();
+        expect(screen.getByRole("article")).toHaveTextContent("다른 내용");
 
         await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
         expect(screen.getByText("거래", { exact: true })).toBeVisible();
@@ -276,8 +273,10 @@ describe("HornPage", () => {
         await user.click(screen.getByRole("button", { name: "류트" }));
         await user.click(screen.getByText("울프", { selector: "button" }));
         await user.click(screen.getByRole("button", { name: /알림 설정 ·/ }));
-        await user.type(screen.getByPlaceholderText("알림 키워드"), "거래");
-        await user.click(screen.getByRole("button", { name: "추가" }));
+        await user.type(
+            screen.getByPlaceholderText("알림 키워드"),
+            "거래{Enter}"
+        );
         await user.click(
             screen.getByRole("checkbox", { name: "소리 알림 사용" })
         );
@@ -287,7 +286,7 @@ describe("HornPage", () => {
                 JSON.parse(localStorage.getItem(HORN_PREFERENCES_KEY)!)
             ).toEqual(savedPreferences())
         );
-        await user.click(screen.getByRole("button", { name: "삭제" }));
+        await user.click(screen.getByRole("button", { name: "거래 삭제" }));
         await waitFor(() =>
             expect(
                 JSON.parse(localStorage.getItem(HORN_PREFERENCES_KEY)!)

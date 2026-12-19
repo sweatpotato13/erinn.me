@@ -1,15 +1,11 @@
 "use client";
 
 import { Bell, Megaphone, RefreshCw, Search, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { HORN_SERVERS } from "@/app/horn/horn-preferences";
 import type { BrowserNotificationPermission } from "@/app/horn/use-horn-alerts";
-import {
-    type HornMessage,
-    type HornPageController,
-    useHornPage,
-} from "@/app/horn/use-horn-page";
+import { type HornPageController, useHornPage } from "@/app/horn/use-horn-page";
 
 interface HornControllerProps {
     horn: HornPageController;
@@ -96,30 +92,45 @@ function BrowserNotificationControls({ horn }: HornControllerProps) {
 
 function KeywordEditor({ horn }: HornControllerProps) {
     return (
-        <div className="mb-3 flex items-center">
+        <form
+            className="mb-3 flex items-center"
+            onSubmit={event => {
+                event.preventDefault();
+                horn.addKeyword();
+            }}
+        >
             <input
-                className="input input-bordered w-full"
+                className="input min-w-0 w-full rounded-xl"
+                aria-label="알림 키워드"
                 placeholder="알림 키워드"
                 value={horn.alertKeyword}
                 onChange={event => horn.setAlertKeyword(event.target.value)}
             />
-            <button className="btn btn-outline ml-2" onClick={horn.addKeyword}>
+            <button type="submit" className="btn btn-neutral ml-2 rounded-xl">
                 추가
             </button>
-        </div>
+        </form>
     );
 }
 
 function KeywordList({ horn }: HornControllerProps) {
     if (horn.alertKeywords.length === 0)
-        return <div>저장된 알림 키워드가 없습니다.</div>;
+        return (
+            <div className="mb-4 text-sm text-slate-600">
+                저장된 알림 키워드가 없습니다.
+            </div>
+        );
     return (
-        <ul className="ml-4 list-disc">
+        <ul className="mb-4 flex flex-wrap gap-2">
             {horn.alertKeywords.map((keyword, index) => (
-                <li key={index} className="flex items-center justify-between">
-                    <span>{keyword}</span>
+                <li
+                    key={index}
+                    className="flex max-w-full items-center rounded-xl bg-slate-100 pl-3 text-sm"
+                >
+                    <span className="break-all">{keyword}</span>
                     <button
-                        className="ml-4 text-red-500"
+                        className="btn btn-ghost btn-sm ml-1 text-red-700"
+                        aria-label={`${keyword} 삭제`}
                         onClick={() => horn.removeKeyword(index)}
                     >
                         삭제
@@ -153,6 +164,7 @@ function AlertSettingsPanel({ horn }: HornControllerProps) {
                 알림 키워드 목록
             </h2>
             <KeywordEditor horn={horn} />
+            <KeywordList horn={horn} />
             <label className="mb-3 flex cursor-pointer items-center gap-2">
                 <input
                     type="checkbox"
@@ -168,7 +180,6 @@ function AlertSettingsPanel({ horn }: HornControllerProps) {
             <p className="mb-3 text-sm text-base-content/70">
                 설정은 현재 브라우저와 기기에만 저장됩니다.
             </p>
-            <KeywordList horn={horn} />
             <button
                 type="button"
                 className="btn btn-outline mt-4 w-full"
@@ -186,49 +197,44 @@ const clock = new Intl.DateTimeFormat("ko-KR", {
     minute: "2-digit",
     hourCycle: "h23",
 });
-function Sender({ m, horn }: { m: HornMessage } & HornControllerProps) {
-    return (
-        <button
-            className="break-all text-left font-bold hover:underline"
-            title="이 캐릭터의 글만 보기"
-            onClick={() => horn.setSearchNickname(m.character_name)}
-        >
-            {m.character_name}
-        </button>
-    );
-}
-function Time({ m }: { m: HornMessage }) {
-    const date = new Date(m.date_send);
+const fullTime = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    dateStyle: "medium",
+    timeStyle: "medium",
+});
+
+function MessageTime({ sent }: { sent: string }) {
+    const date = new Date(sent);
+    if (Number.isNaN(date.getTime()))
+        return <span className="text-xs">시간 미상</span>;
+    const label = fullTime.format(date);
     return (
         <time
             className="text-xs text-slate-500 tabular-nums"
-            dateTime={m.date_send}
-            title={date.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
-            aria-label={date.toLocaleString("ko-KR", {
-                timeZone: "Asia/Seoul",
-            })}
+            dateTime={sent}
+            title={label}
+            aria-label={label}
         >
             {clock.format(date)}
         </time>
     );
 }
-function Body({ m, horn }: { m: HornMessage } & HornControllerProps) {
-    const word =
-        horn.searchTerm || horn.alertKeywords.find(w => m.message.includes(w));
+
+function MessageBody({ text, word }: { text: string; word?: string }) {
     return (
         <p className="min-w-0 break-all leading-relaxed">
             {word
-                ? m.message.split(word).map((part, i) => (
-                      <span key={i}>
+                ? text.split(word).map((part, i) => (
+                      <Fragment key={i}>
                           {i > 0 && (
                               <mark className="rounded bg-amber-200">
                                   {word}
                               </mark>
                           )}
                           {part}
-                      </span>
+                      </Fragment>
                   ))
-                : m.message}
+                : text}
         </p>
     );
 }
@@ -239,7 +245,7 @@ function HornView({ horn }: HornControllerProps) {
         horn.setSearchNickname("");
     }
     return (
-        <div className="mx-auto max-w-6xl px-4 pt-6 pb-28 text-slate-800 sm:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-6 text-slate-800 sm:px-8">
             <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
                     <Megaphone className="text-teal-700" />
@@ -322,10 +328,12 @@ function HornView({ horn }: HornControllerProps) {
                 <b className="text-slate-900">{horn.messages.length}건</b> /
                 전체 {horn.messagesData.length}건 · 한국 시간
             </div>
-            {!horn.messages.length && (
+            {!horn.error && !horn.messages.length && (
                 <div className="py-12 text-center">
-                    {horn.loading ? (
+                    {!horn.ready || horn.loading ? (
                         "불러오는 중…"
+                    ) : !horn.messagesData.length ? (
+                        "메시지가 없습니다."
                     ) : (
                         <>
                             조건에 맞는 글이 없습니다.{" "}
@@ -348,16 +356,34 @@ function HornView({ horn }: HornControllerProps) {
                     <span>캐릭터</span>
                     <span>메시지</span>
                 </div>
-                {horn.messages.map((m, i) => (
-                    <article
-                        key={i}
-                        className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 border-t border-slate-100 px-4 py-2 hover:bg-teal-50 max-sm:[&>p]:col-span-2 sm:grid-cols-[64px_140px_1fr]"
-                    >
-                        <Time m={m} />
-                        <Sender m={m} horn={horn} />
-                        <Body m={m} horn={horn} />
-                    </article>
-                ))}
+                {horn.messages.map(
+                    ({ character_name, date_send, message }, i) => (
+                        <article
+                            key={i}
+                            className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 border-t border-slate-100 px-4 py-2 hover:bg-teal-50 max-sm:[&>p]:col-span-2 sm:grid-cols-[64px_140px_1fr]"
+                        >
+                            <MessageTime sent={date_send} />
+                            <button
+                                className="break-all text-left font-bold hover:underline"
+                                title="캐릭터명으로 검색"
+                                onClick={() =>
+                                    horn.setSearchNickname(character_name)
+                                }
+                            >
+                                {character_name}
+                            </button>
+                            <MessageBody
+                                text={message}
+                                word={
+                                    horn.searchTerm ||
+                                    horn.alertKeywords.find(keyword =>
+                                        message.includes(keyword)
+                                    )
+                                }
+                            />
+                        </article>
+                    )
+                )}
             </div>
             <AlertSettingsPanel horn={horn} />
         </div>
