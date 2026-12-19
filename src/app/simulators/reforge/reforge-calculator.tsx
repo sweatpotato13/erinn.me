@@ -708,7 +708,7 @@ function CalculatorSession({
                             target?.level ?? 1
                         );
                         return (
-                            <div className="flex gap-2" key={i}>
+                            <div className="clear-both flex gap-2" key={i}>
                                 <select
                                     aria-label={`자동 멈춤 옵션 ${i + 1}`}
                                     className="select min-w-0 flex-1"

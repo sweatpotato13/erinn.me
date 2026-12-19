@@ -453,6 +453,9 @@ test("released groups, mobile modal keyboard access, long names and reduced moti
         )
     ).toBe(true);
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(
+        page.getByLabel("자동 멈춤 옵션 1", { exact: true })
+    ).toBeInViewport({ ratio: 1 });
     const nav = page.getByRole("navigation", { name: "카테고리 탐색" });
     await expect(nav).toBeVisible();
     await expect(
