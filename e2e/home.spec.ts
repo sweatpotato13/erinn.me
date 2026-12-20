@@ -10,7 +10,7 @@ const publicPages = [
         description:
             "오검의 현재 효과와 레벨을 설정하고 원하는 효과를 잠근 채 재설정해 보세요. 골드, 오검 파편과 재료의 누적 소모량을 확인할 수 있습니다.",
         canonical: "https://erinn.me/simulators/ogham",
-        heading: "마비노기 오검 효과 재설정 시뮬레이터",
+        heading: "오검 효과 재설정 시뮬레이터",
         summary:
             "간직할 효과는 잠그고, 나머지 효과를 다시 뽑아 보세요. 현재 효과 직접 설정은 무료입니다.",
     },
@@ -48,9 +48,8 @@ const publicPages = [
         description:
             "마비노기 경매장 아이템의 현재 매물과 최근 거래가를 검색하고, 카테고리·세부 옵션·비교 기능으로 시세를 확인하세요.",
         canonical: "https://erinn.me/auction",
-        heading: "마비노기 경매장 시세 조회",
-        summary:
-            "아이템명·카테고리·세부 옵션으로 현재 매물을 검색하고 최근 거래가와 비교하세요.",
+        heading: "경매장",
+        summary: "아이템 이름이나 카테고리로 찾아보세요.",
     },
     {
         path: "/calculator",
@@ -68,9 +67,8 @@ const publicPages = [
         description:
             "마비노기 서버별 거대한 외침의 뿔피리 내역을 닉네임과 내용으로 검색하고, 저장한 키워드의 새 메시지 알림을 설정하세요.",
         canonical: "https://erinn.me/horn",
-        heading: "마비노기 뿔피리 조회",
-        summary:
-            "서버별 뿔피리 내역을 닉네임과 내용으로 검색하고, 원하면 저장한 키워드의 새 메시지 알림을 설정하세요.",
+        heading: "뿔피리",
+        summary: "1분마다 갱신",
     },
     {
         path: "/npc-shop",
@@ -78,7 +76,7 @@ const publicPages = [
         description:
             "마비노기 서버·채널·NPC를 선택해 NPC 상점의 판매 아이템과 가격 정보를 조회하세요.",
         canonical: "https://erinn.me/npc-shop",
-        heading: "NPC 상점 조회",
+        heading: "NPC 상점",
         summary:
             "서버·채널·NPC를 선택해 상점 탭별 판매 아이템과 가격 정보를 확인하세요.",
     },

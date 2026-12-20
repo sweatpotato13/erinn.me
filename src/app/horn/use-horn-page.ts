@@ -106,6 +106,7 @@ function useHornFetcher(
     processMessages: (server: HornServer, messages: HornMessage[]) => void
 ) {
     const [messagesData, setMessagesData] = useState<HornMessage[]>([]);
+    const [loadedServer, setLoadedServer] = useState<HornServer>();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const request = useHornRequestState(selectedServer);
@@ -125,6 +126,7 @@ function useHornFetcher(
             );
             if (isStaleRequest(sequence, request.sequence)) return;
             setMessagesData(messages);
+            setLoadedServer(server);
             processMessages(server, messages);
         } catch (caught) {
             if (
@@ -142,7 +144,13 @@ function useHornFetcher(
             }
         }
     }, [processMessages, request]);
-    return { messagesData, loading, error, fetchMessages, request };
+    return {
+        messagesData: loadedServer === selectedServer ? messagesData : [],
+        loading,
+        error,
+        fetchMessages,
+        request,
+    };
 }
 
 function useHornMessages(
@@ -192,7 +200,7 @@ function useHornFilters(
     );
     function addKeyword() {
         const keyword = alertKeyword.trim();
-        if (!keyword) return;
+        if (!keyword || alertKeywords.includes(keyword)) return;
         setAlertKeywords([...alertKeywords, keyword]);
         setAlertKeyword("");
     }

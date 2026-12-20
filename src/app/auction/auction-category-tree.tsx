@@ -5,9 +5,9 @@ import { categoryGroups } from "@/constant/category-groups";
 
 const ALL = categories[0];
 const ITEM =
-    "block min-h-8 w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
-const CURRENT = "bg-neutral text-neutral-content";
-const IDLE = "hover:bg-base-200";
+    "block min-h-8 rounded-lg w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700";
+const CURRENT = "bg-teal-100 font-bold text-teal-800";
+const IDLE = "hover:bg-teal-50 hover:text-teal-800";
 
 type Props = {
     selected: string;
@@ -77,19 +77,19 @@ export function AuctionCategoryTree({ selected, onSelect }: Props) {
     return (
         <nav
             aria-label="카테고리"
-            className="relative border-base-content/20 md:border-r"
+            className="relative rounded-2xl border border-slate-200"
         >
             <button
                 ref={disclosureRef}
                 type="button"
-                className="flex min-h-11 w-full cursor-pointer items-center justify-between border-b border-base-content/20 bg-base-200 px-4 md:hidden"
+                className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl bg-slate-100 text-sm text-slate-600 px-4 md:hidden"
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
             >
                 카테고리: {selected}
                 <span aria-hidden="true">{expanded ? "▲" : "▼"}</span>
             </button>
-            <h2 className="hidden min-h-9 items-center justify-center border-b border-base-content/20 bg-base-200 md:flex">
+            <h2 className="hidden rounded-t-xl min-h-9 items-center justify-center border-b border-base-content/20 bg-slate-100 text-sm text-slate-600 md:flex">
                 카테고리
             </h2>
             <ul

@@ -12,6 +12,10 @@ import {
 import { findEnchantReference } from "@/lib/enchant-reference";
 import type { ItemOption } from "@/types/item-option";
 
+import { type DyePart, parseDye } from "./dyes";
+
+export type { DyePart } from "./dyes";
+
 export type Tone =
     "white" | "blue" | "red" | "pink" | "range" | "yellow" | "gray";
 type Part = [text: string, tone: Tone];
@@ -23,13 +27,6 @@ export interface Line {
     gap?: boolean;
     /** Shorter text for the compact view. */
     compactText?: string;
-}
-
-export interface DyePart {
-    name: string;
-    /** Absent for glitter dyes, which only have a label. */
-    rgb?: string[];
-    label?: string;
 }
 
 export interface Section {
@@ -339,13 +336,7 @@ function setLines({ values }: Reader): Line[] {
 }
 
 function dyeParts({ take }: Reader): DyePart[] {
-    return [...take("아이템 색상"), ...take("색상")].flatMap((o): DyePart[] => {
-        const name = o.option_sub_type ?? "색상";
-        const rgb = o.option_value?.split(",");
-        if (rgb?.length === 3) return [{ name, rgb }];
-        const label = o.option_value || o.option_desc;
-        return label ? [{ name, label }] : [];
-    });
+    return [...take("아이템 색상"), ...take("색상")].flatMap(parseDye);
 }
 
 function otherLines({ rest }: Reader): Line[] {

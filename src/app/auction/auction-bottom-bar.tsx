@@ -50,7 +50,7 @@ export function AuctionBottomBar({
     ...pager
 }: PagerProps & { listingCount: number; children?: ReactNode }) {
     return (
-        <footer className="sticky bottom-(--app-bottom-nav) z-30 flex flex-wrap items-center gap-2 border-t border-base-content/20 bg-base-200 p-2 md:p-3">
+        <footer className="sticky bottom-(--app-bottom-nav) z-30 flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 mt-3 p-2 md:p-3">
             {listingCount > 0 && (
                 <span className="text-sm text-base-content/70 max-md:w-full max-md:text-center">
                     매물 {listingCount.toLocaleString("ko-KR")}개

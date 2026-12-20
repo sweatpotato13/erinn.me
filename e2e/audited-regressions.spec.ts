@@ -1387,6 +1387,87 @@ test("contact success clears the form", async ({ page }) => {
     await expect(page.getByLabel("닉네임")).toHaveValue("");
 });
 
+test("auction keeps a short item name and both prices readable without horizontal scrolling", async ({
+    page,
+}) => {
+    await setupMarketRoutes(page);
+    const name = "6단계 붉은 개조석";
+    await page.route("**/api/auction/keyword-search?**", route =>
+        route.fulfill({
+            json: {
+                items: [
+                    {
+                        ...marketItems[1],
+                        item_name: name,
+                        item_display_name: name,
+                    },
+                ],
+                hasMore: false,
+                nextCursor: null,
+            },
+        })
+    );
+    await page.goto(`/auction?q=${name}`);
+    const listings = listingsOf(page);
+    const item = listings.getByRole("button", { name, exact: true });
+    await expect(item).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const lines = await item.evaluate(button => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        return range.getClientRects().length;
+    });
+    expect(lines).toBe(1);
+    const unit = listings.getByText("200 Gold", { exact: true });
+    const total = listings.getByText("400 Gold", { exact: true });
+    await expect(unit).toBeVisible();
+    await expect(total).toBeVisible();
+    if (page.viewportSize()!.width < 768) {
+        const unitBox = (await unit.boundingBox())!;
+        const totalBox = (await total.boundingBox())!;
+        expect(totalBox.y).toBeLessThan(unitBox.y + unitBox.height);
+        expect(totalBox.x).toBeGreaterThanOrEqual(unitBox.x + unitBox.width);
+    }
+    expect(
+        await page.evaluate(() => document.body.scrollWidth)
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("horn keeps long messages within the viewport and stacks them below the sender on phones", async ({
+    page,
+}) => {
+    const message = "글렌".repeat(50);
+    await page.route("**/api/horn?**", route =>
+        route.fulfill({
+            json: {
+                horn_bugle_world_history: [
+                    {
+                        character_name: "새벽별",
+                        message,
+                        date_send: "2026-08-23T00:00:00Z",
+                    },
+                ],
+            },
+        })
+    );
+    await page.goto("/horn");
+    const sender = page.getByRole("button", { name: "새벽별" });
+    const body = page.getByText(message, { exact: true });
+    await expect(body).toBeVisible();
+    await expect(sender).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const author = (await sender.boundingBox())!;
+    const text = (await body.boundingBox())!;
+    const width = page.viewportSize()!.width;
+    expect(text.x + text.width).toBeLessThanOrEqual(width);
+    if (width < 640) {
+        expect(text.y).toBeGreaterThanOrEqual(author.y + author.height);
+        expect(text.width).toBeGreaterThan(width * 0.75);
+    } else {
+        expect(text.x).toBeGreaterThanOrEqual(author.x + author.width);
+    }
+});
+
 test("horn preferences restore before automatic refresh and polling", async ({
     page,
 }) => {
@@ -1426,10 +1507,12 @@ test("horn preferences restore before automatic refresh and polling", async ({
             request => request.searchParams.get("server_name") === "울프"
         )
     ).toBe(true);
-    await expect(page.getByText("거래 메시지")).toBeVisible();
+    await expect(
+        page.getByRole("article").filter({ hasText: "거래 메시지" })
+    ).toBeVisible();
     const requestCount = hornRequests.length;
-    await page.locator(".dropdown").first().getByRole("button").click();
-    await page.getByText("류트", { exact: true }).click();
+    const lute = page.getByRole("button", { name: "류트", exact: true });
+    await lute.click();
     await expect.poll(() => hornRequests.length).toBeGreaterThan(requestCount);
     expect(hornRequests.at(-1)?.searchParams.get("server_name")).toBe("류트");
     const changedServerRequestCount = hornRequests.length;
@@ -1438,16 +1521,13 @@ test("horn preferences restore before automatic refresh and polling", async ({
         .poll(() => hornRequests.length)
         .toBeGreaterThan(changedServerRequestCount);
     expect(hornRequests.at(-1)?.searchParams.get("server_name")).toBe("류트");
-    await expect(
-        page.locator(".dropdown").first().getByRole("button")
-    ).toHaveCSS("white-space", "nowrap");
-
+    await expect(lute).toHaveAttribute("aria-pressed", "true");
     await page.reload();
+    await expect(lute).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: /알림 설정/ }).click();
     await expect(
-        page.locator(".dropdown").first().getByRole("button")
-    ).toHaveText("류트");
-    await page.getByRole("button", { name: "알림" }).click();
-    await expect(page.getByText("거래", { exact: true })).toBeVisible();
+        page.getByRole("dialog").getByText("거래", { exact: true })
+    ).toBeVisible();
     await expect(
         page.getByRole("checkbox", { name: "소리 알림 사용" })
     ).not.toBeChecked();
@@ -1474,7 +1554,7 @@ test("horn browser notifications require consent and avoid duplicate alerts", as
         })
     );
     await page.goto("/horn");
-    await page.getByRole("button", { name: "알림" }).click();
+    await page.getByRole("button", { name: /알림 설정/ }).click();
     await expect(
         page.getByText(/Erinn.me가 열려 있을 때만 최선을 다해 전달/)
     ).toBeVisible();
@@ -1485,14 +1565,14 @@ test("horn browser notifications require consent and avoid duplicate alerts", as
     await page.getByRole("button", { name: "닫기" }).click();
 
     routeState.includeNew = true;
-    await page.getByRole("button", { name: "검색", exact: true }).click();
+    await page.getByRole("button", { name: "새로고침", exact: true }).click();
     await expect
         .poll(async () => (await capturedHornNotifications(page)).length)
         .toBe(1);
     expect(await capturedHornNotifications(page)).toEqual([
         { title: "울프 · 신규", options: { body: "거래 메시지" } },
     ]);
-    await page.getByRole("button", { name: "검색", exact: true }).click();
+    await page.getByRole("button", { name: "새로고침", exact: true }).click();
     await expect
         .poll(async () => (await capturedHornNotifications(page)).length)
         .toBe(1);
@@ -1541,7 +1621,7 @@ test("npc shop validates and renders upstream images without page errors", async
     await page.locator("#npc_name").selectOption("델");
     await page.locator("#server_name").selectOption("류트");
     await page.locator("#channel").fill("1");
-    await page.getByRole("button", { name: "조회" }).click();
+    await page.getByRole("button", { name: "상점 조회", exact: true }).click();
     await expect(page.getByText("테스트 아이템")).toBeVisible();
     const image = page.getByAltText("테스트 아이템");
     await expect(image).toHaveAttribute("width", "64");
