@@ -119,8 +119,8 @@ export default function MiniatureTool({
                             const target = origin?.isConnected
                                 ? origin
                                       .closest("article")
-                                      ?.querySelector<HTMLButtonElement>(
-                                          "button:enabled"
+                                      ?.querySelector<HTMLInputElement>(
+                                          'input[type="checkbox"]:enabled'
                                       )
                                 : null;
                             (target ?? searchRef.current)?.focus({

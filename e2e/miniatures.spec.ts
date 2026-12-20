@@ -267,7 +267,7 @@ test("mobile return reveals the last candidate even without using the jump short
         .locator("#miniature-comparison")
         .evaluate(element => element.scrollIntoView());
     await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
-    await expect(row(page, 485).locator("button:focus")).toBeInViewport();
+    await expect(row(page, 485).locator("input:focus")).toBeInViewport();
     const top = await page.evaluate(() => scrollY);
     await page.getByRole("button", { name: /후보 비교 보기/ }).click();
     await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
