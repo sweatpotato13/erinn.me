@@ -23,7 +23,7 @@ function useCatalogDisclosure(filterKey: string) {
     const [open, setOpen] = useState(true);
     const summary = useRef<HTMLElement>(null);
     useEffect(() => {
-        const media = window.matchMedia("(min-width: 1024px)");
+        const media = window.matchMedia("(min-width: 901px)");
         const update = () => setPageSize(media.matches ? 20 : 8);
         update();
         media.addEventListener("change", update);

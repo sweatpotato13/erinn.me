@@ -80,7 +80,7 @@ export function totemGoldText(value: unknown): string {
     const price = positiveTotemGold(value);
     return price === null
         ? "가격 미확인"
-        : `${formatAuctionNumber(price)} 골드`;
+        : `${formatAuctionNumber(price)} Gold`;
 }
 export function TotemRangeList({ item }: { item: Totem }) {
     return (
@@ -236,6 +236,11 @@ export function TotemEvaluationCell({
                     {formatTotemValue(e.key, e.range.max)}
                 </p>
             )}
+            {e.delta !== null && (
+                <p className={e.delta < 0 ? s.loss : s.value}>
+                    교체 증감 {formatTotemValue(e.key, e.delta, true)}
+                </p>
+            )}
             <TotemRangeStatus evaluation={e} />
             <TotemRangePosition evaluation={e} />
         </div>
@@ -375,7 +380,7 @@ function TotemListingDetails({
                 묶음 총액{" "}
                 {total === null
                     ? "미확인"
-                    : `${BigInt(total).toLocaleString("ko-KR")} 골드`}
+                    : `${BigInt(total).toLocaleString("ko-KR")} Gold`}
             </p>
             <p className={s.muted}>
                 {historical ? "공유된 당시 매물, " : ""}

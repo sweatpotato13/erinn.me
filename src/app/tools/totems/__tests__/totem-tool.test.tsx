@@ -111,7 +111,7 @@ test("search, explicit market loading, exact value/bundle price and local change
         comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     expect(comparison().getAllByText("0.4%").length).toBeGreaterThan(0);
-    expect(comparison().getAllByText(/2,400,000 골드/).length).toBeGreaterThan(
+    expect(comparison().getAllByText(/2,400,000 Gold/).length).toBeGreaterThan(
         0
     );
     expect(
@@ -359,4 +359,20 @@ test("duplicate rejection preserves the manual draft", () => {
     expect(
         comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
+});
+
+test("target exploration keeps possible upper bounds and candidate values across searches", () => {
+    mount();
+    expect(screen.queryByRole("region", { name: "후보 비교" })).toBeNull();
+    pick("물망초");
+    fireEvent.click(button("최댓값으로 가정하여 추가"));
+    fireEvent.change(screen.getByRole("combobox", { name: "찾을 효과" }), {
+        target: { value: "bonusdamage" },
+    });
+    fireEvent.change(
+        screen.getByRole("textbox", { name: "목표 스탯 최소값" }),
+        { target: { value: "0.5" } }
+    );
+    expect(comparison().getAllByText(painting.name).length).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
 });

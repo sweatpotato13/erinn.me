@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import {
     comparisonTotemKeys,
     evaluateTotem,
     filterTotems,
+    manualTotemRoll,
     parseTotemGold,
     positiveTotemGold,
     sortTotemCandidates,
@@ -43,33 +44,62 @@ import {
 export default function TotemTool({ data }: { data: TotemReference }) {
     const state = useTotemConfig(data);
     const { config, setConfig } = state;
+    const returnPosition = useRef(0);
     const [search, setSearch] = useState("");
     const [type, setType] = useState("all");
     const [target, setTarget] = useState("all");
-    const [effect, setEffect] = useState("all");
+
     const [auctionOnly, setAuctionOnly] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [draft, setDraft] = useState<Extract<
         TotemCandidate,
         { kind: "manual" }
     > | null>(null);
-    const [sort, setSort] = useState<"price" | "value">("price");
+    const [sort, setSort] = useState<"price" | "value">("value");
     const [minimum, setMinimum] = useState("");
     const [withinBudget, setWithinBudget] = useState(false);
     const [marketPage, setMarketPage] = useState(0);
     const selected = data.totems.find(r => r.id === selectedId);
     const draftItem = data.totems.find(r => r.id === draft?.id);
     const market = useTotemMarket(selected);
+    const baselineItem = data.totems.find(
+        item => item.id === config.baseline?.id
+    );
+    const baseline = config.baseline
+        ? manualTotemRoll(baselineItem, config.baseline.values)
+        : null;
     const items = useMemo(
         () =>
             filterTotems(data.totems, {
                 search,
                 type,
                 target,
-                stat: effect,
+                stat: config.targetStat,
                 auctionOnly,
-            }),
-        [data.totems, search, type, target, effect, auctionOnly]
+            })
+                .filter(item => {
+                    const minimumValue = totemValue(config.targetStat, minimum);
+                    const range = item.ranges[config.targetStat];
+                    return (
+                        minimumValue === null ||
+                        !range ||
+                        range.max >= minimumValue
+                    );
+                })
+                .sort(
+                    (a, b) =>
+                        (b.ranges[config.targetStat]?.max ?? -Infinity) -
+                        (a.ranges[config.targetStat]?.max ?? -Infinity)
+                ),
+        [
+            data.totems,
+            search,
+            type,
+            target,
+            config.targetStat,
+            minimum,
+            auctionOnly,
+        ]
     );
     const budget = parseTotemGold(config.budget);
     const budgetInvalid = config.budget !== "" && budget === null;
@@ -95,9 +125,18 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                 if (withinBudget && totemBudgetState(price, budget) === "over")
                     return false;
                 const value = totemContribution(roll, config.targetStat);
-                return minValue === null || value === null || value >= minValue;
+                return (
+                    (config.targetStat === "all" || value !== null) &&
+                    (minValue === null || value === null || value >= minValue)
+                );
             }),
         [loaded, withinBudget, budget, config.targetStat, minValue]
+    );
+    const unknown = loaded.filter(
+        ({ roll, price }) =>
+            config.targetStat !== "all" &&
+            totemContribution(roll, config.targetStat) === null &&
+            (!withinBudget || totemBudgetState(price, budget) !== "over")
     );
     const sorted = useMemo(
         () =>
@@ -191,8 +230,14 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     <label>
                         찾을 효과
                         <select
-                            value={effect}
-                            onChange={e => setEffect(e.target.value)}
+                            value={config.targetStat}
+                            onChange={e => {
+                                setConfig(c => ({
+                                    ...c,
+                                    targetStat: e.target.value,
+                                }));
+                                setSort("value");
+                            }}
                         >
                             <option value="all">전체 효과</option>
                             {Object.entries(TOTEM_STATS).map(([key, stat]) => (
@@ -202,6 +247,21 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             ))}
                         </select>
                     </label>
+                    <label>
+                        목표 스탯 최소값
+                        <input
+                            inputMode="decimal"
+                            maxLength={64}
+                            disabled={config.targetStat === "all"}
+                            value={minimum}
+                            onChange={e => {
+                                setMinimum(e.target.value);
+                                setMarketPage(0);
+                            }}
+                            aria-invalid={minimumInvalid}
+                            aria-describedby="totem-minimum-help"
+                        />
+                    </label>{" "}
                     <label className={s.check}>
                         <input
                             type="checkbox"
@@ -215,7 +275,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             setSearch("");
                             setType("all");
                             setTarget("all");
-                            setEffect("all");
+                            setConfig(c => ({ ...c, targetStat: "all" }));
                             setAuctionOnly(false);
                         }}
                     >
@@ -234,7 +294,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     items={items}
                     selectedId={selectedId}
                     onSelect={select}
-                    filterKey={`${search}:${type}:${target}:${effect}:${auctionOnly}`}
+                    filterKey={`${search}:${type}:${target}:${config.targetStat}:${auctionOnly}`}
                 />
                 <div>
                     <section
@@ -259,6 +319,42 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                 </div>
                                 <TotemBadges item={selected} />
                                 <TotemRangeList item={selected} />
+                                <button
+                                    onClick={() =>
+                                        setConfig(c => ({
+                                            ...c,
+                                            baseline: {
+                                                id: selected.id,
+                                                values: {},
+                                            },
+                                        }))
+                                    }
+                                >
+                                    내 토템으로 설정
+                                </button>
+                                {baselineItem && config.baseline && (
+                                    <TotemInputs
+                                        label="내 토템 옵션"
+                                        item={baselineItem}
+                                        values={config.baseline.values}
+                                        onChange={(key, value) =>
+                                            setConfig(c => ({
+                                                ...c,
+                                                baseline: c.baseline
+                                                    ? {
+                                                          ...c.baseline,
+                                                          values: {
+                                                              ...c.baseline
+                                                                  .values,
+                                                              [key]: value,
+                                                          },
+                                                      }
+                                                    : null,
+                                            }))
+                                        }
+                                    />
+                                )}
+
                                 <div className={s.actions}>
                                     {selected.searchable ? (
                                         <button
@@ -452,21 +548,6 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                     </option>
                                 </select>
                             </label>
-                            <label>
-                                목표 스탯 최소값
-                                <input
-                                    inputMode="decimal"
-                                    maxLength={64}
-                                    disabled={config.targetStat === "all"}
-                                    value={minimum}
-                                    onChange={e => {
-                                        setMinimum(e.target.value);
-                                        setMarketPage(0);
-                                    }}
-                                    aria-invalid={minimumInvalid}
-                                    aria-describedby="totem-minimum-help"
-                                />
-                            </label>
                         </div>
                         <p
                             id="totem-minimum-help"
@@ -474,7 +555,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                         >
                             {minimumInvalid
                                 ? "최소값 형식을 확인해 주세요. 조건을 적용하지 않았습니다."
-                                : "값이 미확인인 매물은 제외하지 않습니다."}
+                                : "미확인 매물은 옵션 미확인 매물 영역에서 확인하세요."}
                         </p>
                         <label>
                             개당 예산 (골드, 선택)
@@ -608,7 +689,8 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                                                     <TotemEvaluationCell
                                                                         evaluation={evaluateTotem(
                                                                             key,
-                                                                            roll
+                                                                            roll,
+                                                                            baseline
                                                                         )}
                                                                     />
                                                                 </dd>
@@ -642,6 +724,39 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                             );
                                         })
                                 )}
+                                {!!unknown.length && (
+                                    <details>
+                                        <summary>
+                                            옵션 미확인 매물 {unknown.length}개
+                                        </summary>
+                                        {unknown.map(({ candidate, roll }) => (
+                                            <article
+                                                className={s.entry}
+                                                key={candidate.key}
+                                            >
+                                                <h3>
+                                                    {candidate.kind ===
+                                                    "listing"
+                                                        ? candidate.item
+                                                              .item_display_name
+                                                        : "미확인 매물"}
+                                                </h3>
+                                                <TotemPrice
+                                                    candidate={candidate}
+                                                    budget={budget}
+                                                />
+                                                <TotemEvidence roll={roll} />
+                                                <button
+                                                    onClick={() =>
+                                                        state.add(candidate)
+                                                    }
+                                                >
+                                                    비교에 추가
+                                                </button>
+                                            </article>
+                                        ))}
+                                    </details>
+                                )}
                                 {pages > 1 && (
                                     <div className={s.actions}>
                                         <button
@@ -671,11 +786,27 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     </section>
                 </div>
             </div>
-            <TotemComparison data={data} state={state} />
+            {!!config.candidates.length && (
+                <TotemComparison data={data} state={state} />
+            )}
             {!!config.candidates.length && (
                 <div className={s.footerBar}>
                     <strong>비교 {config.candidates.length} / 4</strong>
-                    <a href="#totem-comparison">후보 비교 보기</a>
+                    <a
+                        href="#totem-comparison"
+                        onClick={() => {
+                            returnPosition.current = window.scrollY;
+                        }}
+                    >
+                        후보 비교 보기 ({config.candidates.length}/4)
+                    </a>
+                    <button
+                        onClick={() =>
+                            window.scrollTo({ top: returnPosition.current })
+                        }
+                    >
+                        목록으로 돌아가기
+                    </button>
                 </div>
             )}
         </fieldset>

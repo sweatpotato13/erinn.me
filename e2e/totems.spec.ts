@@ -183,7 +183,7 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
     for (const text of [
         "최대까지 0.6%p",
         "범위 내 위치 33.3%, 확률 아님",
-        "2,400,000 골드",
+        "2,400,000 Gold",
     ])
         await expect(first).toContainText(text);
     // Equal values/prices are separate observations, not a deduplication key.

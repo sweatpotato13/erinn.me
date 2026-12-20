@@ -267,7 +267,7 @@ strong.value {
 .hasCandidates {
     padding-bottom: 120px;
 }
-@media (min-width: 1024px) {
+@media (min-width: 901px) {
     .columns {
         grid-template-columns: 300px minmax(0, 1fr);
         align-items: start;
@@ -321,5 +321,39 @@ strong.value {
     }
     .statList dd {
         text-align: left;
+    }
+}
+
+.tableScroll {
+    overflow-x: auto;
+}
+.comparisonTable {
+    display: table;
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 650px;
+}
+.comparisonTable :is(th, td) {
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: right;
+    vertical-align: top;
+    min-width: 160px;
+}
+.comparisonTable th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #f1f5f9;
+    text-align: left;
+}
+.mobileCards {
+    display: none;
+}
+@media (min-width: 901px) {
+    .footerBar {
+        position: static;
+        transform: none;
+        width: 100%;
     }
 }
