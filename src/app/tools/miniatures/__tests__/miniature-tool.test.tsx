@@ -325,3 +325,14 @@ test("Saiv shows its real music effect and the selected stat filters out zero-ef
     expect(saiv.queryByText(/최대 대미지 0/)).not.toBeInTheDocument();
     expect(priceFetch).not.toHaveBeenCalled();
 });
+
+test("comparison table appears for candidates and survives search changes", () => {
+    mount();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    add(1);
+    expect(screen.getByRole("table")).toHaveTextContent("단독 증가량");
+    fireEvent.change(screen.getByLabelText("미니어처 검색"), {
+        target: { value: "없는 이름" },
+    });
+    expect(screen.getByRole("table")).toHaveTextContent("후보 1");
+});

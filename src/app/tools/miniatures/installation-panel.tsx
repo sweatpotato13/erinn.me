@@ -130,7 +130,10 @@ export function InstallationPanel({
                 </button>
             </div>
             <InstallationTotals totals={totals} />
-            <InstalledList data={data} installations={installations} />
+            <details>
+                <summary>설치 목록 보기 ({installed.length}개)</summary>
+                <InstalledList data={data} installations={installations} />
+            </details>
             {installed.length === 0 && (
                 <p>
                     설치된 미니어처가 없습니다. 미니어처 찾기에서 설치 중을

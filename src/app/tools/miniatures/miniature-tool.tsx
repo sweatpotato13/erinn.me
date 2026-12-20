@@ -2,6 +2,7 @@
 
 import { type ReactElement, useRef } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import { miniatureDelta, type MiniatureReference } from "@/lib/miniatures";
 
 import { BasketSummary, CandidateComparison } from "./candidate-comparison";
@@ -43,6 +44,7 @@ export default function MiniatureTool({
 }: {
     data: MiniatureReference;
 }): ReactElement {
+    const listPosition = useRef(0);
     const searchRef = useRef<HTMLInputElement>(null);
     const focusSearch = () => searchRef.current?.focus();
     const notices = useMiniatureNotices();
@@ -72,17 +74,39 @@ export default function MiniatureTool({
                 totals={change.before}
                 focusSearch={focusSearch}
             />
-            <div className={styles.columns}>
-                <div className={styles.left}>
-                    <CandidateComparison {...props} />
-                    <BasketSummary
-                        change={change}
-                        candidates={candidates}
-                        prices={prices}
-                    />
+            <MiniatureCatalog {...props} searchRef={searchRef}>
+                {candidates.selected.length > 0 && (
+                    <div id="miniature-comparison" tabIndex={-1}>
+                        <CandidateComparison {...props} />
+                        <BasketSummary
+                            change={change}
+                            candidates={candidates}
+                            prices={prices}
+                        />
+                    </div>
+                )}
+            </MiniatureCatalog>
+            {candidates.selected.length > 0 && (
+                <div className={theme.jump}>
+                    <button
+                        onClick={() => {
+                            listPosition.current = window.scrollY;
+                            document
+                                .getElementById("miniature-comparison")
+                                ?.focus();
+                        }}
+                    >
+                        후보 비교 보기 ({candidates.selected.length}/4)
+                    </button>
+                    <button
+                        onClick={() =>
+                            window.scrollTo({ top: listPosition.current })
+                        }
+                    >
+                        목록으로 돌아가기
+                    </button>
                 </div>
-                <MiniatureCatalog {...props} searchRef={searchRef} />
-            </div>
+            )}
         </div>
     );
 }

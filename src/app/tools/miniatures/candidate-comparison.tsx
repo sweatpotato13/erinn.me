@@ -1,9 +1,11 @@
 import type { ReactElement } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     basketCost,
     benefitCost,
     effectLabel,
+    effectValue,
     marketGold,
     type Miniature,
     MINIATURE_EFFECTS,
@@ -85,7 +87,7 @@ function PriceInput({
                     <p>
                         {invalid
                             ? "가격은 안전한 범위의 0 이상 정수로 입력하세요."
-                            : "수정한 가격"}
+                            : "직접 입력"}
                     </p>
                     <button onClick={() => setManualPrice(candidates, item)}>
                         조회 가격 사용
@@ -221,6 +223,53 @@ export function CandidateComparison(props: ComparisonProps): ReactElement {
         <section className={styles.panel} aria-label="구매 후보 비교">
             <h2>구매 후보 비교 {candidates.selected.length} / 4</h2>
             <p>구매를 검토하는 후보입니다. 설치 현황에는 반영되지 않습니다.</p>
+            <div style={{ overflowX: "auto" }}>
+                <table className={theme.table}>
+                    <thead>
+                        <tr>
+                            <th>효과</th>
+                            {candidates.selected.map(item => (
+                                <th key={item.id}>{item.name} 단독 증가량</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {Object.keys(MINIATURE_EFFECTS)
+                            .filter(
+                                key =>
+                                    candidates.selected.some(
+                                        item => item.effects[key]
+                                    ) || key === candidates.config.targetStat
+                            )
+                            .sort(
+                                (a, b) =>
+                                    Number(b === candidates.config.targetStat) -
+                                    Number(a === candidates.config.targetStat)
+                            )
+                            .map(key => (
+                                <tr key={key}>
+                                    <th>{effectLabel(key)}</th>
+                                    {candidates.selected.map(item => (
+                                        <td key={item.id}>
+                                            {item.effects[key] === undefined
+                                                ? "해당 효과 없음"
+                                                : effectValue(
+                                                      key,
+                                                      miniatureDelta(
+                                                          props.data.miniatures,
+                                                          props.installations
+                                                              .installed,
+                                                          [item.id]
+                                                      ).delta[key],
+                                                      true
+                                                  )}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                    </tbody>
+                </table>
+            </div>
             <div className={styles.comparison}>
                 {candidates.selected.map(item => (
                     <CandidateCard key={item.id} item={item} {...props} />

@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type ReactElement,
+    type ReactNode,
     type RefObject,
     type SetStateAction,
     useState,
@@ -38,6 +39,7 @@ interface CatalogProps {
     candidates: MiniatureCandidates;
     prices: MiniaturePrices;
     searchRef: RefObject<HTMLInputElement | null>;
+    children?: ReactNode;
 }
 interface CatalogFilters {
     search: string;
@@ -296,6 +298,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                     ? "최신순 (등록 ID 기준)"
                     : `${effectLabel(stat)} 높은 순`}
             </p>
+            {props.children}
             <CatalogGroups {...props} results={results} />
         </section>
     );

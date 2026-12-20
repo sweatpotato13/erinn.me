@@ -243,3 +243,15 @@ test("crawler HTML, canonical and one sitemap URL", async ({ request }) => {
         sitemap.match(/<loc>https:\/\/erinn.me\/tools\/miniatures<\/loc>/g)
     ).toHaveLength(1);
 });
+
+test("comparison table follows filters and retains candidates", async ({
+    page,
+}) => {
+    await mockMarket(page);
+    await page.goto(path);
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await choose(page, 485);
+    await expect(page.getByRole("table")).toContainText("단독 증가량");
+    await page.getByLabel("미니어처 검색", { exact: true }).fill("없는 이름");
+    await expect(page.getByRole("table")).toContainText(item(485).name);
+});
