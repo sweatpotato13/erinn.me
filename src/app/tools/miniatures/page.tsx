@@ -1,7 +1,9 @@
+import { Flower2 } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
 import s from "@/components/tools/preparation.module.css";
+import theme from "@/components/tools/tool-theme.module.css";
 import reference from "@/data/miniature-reference.json";
 import { MINIATURE_PATH } from "@/lib/miniatures-state";
 
@@ -17,8 +19,9 @@ export const metadata: Metadata = {
 };
 export default function MiniaturePage(): ReactElement {
     return (
-        <div className={s.page}>
+        <div className={`${theme.page} ${theme.workspace}`}>
             <h1 className="text-2xl font-bold break-keep sm:text-3xl">
+                <Flower2 aria-hidden="true" />
                 {title}
             </h1>
             <p className="my-4">{description}</p>

@@ -172,7 +172,7 @@ test("automatic bounded deduplicated lookup preserves zero/blank edits and late 
     });
     expect(detail(5).getByRole("textbox")).toHaveValue("0");
     await waitFor(() =>
-        expect(detail(5).getByText(/일부 조회/)).toBeInTheDocument()
+        expect(detail(5).getByText(/일부 매물 기준/)).toBeInTheDocument()
     );
     expect(detail(5).getByText(/조회 시각/)).toBeInTheDocument();
     expect(detail(6).queryByRole("link")).not.toBeInTheDocument();
@@ -202,7 +202,7 @@ test("mixed empty/error quotes remain unknown, manual price budget includes boun
     add(4);
     add(5);
     await waitFor(() =>
-        expect(detail(5).getByRole("alert")).toHaveTextContent("가격 조회 실패")
+        expect(detail(5).getByRole("alert")).toHaveTextContent("조회 실패")
     );
     expect(detail(4).getByText(/조회 시각 확인 불가/)).toBeInTheDocument();
     expect(detail(4).getByRole("textbox")).toHaveValue("");

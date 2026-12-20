@@ -7,6 +7,7 @@ import {
     useState,
 } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     effectLabel,
     filterMiniatures,
@@ -47,6 +48,7 @@ interface CatalogFilters {
     minimum: string;
     budget: string;
     auctionOnly: boolean;
+    sort: string;
 }
 interface FilterProps {
     filters: CatalogFilters;
@@ -80,6 +82,8 @@ function catalogResults(
         item =>
             budget === null || price(item) === null || price(item)! <= budget
     );
+    if (filters.sort === "price")
+        visible.sort((a, b) => (price(a) ?? Infinity) - (price(b) ?? Infinity));
     const unknown =
         budget === null ? [] : visible.filter(item => price(item) === null);
     const priced =
@@ -214,7 +218,9 @@ function CatalogCard({
                 <div>
                     <h3>{item.name}</h3>
                     <span>
-                        {typeName(item)}
+                        <span className={theme.badge} data-extra={item.extra}>
+                            {typeName(item)}
+                        </span>
                         {selected ? " ✓ 비교 중" : ""}
                     </span>
                     <ItemEffects item={item} changes={changes} />
@@ -270,6 +276,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
         minimum: "",
         budget: "",
         auctionOnly: false,
+        sort: "effect",
     });
     const results = catalogResults(props, filters);
     const stat = props.candidates.config.targetStat;
@@ -292,11 +299,25 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                 setFilters={setFilters}
                 candidates={props.candidates}
             />
+            <label>
+                정렬
+                <select
+                    value={filters.sort}
+                    onChange={e =>
+                        setFilters(f => ({ ...f, sort: e.target.value }))
+                    }
+                >
+                    <option value="effect">효과 높은 순</option>
+                    <option value="price">가격 낮은 순</option>
+                </select>
+            </label>
             <p>
                 {results.visible.length}개,{" "}
-                {stat === "all"
-                    ? "최신순 (등록 ID 기준)"
-                    : `${effectLabel(stat)} 높은 순`}
+                {filters.sort === "price"
+                    ? "가격 낮은 순 (미확인 마지막)"
+                    : stat === "all"
+                      ? "최신순 (등록 ID 기준)"
+                      : `${effectLabel(stat)} 높은 순`}
             </p>
             {props.children}
             <CatalogGroups {...props} results={results} />

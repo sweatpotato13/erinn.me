@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     effectLabel,
     effectValue,
@@ -55,7 +56,11 @@ function InstalledCard({
         <div className={styles.entry}>
             <Icon item={item} />
             <h3>{item.name}</h3>
-            <p>{typeName(item)}</p>
+            <p>
+                <span className={theme.badge} data-extra={item.extra}>
+                    {typeName(item)}
+                </span>
+            </p>
             <ItemEffects item={item} />
             <InstallationToggle item={item} installations={installations} />
         </div>

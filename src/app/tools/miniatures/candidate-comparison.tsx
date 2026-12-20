@@ -117,27 +117,25 @@ function MarketQuote({
     const data = quote?.data;
     return (
         <>
-            {quote?.isFetching && <p role="status">가격 조회 중…</p>}
+            {!data && !quote?.isFetching && !quote?.isError && <p>조회 전</p>}
+            {quote?.isFetching && !data && <p role="status">가격 조회 중</p>}
             {data && (
                 <p>
                     최저 개당 가격{" "}
                     {marketGold(data) === null
-                        ? "매물 가격 없음"
+                        ? "매물 없음"
                         : `${miniatureNumber(data.minPrice)} Gold`}
                     , 수량 {miniatureNumber(data.availableQuantity)},{" "}
                     {data.fetchedAt
                         ? `조회 시각 ${new Date(data.fetchedAt).toLocaleString("ko-KR")}`
                         : "조회 시각 확인 불가"}
-                    ,{" "}
-                    {data.isComplete
-                        ? "전체 조회"
-                        : "일부 조회, 조회된 페이지 기준"}
+                    , {data.isComplete ? "전체 조회" : "일부 매물 기준"}
                 </p>
             )}
             {quote?.isError && (
                 <p role="alert">
-                    가격 조회 실패. 가격 조회 버튼으로 다시 시도하세요.
-                    {data && " 이전 조회 가격을 표시합니다."}
+                    조회 실패. 가격 조회 버튼으로 다시 시도하세요.
+                    {data && " 이전 가격 유지."}
                 </p>
             )}
         </>
@@ -199,7 +197,10 @@ function CandidateCard({
                 <h3>{item.name}</h3>
             </div>
             <p>
-                {typeName(item)},{" "}
+                <span className={theme.badge} data-extra={item.extra}>
+                    {typeName(item)}
+                </span>
+                ,{" "}
                 {installations.installed.includes(item.id)
                     ? "설치 중"
                     : "미설치"}
