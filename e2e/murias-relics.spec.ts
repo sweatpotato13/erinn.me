@@ -49,7 +49,7 @@ test("matrix scroll, keyboard detail, local search and failed refresh", async ({
     await expect(page.getByRole("columnheader")).toHaveCount(110);
     await expect(page.getByRole("rowheader")).toHaveCount(30);
     await expect(page.getByRole("table")).toHaveCount(10);
-    await expect(page.getByText("가격·데이터 안내")).toHaveCount(0);
+    await expect(page.getByText("가격, 데이터 안내")).toHaveCount(0);
     const icons = page.locator("th img");
     await expect(icons).toHaveCount(30);
     for (const icon of await icons.all()) {

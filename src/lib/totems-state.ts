@@ -173,7 +173,7 @@ function reconcileNotice(config: TotemConfig, data: TotemReference): string {
             ? "데이터 버전이 바뀌어 현재 범위로 다시 비교합니다. 입력한 값과 당시 매물은 유지합니다."
             : "",
         missing.length
-            ? `현재 데이터에 없는 토템 ID: ${[...new Set(missing)].join(", ")}. 입력값은 남겨 두며 교체·범위 평가는 보류합니다.`
+            ? `현재 데이터에 없는 토템 ID: ${[...new Set(missing)].join(", ")}. 입력값은 남겨 두며 교체 및 범위 평가는 보류합니다.`
             : "",
     ]
         .filter(Boolean)
@@ -210,7 +210,7 @@ export function parseTotemQuery(
     } catch {
         return {
             config: null,
-            notice: "공유 링크를 읽지 못했습니다. 길이·형식 또는 지원 버전을 확인해 주세요.",
+            notice: "공유 링크를 읽지 못했습니다. 길이, 형식 또는 지원 버전을 확인해 주세요.",
         };
     }
 }

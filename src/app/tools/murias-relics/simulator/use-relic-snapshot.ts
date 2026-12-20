@@ -25,7 +25,7 @@ export function useRelicSnapshot() {
             });
             if (!response.ok)
                 throw new Error(
-                    "가격 조회 실패 · 가격을 불러오지 못했습니다. 이전 조회 결과를 유지합니다."
+                    "가격 조회 실패로 최신 가격을 불러오지 못했습니다. 이전 조회 결과를 유지합니다."
                 );
             const next: RelicSnapshot = await response.json();
             if (controller.signal.aborted) return;

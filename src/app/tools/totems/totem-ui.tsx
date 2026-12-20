@@ -139,7 +139,7 @@ function TotemStatInput({
                     ? "옵션값 확인 필요: 단위에 맞는 숫자를 입력해 주세요."
                     : range
                       ? `참고 ${formatTotemValue(stat, range.min)} ~ ${formatTotemValue(stat, range.max)}`
-                      : "참고 범위 없음 · 실제 값만 비교합니다."}
+                      : "참고 범위 없음, 실제 값만 비교합니다."}
             </span>
         </div>
     );
@@ -161,8 +161,8 @@ export function TotemInputs(props: TotemInputsProps) {
                 ))
             ) : (
                 <p className={s.warning}>
-                    이 종류는 수치 입력·교체 규칙을 확인하지 못했습니다. 아이템
-                    설명과 실제 매물의 원문 옵션을 확인해 주세요.
+                    이 종류는 수치 입력과 교체 규칙을 확인하지 못했습니다.
+                    아이템 설명과 실제 매물의 원문 옵션을 확인해 주세요.
                 </p>
             )}
         </div>
@@ -182,10 +182,10 @@ function TotemRangeStatus({ evaluation: e }: { evaluation: TotemEvaluation }) {
                 <p className={s.warning}>옵션값 확인 필요</p>
             )}
             {e.rangeStatus === "ambiguous" && (
-                <p className={s.warning}>동명이인 · 범위 확정 불가</p>
+                <p className={s.warning}>동명이인 (범위 확정 불가)</p>
             )}
             {e.rangeStatus === "conflicting" && (
-                <p className={s.warning}>원본과 다른 효과 · 범위 확정 불가</p>
+                <p className={s.warning}>원본과 다른 효과, 범위 확정 불가</p>
             )}
         </>
     );
@@ -208,8 +208,7 @@ function TotemRangePosition({
             {e.position !== null && (
                 <>
                     <p className={s.muted}>
-                        범위 내 위치 {(e.position * 100).toFixed(1)}% · 확률
-                        아님
+                        범위 내 위치 {(e.position * 100).toFixed(1)}%, 확률 아님
                     </p>
                     <div className={s.rangeBar} aria-hidden="true">
                         <span style={{ width: `${e.position * 100}%` }} />
@@ -229,7 +228,7 @@ export function TotemEvaluationCell({
         <div>
             <strong className={s.value}>
                 {formatTotemValue(e.key, e.value)}
-                {e.absent && " · 해당 효과 없음"}
+                {e.absent && ", 해당 효과 없음"}
             </strong>
             {e.range && (
                 <p className={s.muted}>
@@ -248,7 +247,7 @@ function TotemEvidenceStatus({ roll }: { roll: TotemRoll }) {
         <>
             {roll.status === "missing" && (
                 <p className={s.warning}>
-                    원본 아이템을 찾지 못해 범위·교체 평가를 보류합니다.
+                    원본 아이템을 찾지 못해 범위와 교체 평가를 보류합니다.
                 </p>
             )}
             {roll.status === "ambiguous" && (
@@ -259,7 +258,7 @@ function TotemEvidenceStatus({ roll }: { roll: TotemRoll }) {
             )}
             {roll.status === "conflicting" && (
                 <p className={s.warning}>
-                    원본에 없는 효과가 있어 범위·교체 평가를 보류합니다.
+                    원본에 없는 효과가 있어 범위와 교체 평가를 보류합니다.
                 </p>
             )}
         </>
@@ -292,7 +291,7 @@ function TotemUnknownEvidence({ roll }: { roll: TotemRoll }) {
                             {i < roll.unknownOptions.length - 1 ? " / " : ""}
                         </span>
                     ))}{" "}
-                    · 수치 평가 제외
+                    (수치 평가 제외)
                 </p>
             )}
         </>
@@ -302,7 +301,7 @@ function TotemUnknownEvidence({ roll }: { roll: TotemRoll }) {
 function TotemRawEvidence({ roll }: { roll: TotemRoll }) {
     return (
         <details>
-            <summary>원본 옵션·설명</summary>
+            <summary>원본 옵션과 설명</summary>
             {roll.rawOptions.length ? (
                 roll.rawOptions.map((o, index) => (
                     <TotemRawOption key={index} option={o} />
@@ -337,7 +336,7 @@ function TotemRawOption({
     return (
         <div className={s.entry}>
             <strong>
-                {o.option_type} · {o.option_sub_type ?? "하위 종류 없음"}
+                {o.option_type}, {o.option_sub_type ?? "하위 종류 없음"}
             </strong>
             <p>{o.option_value ?? "값 없음"}</p>
             {o.option_value2 != null && <p>추가 값: {o.option_value2}</p>}
@@ -372,14 +371,14 @@ function TotemListingDetails({
     return (
         <>
             <p>
-                수량 {positiveTotemGold(listing.item.item_count) ?? "미확인"}개
-                · 묶음 총액{" "}
+                수량 {positiveTotemGold(listing.item.item_count) ?? "미확인"}개,
+                묶음 총액{" "}
                 {total === null
                     ? "미확인"
                     : `${BigInt(total).toLocaleString("ko-KR")} 골드`}
             </p>
             <p className={s.muted}>
-                {historical ? "공유된 당시 매물 · " : ""}
+                {historical ? "공유된 당시 매물, " : ""}
                 {totemTime(listing.observedAt)} 조회
             </p>
             <p className={s.muted}>
@@ -430,7 +429,7 @@ export function TotemPrice({
         <div>
             <p>
                 <strong className={s.value}>{totemGoldText(price)}</strong> / 개
-                {historical ? " · 당시 등록 가격" : ""}
+                {historical ? " (당시 등록 가격)" : ""}
             </p>
             {listing && (
                 <TotemListingDetails
@@ -450,6 +449,6 @@ export function candidateLabel(candidate: TotemCandidate): string {
         : candidate.kind === "manual"
           ? "직접 입력"
           : candidate.assumeMaximum
-            ? "최댓값 가정 · 실제 매물 아님"
-            : "원본 범위 · 실제값 미입력";
+            ? "최댓값 가정 (실제 매물 아님)"
+            : "원본 범위 (실제값 미입력)";
 }

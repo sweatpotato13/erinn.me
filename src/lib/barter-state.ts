@@ -310,7 +310,7 @@ export function parseBarterStorage(raw: string | null): {
     } catch {
         return {
             plan: null,
-            error: "저장된 계획의 형식·크기를 확인해 주세요. 원래 저장 내용은 보존했습니다.",
+            error: "저장된 계획의 형식과 크기를 확인해 주세요. 원래 저장 내용은 보존했습니다.",
         };
     }
 }
@@ -344,7 +344,7 @@ export function parseBarterShare(query: string): {
     } catch {
         return {
             plan: null,
-            error: "공유 링크의 형식·버전·크기를 확인해 주세요. 저장된 계획은 변경하지 않았습니다.",
+            error: "공유 링크의 형식, 버전, 크기를 확인해 주세요. 저장된 계획은 변경하지 않았습니다.",
         };
     }
 }
@@ -390,7 +390,7 @@ export function barterText(
         "마비노기 물물교환 준비 목록",
         `작성: ${date.format(now)} (서울) / 주간 시작: ${date.format(plan.weekKey)}`,
         `데이터: ${plan.snapshotVersion}`,
-        "지원: 스카하 및 이리아 고정 교역품 / 유효 기간을 확인한 시즌 직접 입력·수집 자료",
+        "지원: 스카하 및 이리아 고정 교역품 / 유효 기간을 확인한 시즌 직접 입력 및 수집 자료",
         ...plan.rows
             .filter(
                 r =>
@@ -400,7 +400,7 @@ export function barterText(
                         plan.seasonChoices[r.good.postId] === r.good.key)
             )
             .flatMap(r => [
-                `${r.good.postName} · ${r.good.name} [${r.good.source}]: 추가 ${r.q}회, 사용 ${r.used}/${r.good.limit}${r.good.period ? ` / ${date.format(r.good.period.startAt)}~${date.format(r.good.period.endAt)}` : ""}`,
+                `${r.good.postName}, ${r.good.name} [${r.good.source}]: 추가 ${r.q}회, 사용 ${r.used}/${r.good.limit}${r.good.period ? ` / ${date.format(r.good.period.startAt)}~${date.format(r.good.period.endAt)}` : ""}`,
                 ...r.good.groups.map((options, i) => {
                     const selected = options.find(
                         o => o.itemId === r.choices[i]
@@ -417,7 +417,7 @@ export function barterText(
         `전체 재료 가치: ${result.replacement.known} Gold${result.replacement.complete ? "" : ` (알려진 소계, 미확인 ${result.replacement.unknown}행)`}`,
         `추가 구매 예상액: ${result.purchase.known} Gold${result.purchase.complete ? "" : ` (알려진 소계, 미확인 ${result.purchase.unknown}행)`}`,
         ...result.errors,
-        "사용량·재고는 직접 입력이며 준비 체크는 재고를 소모하지 않습니다. 시세는 관측한 등록 가격으로 체결을 보장하지 않습니다.",
+        "사용량과 재고는 직접 입력이며 준비 체크는 재고를 소모하지 않습니다. 시세는 관측한 등록 가격으로 체결을 보장하지 않습니다.",
         ...Object.entries(plan.quotes).map(
             ([name, q]) =>
                 `${name} 시세: ${q.minPrice} Gold / 관측 ${q.fetchedAt ?? q.observedAt} / ${q.isComplete ? "전체 조회" : "부분 조회"} / 관측 수량 ${q.availableQuantity}`

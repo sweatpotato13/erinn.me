@@ -52,8 +52,7 @@ const input = (name: string, value: string) => {
         fireEvent.click(details.querySelector("summary")!);
     fireEvent.change(field, { target: { value } });
 };
-const openRecord = () =>
-    fireEvent.click(screen.getByText("교환을 마쳤나요? · 교환 기록"));
+const openRecord = () => fireEvent.click(screen.getByText("교환 기록"));
 const saved = () => JSON.parse(localStorage.getItem(BARTER_STORAGE_KEY)!);
 beforeEach(() => {
     localStorage.clear();
@@ -198,7 +197,7 @@ test("late market results preserve manual zero/empty overrides and expose partia
         screen.getByRole("textbox", { name: "새우 조련 미끼 단가 (Gold)" })
     ).toHaveValue("0");
     expect(
-        screen.getAllByText(/부분 조회 · 관측 수량 2 · 관측 수량 부족/)
+        screen.getAllByText(/부분 조회, 관측 수량 2, 관측 수량 부족/)
     ).toHaveLength(2);
     input("새우 조련 미끼 단가 (Gold)", "");
     input("우드 테이블 준비할 횟수", "2");

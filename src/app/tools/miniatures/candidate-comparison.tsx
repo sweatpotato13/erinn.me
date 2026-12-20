@@ -103,8 +103,8 @@ function efficiencyText(
     const ratio = benefitCost(price, gain);
     if (ratio !== null)
         return `${effectLabel(stat)} 1${MINIATURE_EFFECTS[stat].unit === "%" ? "%p" : "포인트"}당 ${miniatureNumber(ratio)} Gold`;
-    if (gain <= 0) return "추가 효과 없음 · 효율 계산 제외";
-    if (price === 0) return "0 Gold · 효율 계산 제외";
+    if (gain <= 0) return "추가 효과 없음, 효율 계산 제외";
+    if (price === 0) return "0 Gold, 효율 계산 제외";
     return "가격 확인 후 효율 계산";
 }
 function MarketQuote({
@@ -121,15 +121,15 @@ function MarketQuote({
                     최저 개당 가격{" "}
                     {marketGold(data) === null
                         ? "매물 가격 없음"
-                        : `${miniatureNumber(data.minPrice)} Gold`}{" "}
-                    · 수량 {miniatureNumber(data.availableQuantity)} ·{" "}
+                        : `${miniatureNumber(data.minPrice)} Gold`}
+                    , 수량 {miniatureNumber(data.availableQuantity)},{" "}
                     {data.fetchedAt
                         ? `조회 시각 ${new Date(data.fetchedAt).toLocaleString("ko-KR")}`
-                        : "조회 시각 확인 불가"}{" "}
-                    ·{" "}
+                        : "조회 시각 확인 불가"}
+                    ,{" "}
                     {data.isComplete
                         ? "전체 조회"
-                        : "일부 조회 · 조회된 페이지 기준"}
+                        : "일부 조회, 조회된 페이지 기준"}
                 </p>
             )}
             {quote?.isError && (
@@ -197,7 +197,7 @@ function CandidateCard({
                 <h3>{item.name}</h3>
             </div>
             <p>
-                {typeName(item)} ·{" "}
+                {typeName(item)},{" "}
                 {installations.installed.includes(item.id)
                     ? "설치 중"
                     : "미설치"}
@@ -219,7 +219,7 @@ export function CandidateComparison(props: ComparisonProps): ReactElement {
     const { candidates, prices } = props;
     return (
         <section className={styles.panel} aria-label="구매 후보 비교">
-            <h2>구매 후보 비교 · {candidates.selected.length} / 4</h2>
+            <h2>구매 후보 비교 {candidates.selected.length} / 4</h2>
             <p>구매를 검토하는 후보입니다. 설치 현황에는 반영되지 않습니다.</p>
             <div className={styles.comparison}>
                 {candidates.selected.map(item => (
@@ -241,10 +241,10 @@ export function CandidateComparison(props: ComparisonProps): ReactElement {
 function basketPriceText(cost: MiniatureBasketCost, count: number): string {
     if (!count) return "가격 미조회";
     if (cost.missing === count)
-        return `가격 미조회 · 총액 미완성 (${cost.missing}개 가격 미확인)`;
+        return `가격 미조회, 총액 미완성 (${cost.missing}개 가격 미확인)`;
     if (cost.subtotal === null)
         return "가격 합계가 안전한 계산 범위를 넘습니다.";
-    return `알려진 가격 ${miniatureNumber(cost.subtotal)} Gold${cost.missing ? ` · 총액 미완성 (${cost.missing}개 가격 미확인)` : " · 전체 후보 합계"}`;
+    return `알려진 가격 ${miniatureNumber(cost.subtotal)} Gold${cost.missing ? `, 총액 미완성 (${cost.missing}개 가격 미확인)` : ", 전체 후보 합계"}`;
 }
 export function BasketSummary({
     change,

@@ -55,7 +55,7 @@ test("crafting selection, visible material costs and finished auction minima", a
     await page.getByLabel("아이템 검색", { exact: true }).fill("67201");
     await page
         .getByRole("button", {
-            name: "실리엔 #67201 · 제작법 1개 담기",
+            name: "실리엔 #67201, 제작법 1개 담기",
             exact: true,
         })
         .click();
@@ -79,7 +79,7 @@ test("crafting selection, visible material costs and finished auction minima", a
         })
     ).toBeVisible();
     await expect(target).toContainText("입력한 제작 조건 기준");
-    await expect(target).not.toContainText("추가 비용·제작법 정보");
+    await expect(target).not.toContainText("추가 비용, 제작법 정보");
     await expect(target.getByLabel(/완성 1회당 부가 비용/)).toHaveCount(0);
     await target
         .getByLabel("실리엔 성공한 제작 1회당 완성 수량", { exact: true })
@@ -88,7 +88,7 @@ test("crafting selection, visible material costs and finished auction minima", a
         target.getByLabel("실리엔 완성 1회까지 공정 횟수", { exact: true })
     ).toHaveCount(0);
     await target.getByLabel("재료 1", { exact: true }).selectOption("67200");
-    await expect(target).toContainText("제작 2회 · 완성 6개 · 남음 1개");
+    await expect(target).toContainText("제작 2회, 완성 6개, 남음 1개");
     const shopping = page.getByRole("region", {
         name: "제작 재료 및 원가",
         exact: true,
@@ -98,7 +98,7 @@ test("crafting selection, visible material costs and finished auction minima", a
         exact: true,
     });
     await expect(page.getByLabel(/보유 수량/)).toHaveCount(0);
-    await row.getByText("가격 출처·사용처", { exact: true }).click();
+    await row.getByText("가격 출처와 사용처", { exact: true }).click();
     await expect(row).toContainText("실리엔에서 10개 필요");
     await expect(row).not.toContainText("제작품 #");
     await expect(
@@ -240,7 +240,7 @@ test("released navigation, server context, base canonical and Korean preview", a
     );
     for (const text of [
         "마비노기 제작 원가 계산기",
-        "만들 물품을 고르면, 필요한 재료와 구매·제작 비용을 비교할 수",
+        "만들 물품을 고르면, 필요한 재료와 구매 및 제작 비용을 비교할 수",
         "https://erinn.me/tools/crafting/preview",
         'href="https://erinn.me/tools/crafting"',
         'content="summary_large_image"',
@@ -259,7 +259,7 @@ test("released navigation, server context, base canonical and Korean preview", a
     const image = await preview.body();
     expect(image.readUInt32BE(16)).toBe(1200);
     expect(image.readUInt32BE(20)).toBe(630);
-    await expectToolInNavigation(page, "생활·파티 계산", "제작 원가 계산기");
+    await expectToolInNavigation(page, "생활 및 파티 계산", "제작 원가 계산기");
 });
 
 test("shared intermediate settings, keyboard controls and narrow themed layouts", async ({
@@ -312,7 +312,7 @@ test("shared intermediate settings, keyboard controls and narrow themed layouts"
     await expect(secondIntermediate).toContainText("필요 수량 1개");
     await expect(firstIntermediate).toContainText("제작 1회");
     await expect(
-        page.getByText("필요한 재료 보기 · 전체 계획에서 합산")
+        page.getByText("필요한 재료 보기, 전체 계획에서 합산")
     ).toHaveCount(0);
     await firstIntermediate
         .getByLabel("실리엔 성공한 제작 1회당 완성 수량", { exact: true })
@@ -349,9 +349,7 @@ test("shared intermediate settings, keyboard controls and narrow themed layouts"
                 () => document.documentElement.scrollWidth <= innerWidth
             )
         ).toBe(true);
-        await page
-            .getByRole("link", { name: /필요 재료 · .*확인하기/ })
-            .click();
+        await page.getByRole("link", { name: /필요 재료 .*확인하기/ }).click();
         await expect(
             page.getByRole("heading", {
                 name: "제작 재료 및 원가",
@@ -465,5 +463,5 @@ test("a non-auction duplicate does not hide thick thread lookup or its price", a
         row.getByLabel("질긴 실 단가 (Gold)", { exact: true })
     ).toHaveValue("123");
     expect(requests).toEqual(["질긴 실"]);
-    await expect(row).not.toContainText("재료 비용: 단가·수량 확인 필요");
+    await expect(row).not.toContainText("재료 비용: 단가, 수량 확인 필요");
 });

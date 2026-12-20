@@ -80,7 +80,7 @@ describe("auction calculator page", () => {
 
         expect(mockedFetch).not.toHaveBeenCalled();
         expect(
-            screen.getByRole("article", { name: "10% 할인 쿠폰 · BEST" })
+            screen.getByRole("article", { name: "10% 할인 쿠폰 (BEST)" })
         ).toHaveClass("border-primary");
         expect(screen.getByText("BEST")).toBeInTheDocument();
         expect(
@@ -114,7 +114,7 @@ describe("auction calculator page", () => {
             screen.queryByLabelText("추가 비용 설명 (선택)")
         ).not.toBeInTheDocument();
         expect(
-            await screen.findByRole("article", { name: "쿠폰 없음 · BEST" })
+            await screen.findByRole("article", { name: "쿠폰 없음 (BEST)" })
         ).toBeInTheDocument();
         await user.clear(screen.getByLabelText("분배 인원"));
         await user.type(screen.getByLabelText("분배 인원"), "2");
@@ -159,14 +159,14 @@ describe("auction calculator page", () => {
         expect(await screen.findAllByText("일부 데이터 최저가")).toHaveLength(
             2
         );
-        expect(screen.getAllByText("조회 실패 · 직접 입력 가능")).toHaveLength(
+        expect(screen.getAllByText("조회 실패 (직접 입력 가능)")).toHaveLength(
             2
         );
         await user.type(screen.getByLabelText("100% 할인 쿠폰 (Gold)"), "0");
         expect(
-            screen.getByRole("article", { name: "100% 할인 쿠폰 · BEST" })
+            screen.getByRole("article", { name: "100% 할인 쿠폰 (BEST)" })
         ).toBeInTheDocument();
-        expect(screen.getAllByText("직접 입력 · 보유 쿠폰")).toHaveLength(2);
+        expect(screen.getAllByText("직접 입력 (보유 쿠폰)")).toHaveLength(2);
     });
 
     it("shows validation and preserves explicit negative proceeds", async () => {
@@ -216,7 +216,7 @@ describe("auction calculator page", () => {
         );
         await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(1));
         await user.click(
-            screen.getByRole("button", { name: "조회 중 · 다시 시작" })
+            screen.getByRole("button", { name: "조회 다시 시작" })
         );
         await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(2));
         await screen.findByText("쿠폰 시세를 갱신했습니다.");
@@ -241,9 +241,9 @@ describe("auction calculator page", () => {
         await user.type(screen.getByLabelText("판매 금액 (Gold)"), "100000000");
         await user.type(screen.getByLabelText("10% 할인 쿠폰 (Gold)"), "0");
         expect(
-            screen.getByRole("article", { name: "10% 할인 쿠폰 · BEST" })
+            screen.getByRole("article", { name: "10% 할인 쿠폰 (BEST)" })
         ).toBeInTheDocument();
-        expect(screen.getAllByText("조회 실패 · 직접 입력 가능")).toHaveLength(
+        expect(screen.getAllByText("조회 실패 (직접 입력 가능)")).toHaveLength(
             8
         );
 

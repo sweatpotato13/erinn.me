@@ -213,7 +213,7 @@ function CatalogCard({
                     <h3>{item.name}</h3>
                     <span>
                         {typeName(item)}
-                        {selected ? " · ✓ 비교 중" : ""}
+                        {selected ? " ✓ 비교 중" : ""}
                     </span>
                     <ItemEffects item={item} changes={changes} />
                 </div>
@@ -241,7 +241,7 @@ function CatalogGroups({
             label: results.budget === null ? "검색 결과" : "예산 이내",
             items: results.priced,
         },
-        { label: "가격 미확인 · 예산 판정 제외", items: results.unknown },
+        { label: "가격 미확인 (예산 판정 제외)", items: results.unknown },
     ].filter(group => group.items.length);
     return (
         <div className={styles.catalog}>
@@ -250,7 +250,7 @@ function CatalogGroups({
                 <section key={group.label} aria-label={group.label}>
                     {results.budget !== null && (
                         <h3>
-                            {group.label} · {group.items.length}개
+                            {group.label}, {group.items.length}개
                         </h3>
                     )}
                     {group.items.map(item => (
@@ -279,7 +279,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                 <input
                     ref={props.searchRef}
                     value={filters.search}
-                    placeholder="이름·효과 검색"
+                    placeholder="이름 또는 효과 검색"
                     onChange={e =>
                         setFilters(f => ({ ...f, search: e.target.value }))
                     }
@@ -291,7 +291,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                 candidates={props.candidates}
             />
             <p>
-                {results.visible.length}개 ·{" "}
+                {results.visible.length}개,{" "}
                 {stat === "all"
                     ? "최신순 (등록 ID 기준)"
                     : `${effectLabel(stat)} 높은 순`}

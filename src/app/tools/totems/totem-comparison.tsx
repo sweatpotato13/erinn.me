@@ -69,7 +69,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                 </strong>{" "}
                 / 개
                 {state.historicalKeys.includes(candidate.key)
-                    ? " · 당시 등록 가격"
+                    ? " (당시 등록 가격)"
                     : ""}
             </p>
             <button
@@ -88,7 +88,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
             className={`${s.panel} ${s.comparison}`}
             aria-label="후보 비교"
         >
-            <h2>후보 비교 · {rows.length} / 4</h2>
+            <h2>후보 비교 {rows.length} / 4</h2>
             {config.snapshotVersion !== data.version && (
                 <p className={s.warning}>
                     데이터 버전이 달라 현재 범위로 비교합니다. 최댓값 가정과
@@ -141,7 +141,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                                 </tr>
                             ))}
                             <tr>
-                                <th scope="row">가격·조회 정보</th>
+                                <th scope="row">가격 및 조회 정보</th>
                                 {rows.map(({ candidate }) => (
                                     <td key={candidate.key}>
                                         <TotemPrice

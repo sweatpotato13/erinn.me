@@ -47,7 +47,7 @@ export function createCalculatorPreviewCopy(
         recommendation: `추천 ${recommended.label}`,
         totalCost: `총비용 ${formatGold(recommended.totalCost)} Gold`,
         distributable: `분배 가능 ${formatGold(recommended.distributable)} Gold`,
-        split: `${formatGold(memberCount)}명 · 1인당 ${formatGold(recommended.perMember)} Gold`,
+        split: `${formatGold(memberCount)}명 분배 시 1인당 ${formatGold(recommended.perMember)} Gold`,
     };
 }
 
@@ -96,14 +96,14 @@ function CalculatorPreview({ copy }: { copy: CalculatorPreviewCopy }) {
     return (
         <div tw="flex h-full w-full flex-col bg-[#07111f] px-12 pt-10 pb-8 text-[#f8fafc]">
             <span tw="text-[24px] text-[#67e8f9]">
-                ERINN.ME · 파티 분배 계산기
+                ERINN.ME 파티 분배 계산기
             </span>
             <span tw="flex h-20 items-center overflow-hidden text-[44px] leading-tight">
                 {copy.heading}
             </span>
             <PreviewMetrics copy={copy} />
             <span tw="mt-4 text-[18px] text-[#94a3b8]">
-                Data based on Nexon Open API · 가격 및 수익 보장 아님
+                Data based on Nexon Open API, 가격 및 수익 보장 아님
             </span>
         </div>
     );

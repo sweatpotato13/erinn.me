@@ -77,7 +77,7 @@ test("calculates, freezes, restores, and refreshes a shared result", async ({
     await fillCalculation(page);
     await expectRemovedFields(page);
     await expect(
-        page.getByRole("article", { name: "10% 할인 쿠폰 · BEST" })
+        page.getByRole("article", { name: "10% 할인 쿠폰 (BEST)" })
     ).toBeVisible();
     await expect(
         page.getByRole("img", { name: "경매장 수수료 10% 할인 쿠폰" })
@@ -126,23 +126,23 @@ test("restores owned coupons and keeps the comparison prominent", async ({
     await fillCalculation(page);
     await page.getByLabel("100% 할인 쿠폰 (Gold)").fill("0");
     await expect(
-        page.getByRole("article", { name: "100% 할인 쿠폰 · BEST" })
+        page.getByRole("article", { name: "100% 할인 쿠폰 (BEST)" })
     ).toBeVisible();
-    await expect(page.getByText("직접 입력 · 보유 쿠폰").first()).toBeVisible();
+    await expect(page.getByText("직접 입력 (보유 쿠폰)").first()).toBeVisible();
     await expect
         .poll(() => new URL(page.url()).searchParams.get("c100"))
         .toBe("0");
 
     await page.reload();
     await expect(page).toHaveTitle(
-        "파티 분배 결과 · 100% 할인 쿠폰 | Erinn.me"
+        "파티 분배 결과 - 100% 할인 쿠폰 | Erinn.me"
     );
     await expect(page.getByText("공유 스냅샷").first()).toBeVisible();
     expect(requestCount).toBe(1);
     const comparison = page.getByRole("region", { name: "선택지 비교" });
     await expect(comparison.getByRole("article")).toHaveCount(6);
     await expect(
-        comparison.getByRole("article", { name: "100% 할인 쿠폰 · BEST" })
+        comparison.getByRole("article", { name: "100% 할인 쿠폰 (BEST)" })
     ).toHaveClass(/border-primary/);
     await expectCompactLayout(page);
 });

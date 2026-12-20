@@ -221,7 +221,7 @@ test("mixed empty/error quotes remain unknown, manual price budget includes boun
         screen.queryByRole("article", { name: "후보 5" })
     ).not.toBeInTheDocument();
     expect(
-        screen.getByRole("region", { name: "가격 미확인 · 예산 판정 제외" })
+        screen.getByRole("region", { name: "가격 미확인 (예산 판정 제외)" })
     ).toBeInTheDocument();
     expect(
         screen.getByRole("article", { name: "후보 5 가격 비교" })
@@ -246,7 +246,7 @@ test("storage denial, safe descriptions/icon fallback and focus", () => {
     fireEvent.click(row(6).getByRole("checkbox"));
     expect(screen.getByRole("status")).toHaveTextContent("저장하지 못했습니다");
     expect(row(6).getByRole("checkbox")).toBeChecked();
-    fireEvent.click(row(6).getByText("효과·설명"));
+    fireEvent.click(row(6).getByText("효과와 설명"));
     expect(row(6).getByText("<script>세트 설명</script>")).toBeInTheDocument();
     expect(document.querySelector("script")).toBeNull();
     fireEvent.error(row(6).getByAltText(""));

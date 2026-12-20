@@ -163,13 +163,16 @@ export function TotemCatalog({
             onToggle={e => state.setOpen(e.currentTarget.open)}
         >
             <summary ref={state.summary}>
-                <strong>토템 찾기 · {items.length}개</strong>
+                <strong>토템 찾기 {items.length}개</strong>
             </summary>
             <p className={s.muted}>
                 원본 목록입니다. 항목을 선택한 뒤 매물을 조회하세요.
             </p>
             {!items.length && (
-                <p>조건에 맞는 토템이 없습니다. 검색·필터를 바꿔 주세요.</p>
+                <p>
+                    조건에 맞는 토템이 없습니다. 검색 조건이나 필터를 바꿔
+                    주세요.
+                </p>
             )}
             <TotemCatalogList
                 items={items}

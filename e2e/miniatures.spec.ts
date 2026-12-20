@@ -131,7 +131,7 @@ test("set bonuses and unsupported auction searches stay explicit", async ({
         name: `${item(1207).name} 가격 비교`,
     });
     await expect(setCandidate.getByText("경매장 검색 미지원")).toBeVisible();
-    await setCandidate.getByText("효과·설명", { exact: true }).click();
+    await setCandidate.getByText("효과와 설명", { exact: true }).click();
     await expect(
         setCandidate.getByText("세트 효과는 합계에서 제외합니다.")
     ).toBeVisible();
@@ -231,7 +231,7 @@ test("crawler HTML, canonical and one sitemap URL", async ({ request }) => {
         expect(response.ok()).toBe(true);
         const html = await response.text();
         for (const text of [
-            "마비노기 미니어처 효과 비교·구매 도우미",
+            "마비노기 미니어처 효과 비교 및 구매 도우미",
             "능력치마다 독립적으로",
             "세트 효과, 펫 하우스",
             'rel="canonical" href="https://erinn.me/tools/miniatures"',

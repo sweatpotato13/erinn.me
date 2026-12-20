@@ -70,7 +70,7 @@ export function Icon({ item }: { item: Miniature }): ReactElement {
 export function Effects({ item }: { item: Miniature }): ReactElement {
     return (
         <details>
-            <summary>효과·설명</summary>
+            <summary>효과와 설명</summary>
             <dl>
                 {Object.entries(item.effects).map(([key, value]) => (
                     <div key={key}>
@@ -169,8 +169,7 @@ export function ItemEffects({
                     {effectLabel(key)} {effectValue(key, value)}
                     {changes?.[key] !== undefined && (
                         <span className={styles.value}>
-                            {" "}
-                            ·{" "}
+                            ,{" "}
                             {changes[key] > 0
                                 ? `내 설치 대비 ${effectValue(key, changes[key], true)}`
                                 : "내 설치 대비 변화 없음"}

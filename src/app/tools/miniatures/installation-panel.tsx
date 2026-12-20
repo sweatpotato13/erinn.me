@@ -120,7 +120,7 @@ export function InstallationPanel({
             aria-label="설치 기준"
         >
             <div className={styles.controls}>
-                <h2>내 설치 현황 · {installed.length}개</h2>
+                <h2>내 설치 현황 {installed.length}개</h2>
                 <button onClick={focusSearch}>미니어처 추가</button>
                 <button
                     disabled={!ready || !installed.length}

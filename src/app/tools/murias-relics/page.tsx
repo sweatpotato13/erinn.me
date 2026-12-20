@@ -6,7 +6,7 @@ import RelicTool from "./relic-tool";
 
 const title = "무리아스의 유물 가격 정보";
 const description =
-    "아르카나별 무리아스의 유물 효과와 1~10레벨의 조회된 매물 최저가·수량을 비교하세요.";
+    "아르카나별 무리아스의 유물 효과와 1~10레벨의 조회된 매물 최저가, 수량을 비교하세요.";
 export const metadata: Metadata = {
     title,
     description,

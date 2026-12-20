@@ -107,7 +107,7 @@ export function GoodCard({
                         <label htmlFor={`pick-${good.key}`}>{good.name}</label>
                     </h3>
                     <span className={s.limit}>
-                        주 {good.limit}회{used ? ` · 이미 ${used}회 교환` : ""}
+                        주 {good.limit}회{used ? `, 이미 ${used}회 교환` : ""}
                     </span>
                 </div>
             </div>
@@ -222,7 +222,7 @@ export function GoodCard({
             )}
             {changed && (
                 <p className={s.error}>
-                    자료가 변경되었습니다. 아래의 ‘시즌·저장 자료 관리’에서
+                    자료가 변경되었습니다. 아래의 ‘시즌 및 저장 자료 관리’에서
                     확인해 주세요.
                 </p>
             )}
@@ -310,7 +310,7 @@ export function MaterialRow({
                 </div>
             </div>
             <p className="sr-only">
-                필요 {row.required} · 보유분 사용 {row.usedOwned ?? "미확인"} ·
+                필요 {row.required}, 보유분 사용 {row.usedOwned ?? "미확인"},
                 부족 {row.missing ?? "미확인"}
             </p>
             {ownedInvalid && (
@@ -330,14 +330,14 @@ export function MaterialRow({
                     <p className={s.error}>
                         {quote.availableQuantity === 0
                             ? "매물 없음"
-                            : `${quote.isComplete ? "전체 조회" : "부분 조회"} · 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (row.missing ?? 0) ? " · 관측 수량 부족" : ""}`}
+                            : `${quote.isComplete ? "전체 조회" : "부분 조회"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (row.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
                     </p>
                 )}
             <details className={s.materialDetails}>
                 <summary>
-                    가격·필요한 교역품 보기
+                    가격과 필요한 교역품 보기
                     {row.unitPrice !== null
-                        ? ` · 개당 ${row.unitPrice.toLocaleString("ko-KR")} Gold`
+                        ? `, 개당 ${row.unitPrice.toLocaleString("ko-KR")} Gold`
                         : ""}
                 </summary>
                 <div className={s.priceLine}>
@@ -400,8 +400,8 @@ export function MaterialRow({
                         ? "직접 입력"
                         : quote && row.unitPrice !== null
                           ? "관측한 최저 등록 단가"
-                          : "미입력"}{" "}
-                    · 재료 ID #{m.id}
+                          : "미입력"}
+                    , 재료 ID #{m.id}
                 </p>
                 {quote && (
                     <p>
@@ -412,8 +412,8 @@ export function MaterialRow({
                         {seoulDateInput(
                             Date.parse(quote.fetchedAt ?? quote.observedAt)
                         ).replace("T", " ")}{" "}
-                        (서울) · {quote.isComplete ? "전체 조회" : "부분 조회"}{" "}
-                        · 관측 수량 {quote.availableQuantity}
+                        (서울), {quote.isComplete ? "전체 조회" : "부분 조회"},
+                        관측 수량 {quote.availableQuantity}
                     </p>
                 )}
                 {m.searchable && !m.ambiguous ? (

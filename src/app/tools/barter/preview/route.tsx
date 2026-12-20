@@ -24,7 +24,7 @@ export async function GET() {
             }}
         >
             <span style={{ fontSize: 28, color: "#fff0aa" }}>
-                ERINN.ME · 마비노기
+                ERINN.ME 마비노기
             </span>
             <span style={{ fontSize: 64, marginTop: 48 }}>
                 물물교환 준비 계산기
@@ -42,7 +42,7 @@ export async function GET() {
                     fontSize: 28,
                 }}
             >
-                보유 재료 차감 · 주간 한도 · 시즌 교역품
+                보유 재료 차감, 주간 한도, 시즌 교역품
             </div>
             <span style={{ fontSize: 24, marginTop: 34, color: "#d0d3c8" }}>
                 재료 가치와 추가 구매 예상액을 구분합니다

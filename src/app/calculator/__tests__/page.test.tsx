@@ -20,7 +20,7 @@ describe("auction calculator metadata", () => {
         });
 
         expect(metadata).toMatchObject({
-            title: "파티 분배 결과 · 10% 할인 쿠폰",
+            title: "파티 분배 결과 - 10% 할인 쿠폰",
             description: expect.stringContaining("96,160,000 Gold"),
             alternates: { canonical: "/calculator" },
             openGraph: {

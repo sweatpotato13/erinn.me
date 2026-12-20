@@ -123,7 +123,7 @@ export default function CraftingTool({
     const money = (value: CraftingCost) => (
         <>
             <span>{formatGold(value.known)} Gold</span>
-            {!value.complete && <span className={s.muted}> · 확인된 소계</span>}
+            {!value.complete && <span className={s.muted}> (확인된 소계)</span>}
         </>
     );
     const difference = (value: number | null) =>
@@ -145,11 +145,11 @@ export default function CraftingTool({
             {(state.temporary || state.needsReview) && (
                 <section
                     className={s.notice}
-                    aria-label="임시 계획·저장 자료 관리"
+                    aria-label="임시 계획 및 저장 자료 관리"
                 >
                     <p>
                         {state.temporary
-                            ? "공유·가져온 계획을 임시로 열었습니다. 기존 계획은 변경하지 않습니다."
+                            ? "공유하거나 가져온 계획을 임시로 열었습니다. 기존 계획은 변경하지 않습니다."
                             : "저장된 자료를 검토해 주세요. 원래 저장 내용은 보존했습니다."}
                     </p>
                     <div className={c.row}>
@@ -190,7 +190,7 @@ export default function CraftingTool({
             )}
             {planIssues.length > 0 && !catalog.pending && (
                 <details className={s.notice}>
-                    <summary>변경된 제작법·아이템 입력 관리</summary>
+                    <summary>변경된 제작법, 아이템 입력 관리</summary>
                     <p>제작법을 초기화하면 조건을 다시 입력해야 합니다.</p>
                     {Object.entries(plan.choices)
                         .filter(([, choice]) => choice.mode === "craft")
@@ -378,7 +378,7 @@ export default function CraftingTool({
                                                     <span>
                                                         {item.name}{" "}
                                                         <small>
-                                                            #{item.id} · 제작법{" "}
+                                                            #{item.id}, 제작법{" "}
                                                             {
                                                                 data.byOutput[
                                                                     item.id
@@ -507,10 +507,10 @@ export default function CraftingTool({
                                             {node.mode === "craft" && (
                                                 <p>
                                                     제작{" "}
-                                                    {node.batches ?? "미확인"}회
-                                                    · 완성{" "}
+                                                    {node.batches ?? "미확인"}
+                                                    회, 완성{" "}
                                                     {node.produced ?? "미확인"}
-                                                    개 · 남음{" "}
+                                                    개, 남음{" "}
                                                     {node.surplus ?? "미확인"}개
                                                 </p>
                                             )}
@@ -526,9 +526,9 @@ export default function CraftingTool({
                                             {!!intermediates.length && (
                                                 <section
                                                     className={c.intermediates}
-                                                    aria-label={`${node.item.name} 중간재 구매·제작`}
+                                                    aria-label={`${node.item.name} 중간재 구매 및 제작`}
                                                 >
-                                                    <h3>중간재 구매·제작</h3>
+                                                    <h3>중간재 구매 및 제작</h3>
                                                     {intermediates.map(
                                                         material => (
                                                             <article
@@ -593,8 +593,7 @@ export default function CraftingTool({
                                                                         제작{" "}
                                                                         {material.batches ??
                                                                             "미확인"}
-                                                                        회 ·
-                                                                        남음{" "}
+                                                                        회, 남음{" "}
                                                                         {material.surplus ??
                                                                             "미확인"}
                                                                         개
@@ -648,7 +647,7 @@ export default function CraftingTool({
                                     />
                                     <strong>만들 물품을 골라보세요</strong>
                                     <p>
-                                        필요한 재료와 구매·제작 비용을 여기에
+                                        필요한 재료와 구매 및 제작 비용을 여기에
                                         모아드려요.
                                     </p>
                                 </div>
@@ -704,7 +703,7 @@ export default function CraftingTool({
                                         </dl>
                                         {costs.total.unresolved.length > 0 && (
                                             <p className={s.error}>
-                                                가격·수량 확인 필요:{" "}
+                                                가격과 수량 확인 필요:{" "}
                                                 {[
                                                     ...new Set(
                                                         costs.total.unresolved
@@ -786,8 +785,7 @@ export default function CraftingTool({
                     className={`${s.mobileJump} ${c.mobile}`}
                     href="#crafting-shopping"
                 >
-                    필요 재료 · {result.shopping.length}종{" "}
-                    <span>확인하기 ↓</span>
+                    필요 재료 {result.shopping.length}종 <span>확인하기 ↓</span>
                 </a>
             )}
         </div>

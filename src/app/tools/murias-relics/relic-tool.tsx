@@ -26,8 +26,8 @@ function ListingDetails({ item }: { item: RelicListing }) {
     return (
         <details className="rounded border border-base-300 p-2">
             <summary className="cursor-pointer">
-                {item.item_display_name} · 개당{" "}
-                {gold(item.auction_price_per_unit)} · {item.item_count}개
+                {item.item_display_name}, 개당{" "}
+                {gold(item.auction_price_per_unit)}, {item.item_count}개
             </summary>
             <p>매물 만료: {time(item.date_auction_expire)}</p>
             <pre className="overflow-auto text-xs whitespace-pre-wrap break-all">
@@ -119,7 +119,7 @@ function RelicToolbar({
     return (
         <div className={prep.toolbar}>
             <label className="flex flex-col gap-1">
-                효과·아르카나 검색
+                효과 또는 아르카나 검색
                 <input
                     type="search"
                     className={prep.input}
@@ -141,11 +141,11 @@ function IdeaSummary({ snapshot }: { snapshot: RelicSnapshot | null }) {
                 이데아:{" "}
                 {snapshot?.ideaPrice != null
                     ? gold(snapshot.ideaPrice)
-                    : "가격 정보 없음"}{" "}
-                · 조회: {time(snapshot?.ideaFetchedAt ?? null)}
+                    : "가격 정보 없음"}
+                , 조회: {time(snapshot?.ideaFetchedAt ?? null)}
                 {snapshot?.ideaFetchedAt &&
                     !snapshot.ideaIsComplete &&
-                    " · 일부 매물 기준"}
+                    ", 일부 매물 기준"}
             </p>
             {snapshot?.ideaError && (
                 <p role="alert">
@@ -184,7 +184,7 @@ function StatusSummary({
             )}
             <div className={`${prep.notice} space-y-1`}>
                 <p className="font-bold">
-                    조회된 매물 중 최저가 · 개당 등록 가격
+                    조회된 매물 중 최저가, 개당 등록 가격
                 </p>
                 <p>
                     유물 조회: {time(snapshot?.fetchedAt ?? null)} (한국 시간)
@@ -193,9 +193,9 @@ function StatusSummary({
                     <p>
                         {snapshot.isComplete
                             ? "마지막 페이지까지 조회"
-                            : "일부 매물만 조회 — 전체 시장 최저가가 아닙니다"}{" "}
-                        · {snapshot.pages}페이지 · 수신 {snapshot.receivedCount}
-                        건 · 미분류 {snapshot.unclassifiedCount}건 · 비교 제외{" "}
+                            : "일부 매물만 조회 — 전체 시장 최저가가 아닙니다"}
+                        , {snapshot.pages}페이지, 수신 {snapshot.receivedCount}
+                        건, 미분류 {snapshot.unclassifiedCount}건, 비교 제외{" "}
                         {snapshot.excludedCount}건
                     </p>
                 )}
@@ -359,15 +359,16 @@ function SelectedCellDetails({
                 {effect.template.replace(
                     "{0}",
                     String(effect.values[cell.level - 1])
-                )}{" "}
-                · {cell.level}레벨
+                )}
+                , {cell.level}레벨
             </h2>
             <p>
-                조회: {time(fetchedAt)} · 일치하는 매물 {cell.listingCount}건
+                조회: {time(fetchedAt)}, 일치하는 매물 {cell.listingCount}건
             </p>
             {!cell.listingCount && (
                 <p>
-                    불러온 데이터에 이 효과·레벨의 비교 가능한 매물이 없습니다.
+                    불러온 데이터에 이 효과와 레벨에 맞는 비교 가능한 매물이
+                    없습니다.
                 </p>
             )}
             {cell.listings.map((item, index) => (
@@ -377,7 +378,7 @@ function SelectedCellDetails({
                 className="link"
                 href={`/auction?q=${encodeURIComponent(reference.item.name)}`}
             >
-                경매장 전체 유물 검색 (이 셀의 효과·레벨 필터 아님)
+                경매장 전체 유물 검색 (이 셀의 효과와 레벨 필터 미적용)
             </Link>
         </section>
     );
@@ -392,7 +393,7 @@ function RejectedListings({
     return (
         <details className="rounded-lg border border-base-300 p-3">
             <summary className="cursor-pointer">
-                미분류·비교 제외 매물 확인 ({rejected.length}건)
+                미분류, 비교 제외 매물 확인 ({rejected.length}건)
             </summary>
             {rejected.map((row, index) => (
                 <Fragment key={index}>

@@ -89,7 +89,7 @@ describe("auction calculator preview", () => {
             recommendation: "추천 10% 할인 쿠폰",
             totalCost: "총비용 3,840,000 Gold",
             distributable: "분배 가능 96,160,000 Gold",
-            split: "4명 · 1인당 24,040,000 Gold",
+            split: "4명 분배 시 1인당 24,040,000 Gold",
         });
     });
 

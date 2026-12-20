@@ -22,7 +22,7 @@ export default function MuriasSimulatorPage() {
             <p className="my-4">
                 가정한 확률로 매번 유물 하나를 복원합니다.{" "}
                 <Link className="link" href="/tools/murias-relics">
-                    유물 옵션·레벨별 가격표
+                    유물 옵션과 레벨별 가격표
                 </Link>
             </p>
             <Simulator />

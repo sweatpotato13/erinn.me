@@ -236,13 +236,13 @@ function formatKoreanAmount(value: number): string {
 
 function couponStatusText(coupon: CouponState): string {
     if (coupon.source === "loading") return "조회 중";
-    if (coupon.source === "failed") return "조회 실패 · 직접 입력 가능";
+    if (coupon.source === "failed") return "조회 실패 (직접 입력 가능)";
     if (coupon.source === "unavailable") return "사용 가능한 매물 없음";
     if (coupon.source === "incomplete" && !coupon.price)
-        return "일부 데이터 · 확인된 가격 없음";
+        return "일부 조회 (확인된 가격 없음)";
     if (coupon.source === "incomplete") return "일부 데이터 최저가";
     if (coupon.source === "manual")
-        return coupon.price === "0" ? "직접 입력 · 보유 쿠폰" : "직접 입력";
+        return coupon.price === "0" ? "직접 입력 (보유 쿠폰)" : "직접 입력";
     if (coupon.source === "snapshot") return "공유 스냅샷";
     return "현재 최저가";
 }
@@ -251,7 +251,7 @@ async function shareCalculatorUrl(url: string): Promise<string> {
     if (typeof navigator.share === "function") {
         try {
             await navigator.share({
-                title: "Erinn.me 경매 수수료·파티 분배 계산",
+                title: "Erinn.me 경매 수수료 및 파티 분배 계산",
                 url,
             });
             return "계산 링크를 공유했습니다.";
@@ -773,7 +773,7 @@ function OptionCard({
 }: OptionCardProps) {
     return (
         <article
-            aria-label={`${option.label}${isRecommended ? " · BEST" : ""}`}
+            aria-label={`${option.label}${isRecommended ? " (BEST)" : ""}`}
             className={`h-full rounded-xl p-5 ${
                 isRecommended
                     ? "border-2 border-primary bg-primary/5 shadow-sm"
@@ -868,32 +868,34 @@ function NumberField({
 }: NumberFieldProps) {
     return (
         <div>
-            <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2">
-                <label htmlFor={id} className="label py-0">
-                    <span>{label}</span>
-                </label>
-                {summary && (
-                    <output
-                        htmlFor={id}
-                        className="text-xs font-medium tabular-nums text-primary"
-                    >
-                        ({summary})
-                    </output>
-                )}
+            <div>
+                <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2">
+                    <label htmlFor={id} className="label py-0">
+                        <span>{label}</span>
+                    </label>
+                    {summary && (
+                        <output
+                            htmlFor={id}
+                            className="text-xs font-medium tabular-nums text-primary"
+                        >
+                            ({summary})
+                        </output>
+                    )}
+                </div>
+                <input
+                    id={id}
+                    className="input input-bordered input-sm w-full"
+                    type="number"
+                    inputMode="numeric"
+                    min={min}
+                    max={max}
+                    step={1}
+                    value={value}
+                    aria-invalid={!!error}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    onChange={event => onChange(event.target.value)}
+                />
             </div>
-            <input
-                id={id}
-                className="input input-bordered input-sm w-full"
-                type="number"
-                inputMode="numeric"
-                min={min}
-                max={max}
-                step={1}
-                value={value}
-                aria-invalid={!!error}
-                aria-describedby={error ? `${id}-error` : undefined}
-                onChange={event => onChange(event.target.value)}
-            />
             {error && (
                 <p id={`${id}-error`} className="mt-1 text-sm text-error">
                     {error}
@@ -1022,7 +1024,7 @@ function CouponInputs({ coupons, errors, setManualCoupon }: CouponInputsProps) {
                         {couponStatusText(coupons[discount])}
                         {errors[discount] && (
                             <span className="text-error">
-                                {` · ${errors[discount]}`}
+                                {`, ${errors[discount]}`}
                             </span>
                         )}
                     </p>
@@ -1078,7 +1080,7 @@ function CouponPriceControls({
                     onClick={() => void prices.refreshPrices("push")}
                 >
                     {prices.refreshing
-                        ? "조회 중 · 다시 시작"
+                        ? "조회 다시 시작"
                         : "현재 시세로 다시 계산"}
                 </button>
             </div>
@@ -1319,7 +1321,7 @@ function CalculatorView({ state }: { state: CalculatorViewState }) {
             />
             <CalculatorResult result={result} coupons={prices.coupons} />
             <p className="mt-6 text-sm text-base-content/70">
-                Data based on Nexon Open API · 표시 가격은 조회 시점의 일부
+                Data based on Nexon Open API, 표시 가격은 조회 시점의 일부
                 데이터일 수 있으며 실시간 가격이나 수익을 보장하지 않습니다.
             </p>
         </article>

@@ -55,7 +55,7 @@ afterEach(() => jest.restoreAllMocks());
 const mount = () => render(<TotemTool data={reference} />);
 function pick(name: string) {
     fireEvent.change(
-        screen.getByRole("searchbox", { name: "토템 이름·효과 검색" }),
+        screen.getByRole("searchbox", { name: "토템 이름 또는 효과 검색" }),
         { target: { value: name } }
     );
     fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
@@ -108,14 +108,14 @@ test("search, explicit market loading, exact value/bundle price and local change
     await screen.findByText(/일부 매물만 불러왔습니다/);
     fireEvent.click(screen.getByRole("checkbox", { name: "비교에 추가" }));
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     expect(comparison().getAllByText("0.4%").length).toBeGreaterThan(0);
     expect(comparison().getAllByText(/2,400,000 골드/).length).toBeGreaterThan(
         0
     );
     expect(
-        comparison().getAllByText(/범위 내 위치 33.3% · 확률 아님/).length
+        comparison().getAllByText(/범위 내 위치 33.3%, 확률 아님/).length
     ).toBeGreaterThan(0);
     fireEvent.change(
         screen.getByRole("textbox", { name: "개당 예산 (골드, 선택)" }),
@@ -137,7 +137,7 @@ test("search, explicit market loading, exact value/bundle price and local change
         target: { value: "콜튼" },
     });
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -163,21 +163,21 @@ test("four candidates survive a fifth request; unknown prices and source assumpt
         else expect(input).toBeNull();
     }
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 4 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 4 / 4" })
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("최대 4개");
     expect(
-        comparison().getAllByText("최댓값 가정 · 실제 매물 아님").length
+        comparison().getAllByText("최댓값 가정 (실제 매물 아님)").length
     ).toBeGreaterThan(0);
     expect(
-        comparison().getAllByText("원본 범위 · 실제값 미입력").length
+        comparison().getAllByText("원본 범위 (실제값 미입력)").length
     ).toBeGreaterThan(0);
     expect(comparison().getAllByText("가격 미확인").length).toBeGreaterThan(0);
     fireEvent.click(
         comparison().getAllByRole("button", { name: /비교 제거/ })[0]
     );
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 3 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 3 / 4" })
     ).toBeInTheDocument();
     expect(document.activeElement).toBe(
         screen.getByRole("region", { name: "후보 비교" })
@@ -221,7 +221,7 @@ test("market failure leaves manual and empty-range exploration usable", async ()
     );
     fireEvent.click(button("직접 입력 후보 추가"));
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     pick("달콤한 요거트바");
     expect(
@@ -255,7 +255,7 @@ test("a received expired snapshot stays historical and does not replace saved ba
     mount();
     await waitFor(() =>
         expect(
-            comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+            comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
         ).toBeInTheDocument()
     );
     expect(
@@ -357,6 +357,6 @@ test("duplicate rejection preserves the manual draft", () => {
         "이미 비교에 담긴 후보"
     );
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
 });

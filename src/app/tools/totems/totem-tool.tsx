@@ -151,7 +151,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
         >
             <div className={s.toolbar}>
                 <label>
-                    토템 이름·효과 검색
+                    토템 이름 또는 효과 검색
                     <input
                         type="search"
                         placeholder="예: 보너스 대미지, 콜튼"
@@ -316,7 +316,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                     )}
                                 </div>
                                 <details>
-                                    <summary>아이템 설명·적용 규칙</summary>
+                                    <summary>아이템 설명과 적용 규칙</summary>
                                     <p className={s.description}>
                                         {selected.description}
                                     </p>
@@ -329,7 +329,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             className={s.panel}
                             aria-label="후보 직접 입력"
                         >
-                            <h2>직접 입력 · {draftItem.name}</h2>
+                            <h2>{draftItem.name} 직접 입력</h2>
                             <TotemInputs
                                 label="후보 옵션"
                                 item={draftItem}
@@ -402,7 +402,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             <p className={s.warning} role="alert">
                                 {market.error}
                                 {market.result
-                                    ? ` 이전 조회 결과 · ${totemTime(market.result.observedAt)}`
+                                    ? ` 이전 조회 결과, ${totemTime(market.result.observedAt)}`
                                     : ""}
                             </p>
                         )}
@@ -512,7 +512,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                                         setMarketPage(0);
                                     }}
                                 />
-                                개당 예산 초과 제외 · 가격 미확인 유지
+                                개당 예산 초과 제외, 가격 미확인 유지
                             </label>
                             <button
                                 onClick={() => {
@@ -527,15 +527,15 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                         {market.result && (
                             <>
                                 <p className={s.muted}>
-                                    {totemTime(market.result.observedAt)} 조회 ·
+                                    {totemTime(market.result.observedAt)} 조회,
                                     응답 {market.result.receivedCount}개 중
-                                    정확한 이름 {loaded.length}개 · 현재 조건{" "}
-                                    {sorted.length}개 · 옵션·범위 확인 필요{" "}
+                                    정확한 이름 {loaded.length}개, 현재 조건{" "}
+                                    {sorted.length}개, 옵션과 범위 확인 필요{" "}
                                     {unknownCount}개
                                 </p>
                                 {market.result.hasMore && (
                                     <p className={s.warning}>
-                                        일부 매물만 불러왔습니다. 정렬·가격
+                                        일부 매물만 불러왔습니다. 정렬 및 가격
                                         비교는 불러온 매물 기준입니다.
                                     </p>
                                 )}

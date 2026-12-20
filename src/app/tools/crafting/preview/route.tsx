@@ -24,7 +24,7 @@ export async function GET() {
             }}
         >
             <span style={{ fontSize: 28, color: "#fff0aa" }}>
-                ERINN.ME · 마비노기
+                ERINN.ME 마비노기
             </span>
             <span style={{ fontSize: 64, marginTop: 48 }}>
                 제작 원가 계산기
@@ -42,7 +42,7 @@ export async function GET() {
                     fontSize: 28,
                 }}
             >
-                필요 재료 합산 · 제작 원가 계산
+                필요 재료 합산, 제작 원가 계산
             </div>
             <span style={{ fontSize: 24, marginTop: 34, color: "#d0d3c8" }}>
                 완제품 경매장 최저가와 제작 원가를 비교하세요
