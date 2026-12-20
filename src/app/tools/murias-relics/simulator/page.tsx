@@ -1,7 +1,8 @@
+import { Gem } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import s from "@/components/tools/preparation.module.css";
+import theme from "@/components/tools/tool-theme.module.css";
 
 import Simulator from "./simulator";
 
@@ -17,8 +18,11 @@ export const metadata: Metadata = {
 
 export default function MuriasSimulatorPage() {
     return (
-        <div className={s.page}>
-            <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+        <div className={`${theme.page} ${theme.workspace}`}>
+            <h1 className="text-2xl font-bold sm:text-3xl">
+                <Gem aria-hidden="true" />
+                {title}
+            </h1>
             <p className="my-4">
                 가정한 확률로 매번 유물 하나를 복원합니다.{" "}
                 <Link className="link" href="/tools/murias-relics">

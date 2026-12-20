@@ -45,7 +45,7 @@ export default function RelicTool() {
         <div className="space-y-4">
             <RelicToolbar
                 search={search}
-                onSearch={setSearch}
+                onSearch={value => setSearch(value)}
                 busy={busy}
                 onRefresh={() => void load(true)}
             />
@@ -78,6 +78,10 @@ function RelicCatalog({
         `${effect.arcana} ${effect.template}`.includes(search.trim())
     );
     const selectCell = (key: string) => {
+        const effect = reference.effects.find(effect =>
+            key.startsWith(`${effect.id}:`)
+        );
+        if (effect) setEffectId(effect.id);
         setSelected(key);
         requestAnimationFrame(() => detail.current?.focus());
     };
@@ -244,7 +248,11 @@ function IdeaSummary({ snapshot }: { snapshot: RelicSnapshot | null }) {
                 이데아:{" "}
                 {snapshot?.ideaPrice != null
                     ? gold(snapshot.ideaPrice)
-                    : "가격 정보 없음"}
+                    : snapshot?.ideaFetchedAt
+                      ? "매물 없음"
+                      : snapshot?.ideaError
+                        ? "조회 실패, 다시 시도"
+                        : "조회 전"}
                 , 조회: {time(snapshot?.ideaFetchedAt ?? null)}
                 {snapshot?.ideaFetchedAt &&
                     !snapshot.ideaIsComplete &&
@@ -274,21 +282,25 @@ function StatusSummary({
         <>
             {busy && (
                 <p role="status">
-                    전체 유물 매물을 조회하는 중입니다. 매물이 많으면 시간이
-                    걸릴 수 있습니다…
+                    가격 조회 중: 전체 유물 매물을 조회하는 중입니다. 매물이
+                    많으면 시간이 걸릴 수 있습니다…
                 </p>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && (
+                <p role="alert">
+                    {snapshot?.fetchedAt ? "이전 가격 유지" : "조회 실패"}, 다시
+                    시도: {error}
+                </p>
+            )}
             {snapshot?.relicError && (
                 <p role="alert">
                     {snapshot.relicError}{" "}
-                    {snapshot.fetchedAt && "이전 유물 조회 결과를 표시합니다."}
+                    {snapshot.fetchedAt &&
+                        "이전 유물 조회 결과를 표시합니다. 이전 가격 유지, 다시 시도"}
                 </p>
             )}
             <div className={`${prep.notice} space-y-1`}>
-                <p className="font-bold">
-                    조회된 매물 중 최저가, 개당 등록 가격
-                </p>
+                <p className="font-bold">등록 최저가, 개당 등록 가격</p>
                 <p>
                     유물 조회: {time(snapshot?.fetchedAt ?? null)} (한국 시간)
                 </p>

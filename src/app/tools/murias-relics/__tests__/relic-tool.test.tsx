@@ -252,3 +252,39 @@ test("shared snapshot hook aborts superseded/unmounted loads and rejects version
     unmount();
     expect(lastSignal.aborted).toBe(true);
 });
+
+test("skill view starts with ten levels and preserves a selected level between views", async () => {
+    render(<RelicTool />);
+    await waitFor(() =>
+        expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    );
+    const levels = screen.getByRole("region", { name: "선택한 스킬 가격표" });
+    expect(within(levels).getAllByRole("button")).toHaveLength(10);
+    expect(
+        within(levels).queryByRole("button", { pressed: true })
+    ).not.toBeInTheDocument();
+    const seventh = within(levels).getAllByRole("button")[6];
+    fireEvent.click(seventh);
+    expect(seventh).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
+    expect(
+        screen.getByRole("button", {
+            name: seventh.getAttribute("aria-label")!,
+            pressed: true,
+        })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "스킬별 보기" }));
+    expect(
+        screen.getByRole("button", {
+            name: seventh.getAttribute("aria-label")!,
+            pressed: true,
+        })
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "없는효과" },
+    });
+    expect(
+        screen.queryByRole("region", { name: "선택한 유물 매물" })
+    ).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+});

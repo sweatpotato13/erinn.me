@@ -29,9 +29,9 @@ const time = (value: string | null) =>
         ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })
         : "조회 기록 없음";
 const source = (price: SimulationPrice) =>
-    `${price.source === "manual" ? "직접 입력" : price.source === "market" ? "조회 매물" : "시세 없음"}, ${time(price.at)}`;
+    `${price.source === "manual" ? "직접 입력" : price.source === "market" ? "조회 매물" : "등록 최저가 없음"}, ${time(price.at)}`;
 const signed = (value: number) =>
-    `${value >= 0 ? "+" : ""}${gold(value)} (${value > 0 ? "이득" : value < 0 ? "손해" : "본전"})`;
+    `${value > 0 ? "+" : value < 0 ? "−" : ""}${gold(Math.abs(value))} (${value > 0 ? "이득" : value < 0 ? "손해" : "본전"})`;
 
 function GoldInput({
     label,
@@ -234,11 +234,17 @@ function RestorationResult({ latest }: { latest: RelicOpening | undefined }) {
             {latest && (
                 <>
                     <p className={ui.sequence}>
-                        #{latest.sequence}, {latest.level}레벨
+                        #{latest.sequence},{" "}
+                        {
+                            reference.effects.find(
+                                effect => effect.id === latest.effectId
+                            )?.arcana
+                        }{" "}
+                        {latest.level}레벨
                     </p>
                     <p className={ui.valuation}>
                         {latest.valuation.value === null
-                            ? "시세 없음, 손익 미확정"
+                            ? "등록 최저가 없음, 손익 미확정"
                             : `예상 판매가 ${gold(latest.valuation.value)}, 예상 손익 ${signed(openingAmounts(latest).profit!)}`}
                     </p>
                 </>
@@ -314,7 +320,7 @@ function OpeningRow({ row }: { row: RelicOpening }) {
                     >
                         {amounts.profit === null
                             ? "미확정"
-                            : `${amounts.profit >= 0 ? "+" : ""}${formatGold(amounts.profit)}`}
+                            : signed(amounts.profit)}
                     </span>
                 </summary>
                 <OpeningDetails row={row} />
@@ -362,8 +368,8 @@ function SessionTotals({
             </p>
             {total.profit === null && (
                 <p className="text-xs">
-                    판매액과 수령액은 평가된 결과의 소계이며, 이데아 지출은 모든
-                    복원을 포함합니다.
+                    판매액과 수령액은 평가된 결과의 소계이며, 총지출 (이데아)은
+                    모든 복원을 포함합니다.
                 </p>
             )}
         </section>
@@ -424,7 +430,7 @@ function OpeningDetails({ row }: { row: RelicOpening }) {
             </p>
             <p>이데아 {gold(row.idea.value)}</p>
             {row.valuation.value === null ? (
-                <p>시세 없음, 손익 미확정</p>
+                <p>등록 최저가 없음, 손익 미확정</p>
             ) : (
                 <>
                     <p>
@@ -444,15 +450,17 @@ function TotalsAmounts({ total }: { total: SessionSummary }) {
     return (
         <dl className={ui.totals}>
             <div>
-                <dt>이데아 지출</dt>
+                <dt>총지출 (이데아)</dt>
                 <dd>{gold(total.idea)}</dd>
             </div>
             <div>
-                <dt>예상 판매액</dt>
+                <dt>예상 판매액 {total.profit === null && "소계"}</dt>
                 <dd>{gold(total.gross)}</dd>
             </div>
             <div>
-                <dt>예상 수령액 (수수료 후)</dt>
+                <dt>
+                    예상 수령액 (수수료 후) {total.profit === null && "소계"}
+                </dt>
                 <dd>{gold(total.net)}</dd>
             </div>
         </dl>
@@ -472,12 +480,15 @@ function MarketStatus({
 }) {
     return (
         <>
-            {busy && <p role="status">가격을 조회하는 중입니다…</p>}
+            {busy && <p role="status">가격 조회 중입니다…</p>}
             {[marketError, snapshot?.relicError, snapshot?.ideaError]
                 .filter(Boolean)
                 .map((message, i) => (
                     <p role="alert" key={i}>
-                        {message}
+                        {snapshot?.fetchedAt || snapshot?.ideaFetchedAt
+                            ? "이전 가격 유지"
+                            : "조회 실패"}
+                        , 다시 시도: {message}
                     </p>
                 ))}
             {ideaValue === null && (
@@ -495,7 +506,7 @@ function MarketStatus({
 function MarketDetails({ snapshot }: { snapshot: RelicSnapshot | null }) {
     return (
         <details className="text-xs">
-            <summary className="cursor-pointer">시세 조회 정보</summary>
+            <summary className="cursor-pointer">등록 가격 조회 정보</summary>
             <p>
                 유물 조회: {time(snapshot?.fetchedAt ?? null)},{" "}
                 {snapshot?.isComplete ? "전체 매물 조회" : "일부 또는 미조회"}
@@ -529,7 +540,7 @@ function PriceActions({
     return (
         <div className="flex flex-wrap gap-2">
             <button className="btn btn-xs" onClick={() => setIdeaDraft(null)}>
-                이데아 시세 사용
+                이데아 등록 가격 사용
             </button>
             <button
                 className="btn btn-xs"

@@ -1,6 +1,7 @@
+import { Gem } from "lucide-react";
 import type { Metadata } from "next";
 
-import s from "@/components/tools/preparation.module.css";
+import theme from "@/components/tools/tool-theme.module.css";
 
 import RelicTool from "./relic-tool";
 
@@ -16,8 +17,11 @@ export const metadata: Metadata = {
 
 export default function MuriasRelicsPage() {
     return (
-        <div className={s.page}>
-            <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+        <div className={`${theme.page} ${theme.workspace}`}>
+            <h1 className="text-2xl font-bold sm:text-3xl">
+                <Gem aria-hidden="true" />
+                {title}
+            </h1>
             <p className="my-4">
                 효과와 레벨별 실제 수치를 확인하고, 조회된 매물의 개당 등록
                 가격을 비교하세요.
