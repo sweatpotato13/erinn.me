@@ -429,14 +429,6 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                         </select>
                     </label>
                 </div>
-                <p
-                    id="totem-minimum-help"
-                    className={minimumInvalid ? s.loss : s.muted}
-                >
-                    {minimumInvalid
-                        ? "최소값 형식을 확인해 주세요. 조건을 적용하지 않았습니다."
-                        : "미확인 매물은 옵션 미확인 매물 영역에서 확인하세요."}
-                </p>
                 <label>
                     개당 예산 (골드, 선택)
                     <input
@@ -669,68 +661,78 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     />
                 </label>
                 <label>
-                    종류
+                    찾을 효과
                     <select
-                        value={type}
-                        onChange={e => setType(e.target.value)}
+                        value={config.targetStat}
+                        onChange={e => {
+                            setConfig(c => ({
+                                ...c,
+                                targetStat: e.target.value,
+                            }));
+                            setSort("value");
+                            setMinimum("");
+                            setMarketPage(0);
+                        }}
                     >
-                        <option value="all">전체</option>
-                        <option value="normal">일반</option>
-                        <option value="extra">엑스트라</option>
-                        <option value="secondary">보조</option>
-                        <option value="tertiary">3차</option>
+                        <option value="all">전체 효과</option>
+                        {Object.entries(TOTEM_STATS).map(([key, stat]) => (
+                            <option key={key} value={key}>
+                                {stat.label}
+                            </option>
+                        ))}
                     </select>
                 </label>
                 <label>
-                    적용 대상
-                    <select
-                        value={target}
-                        onChange={e => setTarget(e.target.value)}
-                    >
-                        <option value="all">전체</option>
-                        <option value="character">캐릭터</option>
-                        <option value="pet">펫</option>
-                    </select>
-                </label>
+                    목표 스탯 최소값
+                    <input
+                        inputMode="decimal"
+                        maxLength={64}
+                        disabled={config.targetStat === "all"}
+                        value={minimum}
+                        onChange={e => {
+                            setMinimum(e.target.value);
+                            setMarketPage(0);
+                        }}
+                        aria-invalid={minimumInvalid}
+                        aria-describedby="totem-minimum-help"
+                    />
+                </label>{" "}
             </div>
+            <p
+                id="totem-minimum-help"
+                className={minimumInvalid ? s.loss : s.muted}
+            >
+                {minimumInvalid
+                    ? "최소값 형식을 확인해 주세요. 조건을 적용하지 않았습니다."
+                    : "미확인 매물은 옵션 미확인 매물 영역에서 확인하세요."}
+            </p>
             <section aria-label="상세 필터">
                 <h2>상세 필터</h2>
                 <div className={s.toolbar}>
                     <label>
-                        찾을 효과
+                        종류
                         <select
-                            value={config.targetStat}
-                            onChange={e => {
-                                setConfig(c => ({
-                                    ...c,
-                                    targetStat: e.target.value,
-                                }));
-                                setSort("value");
-                            }}
+                            value={type}
+                            onChange={e => setType(e.target.value)}
                         >
-                            <option value="all">전체 효과</option>
-                            {Object.entries(TOTEM_STATS).map(([key, stat]) => (
-                                <option key={key} value={key}>
-                                    {stat.label}
-                                </option>
-                            ))}
+                            <option value="all">전체</option>
+                            <option value="normal">일반</option>
+                            <option value="extra">엑스트라</option>
+                            <option value="secondary">보조</option>
+                            <option value="tertiary">3차</option>
                         </select>
                     </label>
                     <label>
-                        목표 스탯 최소값
-                        <input
-                            inputMode="decimal"
-                            maxLength={64}
-                            disabled={config.targetStat === "all"}
-                            value={minimum}
-                            onChange={e => {
-                                setMinimum(e.target.value);
-                                setMarketPage(0);
-                            }}
-                            aria-invalid={minimumInvalid}
-                            aria-describedby="totem-minimum-help"
-                        />
-                    </label>{" "}
+                        적용 대상
+                        <select
+                            value={target}
+                            onChange={e => setTarget(e.target.value)}
+                        >
+                            <option value="all">전체</option>
+                            <option value="character">캐릭터</option>
+                            <option value="pet">펫</option>
+                        </select>
+                    </label>
                     <label className={s.check}>
                         <input
                             type="checkbox"
@@ -747,6 +749,8 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             setTarget("all");
                             setConfig(c => ({ ...c, targetStat: "all" }));
                             setAuctionOnly(false);
+                            setMinimum("");
+                            setMarketPage(0);
                         }}
                     >
                         탐색 조건 초기화
@@ -762,16 +766,10 @@ export default function TotemTool({ data }: { data: TotemReference }) {
             <div className={s.columns}>
                 <TotemCatalog
                     detail={mobile ? detail : undefined}
-                    items={
-                        mobile &&
-                        selected &&
-                        !items.some(item => item.id === selected.id)
-                            ? [selected, ...items]
-                            : items
-                    }
+                    items={items}
                     selectedId={selectedId}
                     onSelect={select}
-                    filterKey={`${search}:${type}:${target}:${config.targetStat}:${auctionOnly}`}
+                    filterKey={`${search}:${type}:${target}:${config.targetStat}:${minimum}:${auctionOnly}`}
                 />
                 {(!mobile || !selected) && detail}
             </div>

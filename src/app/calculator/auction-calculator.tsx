@@ -414,10 +414,10 @@ async function refreshCouponPrices(
     const controller = new AbortController();
     abortRef.current = controller;
     const requestId = ++requestIdRef.current;
+    historyModeRef.current = historyMode;
     dispatch({ type: "start" });
     const coupons = await loadCouponPrices(controller.signal);
     if (controller.signal.aborted || requestId !== requestIdRef.current) return;
-    historyModeRef.current = historyMode;
     dispatch({
         type: "success",
         coupons,
@@ -556,7 +556,7 @@ function useRestoreCalculatorQuery(
     skipWriteRef: { current: boolean },
     syncRef: { current: QuerySyncState }
 ) {
-    const { searchParamsKey, onRestore, onReset } = options;
+    const { searchParamsKey, onRestore, onReset, historyModeRef } = options;
     const [navigation, notifyNavigation] = useReducer((n: number) => n + 1, 0);
     useEffect(() => {
         // Our own writes use pushState/replaceState, which never fire popstate,
@@ -586,6 +586,7 @@ function useRestoreCalculatorQuery(
         }
         sync.restoredQuery = key;
         sync.pendingWrites = [];
+        historyModeRef.current = "replace";
         skipWriteRef.current = true;
         const parsed = parseAuctionCalculatorParams(new URLSearchParams(key));
         if (parsed.status === "valid") {
@@ -599,6 +600,7 @@ function useRestoreCalculatorQuery(
         );
     }, [
         navigation,
+        historyModeRef,
         onReset,
         onRestore,
         representedQuery,

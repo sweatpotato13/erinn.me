@@ -112,8 +112,9 @@ export default function MiniatureTool({
                                 (
                                     origin
                                         .closest("article")
-                                        ?.querySelector("button:enabled") ??
-                                    origin
+                                        ?.querySelector<HTMLButtonElement>(
+                                            "button:enabled"
+                                        ) ?? origin
                                 ).focus({ preventScroll: true });
                             else
                                 searchRef.current?.focus({

@@ -592,7 +592,7 @@ test("catalog pagination, responsive disclosure and filter reset preserve select
     await page.goto(path);
     const summary = page.locator("summary").filter({ hasText: "토템 찾기" });
     const catalog = summary.locator("..");
-    const entries = catalog.locator("li button");
+    const entries = catalog.locator("li > button[aria-pressed]");
     const previous = catalog.getByRole("button", { name: "이전 토템" });
     const next = catalog.getByRole("button", { name: "다음 토템" });
     await expect(entries).toHaveCount(20);
@@ -612,8 +612,13 @@ test("catalog pagination, responsive disclosure and filter reset preserve select
     await expect(previous).toBeDisabled();
     await expect(firstName).toHaveText(first);
     await entries.first().click();
-    await expect(catalog).not.toHaveAttribute("open");
-    await expect(summary).toBeFocused();
+    await expect(catalog).toHaveAttribute("open", "");
+    await expect(
+        entries
+            .first()
+            .locator("..")
+            .getByRole("region", { name: "선택한 토템" })
+    ).toBeVisible();
     await page
         .getByRole("searchbox", { name: "토템 이름 또는 효과 검색" })
         .fill("물망초");

@@ -34,13 +34,7 @@ function useCatalogDisclosure(filterKey: string) {
         setPage(0);
         setOpen(true);
     }, [filterKey, pageSize]);
-    function collapse() {
-        if (pageSize === 8) {
-            setOpen(false);
-            summary.current?.focus({ preventScroll: true });
-        }
-    }
-    return { page, setPage, pageSize, open, setOpen, summary, collapse };
+    return { page, setPage, pageSize, open, setOpen, summary };
 }
 
 function TotemCatalogEffects({ item }: { item: Totem }) {
@@ -160,10 +154,10 @@ export function TotemCatalog({
     const state = useCatalogDisclosure(filterKey);
     const pages = Math.max(1, Math.ceil(items.length / state.pageSize));
     const currentPage = Math.min(state.page, pages - 1);
-    function select(item: Totem) {
-        onSelect(item);
-        if (!detail) state.collapse();
-    }
+    const onPage = items.slice(
+        currentPage * state.pageSize,
+        (currentPage + 1) * state.pageSize
+    );
     return (
         <details
             className={s.panel}
@@ -182,11 +176,14 @@ export function TotemCatalog({
                     주세요.
                 </p>
             )}
+            {selectedId && !onPage.some(item => item.id === selectedId)
+                ? detail
+                : null}
             <TotemCatalogList
                 detail={detail}
                 items={items}
                 selectedId={selectedId}
-                onSelect={select}
+                onSelect={onSelect}
                 page={currentPage}
                 pageSize={state.pageSize}
             />
