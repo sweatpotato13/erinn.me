@@ -1,5 +1,6 @@
 import { useRef } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     comparisonTotemKeys,
     evaluateTotem,
@@ -19,6 +20,7 @@ import s from "./totem-tool.module.css";
 import {
     candidateLabel,
     TotemAuctionLink,
+    TotemBadges,
     TotemEvaluationCell,
     TotemEvidence,
     totemGoldText,
@@ -68,6 +70,10 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
     const header = (candidate: TotemCandidate) => (
         <>
             <h3>{title(candidate)}</h3>
+            {(() => {
+                const item = candidateTotemRoll(candidate, data).reference;
+                return item ? <TotemBadges item={item} /> : null;
+            })()}
             <p className={s.muted}>
                 {state.historicalKeys.includes(candidate.key)
                     ? "공유된 당시 매물"
@@ -83,6 +89,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                     : ""}
             </p>
             <button
+                className="btn btn-outline"
                 onClick={() => remove(candidate.key)}
                 aria-label={`${title(candidate)} 비교 제거`}
             >
@@ -121,7 +128,9 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
             ) : (
                 <>
                     <div className={s.tableScroll}>
-                        <table className={s.comparisonTable}>
+                        <table
+                            className={`${s.comparisonTable} ${theme.table}`}
+                        >
                             <caption className="sr-only">
                                 토템별 실제 옵션, 참고 범위와 가격
                             </caption>
@@ -185,46 +194,6 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-                    <div className={s.mobileCards}>
-                        {rows.map(({ candidate, roll }) => (
-                            <article
-                                className={s.entry}
-                                key={candidate.key}
-                                aria-label={`${title(candidate)} 비교 카드`}
-                            >
-                                {header(candidate)}
-                                <dl className={s.statList}>
-                                    {keys.map(key => (
-                                        <div key={key}>
-                                            <dt>{totemStatLabel(key)}</dt>
-                                            <dd>
-                                                <TotemEvaluationCell
-                                                    evaluation={evaluateTotem(
-                                                        key,
-                                                        roll,
-                                                        baseline
-                                                    )}
-                                                />
-                                            </dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                                <TotemPrice
-                                    candidate={candidate}
-                                    budget={budget}
-                                    historical={state.historicalKeys.includes(
-                                        candidate.key
-                                    )}
-                                />
-                                <TotemEvidence roll={roll} />
-                                {candidate.kind === "listing" && (
-                                    <TotemAuctionLink
-                                        name={candidate.item.item_name}
-                                    />
-                                )}
-                            </article>
-                        ))}
                     </div>
                 </>
             )}

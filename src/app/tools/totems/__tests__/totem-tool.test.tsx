@@ -376,3 +376,61 @@ test("target exploration keeps possible upper bounds and candidate values across
     expect(comparison().getAllByText(painting.name).length).toBeGreaterThan(0);
     expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test("mobile detail stays immediately below its selected item", () => {
+    window.matchMedia = jest.fn().mockReturnValue({
+        matches: false,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+    });
+    mount();
+    pick("물망초");
+    const selected = screen.getByRole("button", {
+        name: /물망초/,
+        pressed: true,
+    });
+    expect(selected.closest("li")).toContainElement(
+        screen.getByRole("region", { name: "선택한 토템" })
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("minimum separates confirmed matches from unknown listings", async () => {
+    fetchMock.mockResolvedValue({
+        ok: true,
+        json: () =>
+            Promise.resolve({
+                items: ["0.6", "0.5", "0.4", null].map(value => ({
+                    ...raw,
+                    item_option:
+                        value === null
+                            ? []
+                            : raw.item_option.map(option => ({
+                                  ...option,
+                                  option_value: value,
+                              })),
+                })),
+                hasMore: false,
+                nextCursor: null,
+            }),
+    });
+    mount();
+    pick("물망초");
+    fireEvent.change(screen.getByRole("combobox", { name: "찾을 효과" }), {
+        target: { value: "bonusdamage" },
+    });
+    fireEvent.change(
+        screen.getByRole("textbox", { name: "목표 스탯 최소값" }),
+        { target: { value: "0.5" } }
+    );
+    fireEvent.click(button("매물 조회"));
+    await screen.findByText("옵션 미확인 매물 1개");
+    const market = within(screen.getByRole("region", { name: "실제 매물" }));
+    expect(
+        market.getAllByRole("article", { name: /물망초.*매물/ })
+    ).toHaveLength(2);
+    expect(
+        screen.getByText("옵션 미확인 매물 1개").closest("details")
+    ).not.toHaveAttribute("open");
+    expect(market.getAllByRole("article")).toHaveLength(3);
+});

@@ -1,6 +1,8 @@
+import { Gem } from "lucide-react";
 import type { Metadata } from "next";
 
 import s from "@/components/tools/preparation.module.css";
+import theme from "@/components/tools/tool-theme.module.css";
 import reference from "@/data/totem-reference.json";
 import { TOTEM_PATH } from "@/lib/totems-state";
 
@@ -38,8 +40,9 @@ export const metadata: Metadata = {
 
 export default function TotemPage() {
     return (
-        <div className={s.page}>
+        <div className={`${theme.page} ${theme.workspace}`}>
             <h1 className="text-2xl font-bold break-keep sm:text-3xl">
+                <Gem aria-hidden="true" />
                 {TITLE}
             </h1>
             <p className="my-4">

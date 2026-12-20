@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
     formatTotemValue,
@@ -15,6 +15,7 @@ interface TotemCatalogProps {
     selectedId: number | null;
     onSelect: (item: Totem) => void;
     filterKey: string;
+    detail?: ReactNode;
 }
 
 function useCatalogDisclosure(filterKey: string) {
@@ -62,11 +63,13 @@ function TotemCatalogEntry({
     item,
     selected,
     duplicate,
+    detail,
     onSelect,
 }: {
     item: Totem;
     selected: boolean;
     duplicate: boolean;
+    detail?: ReactNode;
     onSelect: (item: Totem) => void;
 }) {
     return (
@@ -87,6 +90,7 @@ function TotemCatalogEntry({
                 )}
                 <TotemCatalogEffects item={item} />
             </button>
+            {selected && detail}
         </li>
     );
 }
@@ -110,6 +114,7 @@ function TotemCatalogPagination({
                 {page + 1} / {pages}
             </span>
             <button
+                className="btn btn-outline"
                 disabled={page + 1 === pages}
                 onClick={() => onChange(page + 1)}
             >
@@ -125,11 +130,13 @@ function TotemCatalogList({
     onSelect,
     page,
     pageSize,
+    detail,
 }: Omit<TotemCatalogProps, "filterKey"> & { page: number; pageSize: number }) {
     return (
         <ul className={s.catalogList}>
             {items.slice(page * pageSize, (page + 1) * pageSize).map(item => (
                 <TotemCatalogEntry
+                    detail={detail}
                     key={item.id}
                     item={item}
                     selected={selectedId === item.id}
@@ -148,13 +155,14 @@ export function TotemCatalog({
     selectedId,
     onSelect,
     filterKey,
+    detail,
 }: TotemCatalogProps) {
     const state = useCatalogDisclosure(filterKey);
     const pages = Math.max(1, Math.ceil(items.length / state.pageSize));
     const currentPage = Math.min(state.page, pages - 1);
     function select(item: Totem) {
         onSelect(item);
-        state.collapse();
+        if (!detail) state.collapse();
     }
     return (
         <details
@@ -175,6 +183,7 @@ export function TotemCatalog({
                 </p>
             )}
             <TotemCatalogList
+                detail={detail}
                 items={items}
                 selectedId={selectedId}
                 onSelect={select}

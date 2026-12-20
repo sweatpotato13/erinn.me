@@ -26,8 +26,8 @@
     min-height: 44px;
 }
 .tool :is(button, input, select) {
-    border: 1px solid var(--color-base-300);
-    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
     padding: 8px 10px;
     color: var(--color-base-content);
     background: var(--color-base-100);
@@ -120,7 +120,7 @@
     border: 1px solid var(--color-base-300);
 }
 .entry {
-    border-radius: 8px;
+    border-radius: 12px;
     border: 1px solid var(--color-base-300);
     padding: 10px;
     margin-top: 10px;
@@ -157,7 +157,7 @@
     gap: 10px;
 }
 .icon {
-    border-radius: 8px;
+    border-radius: 12px;
     display: inline-flex;
     width: 44px;
     height: 44px;
@@ -356,4 +356,25 @@ strong.value {
         transform: none;
         width: 100%;
     }
+}
+
+.comparisonTable {
+    table-layout: auto;
+}
+.comparisonTable th:first-child {
+    min-width: 140px;
+    width: 140px;
+}
+.muted {
+    font-size: 13px;
+    color: #475569;
+}
+.tool .value {
+    color: #0f766e;
+}
+.tool .loss {
+    color: #dc2626;
+}
+.catalogList .panel {
+    margin-top: 8px;
 }

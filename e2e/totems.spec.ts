@@ -193,11 +193,15 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
         .nth(1)
         .getByRole("checkbox")
         .check();
-    await expectClearOfNavigation(
-        page,
-        page.getByRole("link", { name: /후보 비교 보기/ }).locator("..")
-    );
-    await page.getByRole("link", { name: /후보 비교 보기/ }).press("Enter");
+    if ((page.viewportSize()?.width ?? 1440) <= 900) {
+        await expectClearOfNavigation(
+            page,
+            page.getByRole("link", { name: /후보 비교 보기/ }).locator("..")
+        );
+        await page.getByRole("link", { name: /후보 비교 보기/ }).press("Enter");
+    } else {
+        await comparison(page).scrollIntoViewIfNeeded();
+    }
     await expect(
         comparison(page).getByRole("heading", { level: 2 })
     ).toHaveText("후보 비교 2 / 4");

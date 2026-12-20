@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     formatAuctionDateTime,
     formatAuctionNumber,
@@ -48,7 +49,7 @@ export function TotemIcon({ item }: { item: Totem }) {
 export function TotemBadges({ item }: { item: Totem }) {
     return (
         <span className={s.badges}>
-            <span className={s.badge}>
+            <span className={theme.badge} data-extra={item.isExtra}>
                 {item.type === "secondarytotem"
                     ? "보조"
                     : item.type === "tertiarytotem"
@@ -57,9 +58,9 @@ export function TotemBadges({ item }: { item: Totem }) {
                         ? "엑스트라"
                         : "일반"}
             </span>
-            <span className={s.badge}>{item.isPet ? "펫" : "캐릭터"}</span>
+            <span className={theme.badge}>{item.isPet ? "펫" : "캐릭터"}</span>
             {!Object.keys(item.ranges).length && (
-                <span className={s.badge}>옵션 범위 정보 없음</span>
+                <span className={theme.badge}>옵션 범위 정보 없음</span>
             )}
         </span>
     );
@@ -124,6 +125,7 @@ function TotemStatInput({
                 {label} {totemStatLabel(stat)}
                 {TOTEM_STATS[stat].unit && ` (${TOTEM_STATS[stat].unit})`}
                 <input
+                    className="input"
                     id={id}
                     inputMode="decimal"
                     maxLength={64}
@@ -237,8 +239,18 @@ export function TotemEvaluationCell({
                 </p>
             )}
             {e.delta !== null && (
-                <p className={e.delta < 0 ? s.loss : s.value}>
-                    교체 증감 {formatTotemValue(e.key, e.delta, true)}
+                <p
+                    className={
+                        e.delta < 0 ? s.loss : e.delta > 0 ? s.value : s.muted
+                    }
+                >
+                    교체 증감{" "}
+                    {e.delta === 0
+                        ? "0"
+                        : formatTotemValue(e.key, e.delta, true).replace(
+                              /^-/,
+                              "−"
+                          )}
                 </p>
             )}
             <TotemRangeStatus evaluation={e} />
