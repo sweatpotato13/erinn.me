@@ -591,7 +591,15 @@ export function PriceEditor({
                         ? "직접 입력"
                         : value !== ""
                           ? "관측한 최저 등록 단가"
-                          : "미입력"}
+                          : !item.searchable || item.ambiguous
+                            ? "직접 입력 필요"
+                            : error
+                              ? "조회 실패"
+                              : quote
+                                ? quote.isComplete
+                                    ? "매물 없음"
+                                    : "일부 매물 기준"
+                                : "조회 전"}
                 </p>
                 <div className={c.row}>
                     {manual && (
@@ -630,9 +638,9 @@ export function PriceEditor({
                 {quote && (
                     <p>
                         조회 시각: {quote.fetchedAt ?? quote.observedAt},{" "}
-                        {quote.isComplete ? "전체 조회" : "부분 조회"}, 관측
-                        수량 {quote.availableQuantity}
-                        {quote.availableQuantity === 0
+                        {quote.isComplete ? "전체 조회" : "일부 매물 기준"},
+                        관측 수량 {quote.availableQuantity}
+                        {quote.availableQuantity === 0 && quote.isComplete
                             ? ", 매물 없음"
                             : quote.availableQuantity < (node.missing ?? 0)
                               ? ", 관측 수량 부족"
@@ -709,9 +717,9 @@ export function ShoppingRow({
                     quote.availableQuantity < (node.missing ?? 0) ||
                     quote.availableQuantity === 0) && (
                     <p className={s.error}>
-                        {quote.availableQuantity === 0
+                        {quote.availableQuantity === 0 && quote.isComplete
                             ? "매물 없음, 단가 미확인"
-                            : `${quote.isComplete ? "전체 조회" : "부분 조회"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (node.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
+                            : `${quote.isComplete ? "전체 조회" : "일부 매물 기준"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (node.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
                     </p>
                 )}
             {node.issues.map(issue => (
@@ -722,6 +730,7 @@ export function ShoppingRow({
             {error && (
                 <p role="status" className={s.error}>
                     {error}
+                    {quote && " 이전 가격 유지"}
                 </p>
             )}
             <PriceEditor

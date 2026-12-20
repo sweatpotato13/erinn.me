@@ -809,7 +809,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     onClick={() => void market.load()}
                                 >
                                     {market.loading
-                                        ? "시세 조회 중…"
+                                        ? "가격 조회 중"
                                         : "부족한 재료 시세 조회"}
                                 </button>
                                 {market.loading && (

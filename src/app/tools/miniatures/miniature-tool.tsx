@@ -44,6 +44,7 @@ export default function MiniatureTool({
 }: {
     data: MiniatureReference;
 }): ReactElement {
+    const lastItem = useRef<HTMLElement | null>(null);
     const listPosition = useRef(0);
     const searchRef = useRef<HTMLInputElement>(null);
     const focusSearch = () => searchRef.current?.focus();
@@ -66,7 +67,13 @@ export default function MiniatureTool({
     );
     const props = { data, installations, candidates, prices };
     return (
-        <div className={styles.window}>
+        <div
+            className={styles.window}
+            onFocusCapture={event => {
+                if (event.target.closest("article[data-selected]"))
+                    lastItem.current = event.target;
+            }}
+        >
             <NoticeToast notices={notices} />
             <InstallationPanel
                 data={data}
@@ -99,9 +106,21 @@ export default function MiniatureTool({
                         후보 비교 보기 ({candidates.selected.length}/4)
                     </button>
                     <button
-                        onClick={() =>
-                            window.scrollTo({ top: listPosition.current })
-                        }
+                        onClick={() => {
+                            const origin = lastItem.current;
+                            if (origin?.isConnected)
+                                (
+                                    origin
+                                        .closest("article")
+                                        ?.querySelector("button:enabled") ??
+                                    origin
+                                ).focus({ preventScroll: true });
+                            else
+                                searchRef.current?.focus({
+                                    preventScroll: true,
+                                });
+                            window.scrollTo({ top: listPosition.current });
+                        }}
                     >
                         목록으로 돌아가기
                     </button>

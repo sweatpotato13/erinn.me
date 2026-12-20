@@ -197,7 +197,7 @@ test("late market results preserve manual zero/empty overrides and expose partia
         screen.getByRole("textbox", { name: "새우 조련 미끼 단가 (Gold)" })
     ).toHaveValue("0");
     expect(
-        screen.getAllByText(/부분 조회, 관측 수량 2, 관측 수량 부족/)
+        screen.getAllByText(/일부 매물 기준, 관측 수량 2, 관측 수량 부족/)
     ).toHaveLength(2);
     input("새우 조련 미끼 단가 (Gold)", "");
     input("우드 테이블 준비할 횟수", "2");
@@ -353,7 +353,12 @@ test("corrupt storage is preserved and unavailable storage stays usable", () => 
 
 test("failed/empty price lookup keeps the previous observation and manual values", async () => {
     prices
-        .mockResolvedValueOnce({ ...quote, availableQuantity: 0, minPrice: 0 })
+        .mockResolvedValueOnce({
+            ...quote,
+            isComplete: true,
+            availableQuantity: 0,
+            minPrice: 0,
+        })
         .mockRejectedValueOnce(new Error("offline"));
     render(<BarterTool data={data} />);
     input("우드 테이블 준비할 횟수", "1");
@@ -364,7 +369,7 @@ test("failed/empty price lookup keeps the previous observation and manual values
     await waitFor(() =>
         expect(screen.getByText(/조회 실패/)).toBeInTheDocument()
     );
-    expect(screen.getByText(/매물 없음/)).toBeInTheDocument();
+    expect(screen.getByText("매물 없음")).toBeInTheDocument();
     expect(
         screen.getByRole("textbox", { name: "새우 조련 미끼 단가 (Gold)" })
     ).toHaveValue("");

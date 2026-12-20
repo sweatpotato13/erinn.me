@@ -270,7 +270,7 @@ test("four candidates, fifth rejection, empty-range exploration and keyboard rem
     await comparison(page)
         .getByRole("button", { name: "후보 전체 해제" })
         .press("Enter");
-    await expect(comparison(page)).toContainText("후보 비교 0 / 4");
+    await expect(comparison(page)).toHaveCount(0);
     expect(requests).toEqual([]);
 });
 
@@ -443,7 +443,7 @@ test("invalid URLs and unavailable storage recover without requests", async ({
         });
     });
     await page.goto(`${path}?s=invalid&s=duplicate`);
-    await expect(comparison(page)).toContainText("후보 비교 0 / 4");
+    await expect(comparison(page)).toHaveCount(0);
     await pick(page, "물망초");
     await manual(page, "0.4");
     await expect(comparison(page)).toContainText("후보 비교 1 / 4");

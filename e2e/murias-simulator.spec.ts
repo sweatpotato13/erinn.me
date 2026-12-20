@@ -46,7 +46,11 @@ test("ten restorations by keyboard, reduced motion, frozen ledger and no per-ope
     await expect(restore).toBeEnabled();
     const before = requests;
     await restore.focus();
-    for (let i = 0; i < 10; i++) await restore.press("Enter");
+    const position = await restore.boundingBox();
+    for (let i = 0; i < 10; i++) {
+        await restore.press("Enter");
+        expect((await restore.boundingBox())!.y).toBeCloseTo(position!.y, 0);
+    }
     const total = page.getByRole("region", { name: "누적 손익" });
     await expect(total).toContainText("+90,000,000 Gold (이득)");
     await expect(total).toContainText("평가 완료 10/10");
@@ -56,12 +60,10 @@ test("ten restorations by keyboard, reduced motion, frozen ledger and no per-ope
     expect(
         (await history.locator("article summary").first().boundingBox())!.height
     ).toBeLessThan(50);
-    if (page.viewportSize()!.width > 760) {
-        expect((await history.boundingBox())!.x).toBeGreaterThan(
-            (await total.boundingBox())!.x
-        );
-    }
-    expect((await total.boundingBox())!.y).toBeLessThan(
+    expect((await history.boundingBox())!.y).toBeGreaterThan(
+        (await total.boundingBox())!.y
+    );
+    expect((await total.boundingBox())!.y).toBeGreaterThan(
         (await restore.boundingBox())!.y
     );
     await history.locator("article summary").first().click();

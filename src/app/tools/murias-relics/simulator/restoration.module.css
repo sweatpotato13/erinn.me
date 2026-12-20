@@ -1,8 +1,8 @@
-.workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+.workspace,
+.controls {
+    display: flex;
+    flex-direction: column;
     gap: 20px;
-    align-items: start;
 }
 .main {
     min-width: 0;
@@ -29,22 +29,6 @@
     font-weight: 800;
     overflow-wrap: anywhere;
 }
-.profit[data-profit="gain"],
-.historyProfit[data-profit="gain"] {
-    color: color-mix(
-        in oklab,
-        var(--color-success) 45%,
-        var(--color-base-content)
-    );
-}
-.profit[data-profit="loss"],
-.historyProfit[data-profit="loss"] {
-    color: color-mix(
-        in oklab,
-        var(--color-error) 45%,
-        var(--color-base-content)
-    );
-}
 .totals {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -57,12 +41,6 @@
 .totals dd {
     font-weight: bold;
     overflow-wrap: anywhere;
-}
-.controls {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
 }
 .settings {
     display: grid;
@@ -107,15 +85,7 @@
     white-space: nowrap;
     font-weight: bold;
 }
-@media (max-width: 1100px) {
-    .controls {
-        grid-template-columns: 1fr;
-    }
-}
-@media (max-width: 760px) {
-    .workspace {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 900px) {
     .historyList {
         max-height: 320px;
     }
@@ -130,8 +100,8 @@
     }
 }
 .window {
-    width: 300px;
-    max-width: 100%;
+    width: 100%;
+    max-width: 720px;
     margin: 0 auto;
     border: 1px solid #46a5c6;
     border-radius: 3px 3px 0 0;
@@ -140,7 +110,7 @@
         inset 0 0 0 1px #e5f8fc,
         0 1px 3px #16495a40;
     color: #326575;
-    font-family: Arial, "Malgun Gothic", sans-serif;
+    font-family: inherit;
     font-size: 12px;
     line-height: 1.4;
 }
@@ -205,8 +175,8 @@
 .body {
     color: #f1f5f9;
     position: relative;
-    min-height: 318px;
-    padding: 5px 12px 58px;
+    min-height: 390px;
+    padding: 12px 16px 65px;
 }
 .instruction {
     text-align: center;
@@ -231,7 +201,7 @@
 }
 .result {
     text-align: center;
-    min-height: 92px;
+    min-height: 175px;
 }
 .effect {
     color: #ffb460;
@@ -244,11 +214,11 @@
 }
 .sequence {
     margin-top: 5px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .valuation {
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 12px;
     overflow-wrap: anywhere;
 }
 .buttons {
@@ -288,37 +258,10 @@
     }
     .body {
         padding-bottom: 70px;
-        min-height: 337px;
+        min-height: 410px;
     }
 }
 
-.workspace,
-.controls {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-}
-.main {
-    width: 100%;
-}
-.controls {
-    gap: 20px;
-}
-.window {
-    width: 100%;
-    max-width: 720px;
-    margin: 0 auto;
-    font-family: "MabinogiClassic", sans-serif;
-}
-.body {
-    height: 390px;
-    min-height: 390px;
-    padding: 12px 16px 65px;
-}
-.result {
-    height: 175px;
-    min-height: 175px;
-}
 .effect {
     font-size: clamp(20px, 2.2vw, 30px);
     line-height: 1.35;
@@ -356,7 +299,6 @@
 }
 @media (max-width: 900px) {
     .body {
-        height: 410px;
         min-height: 410px;
     }
     .effect {
@@ -376,6 +318,8 @@
 @media (max-width: 900px) {
     .historyRow {
         grid-template-columns: 28px minmax(0, 1fr) 40px;
+        padding: 5px 10px;
+        gap: 2px 8px;
     }
     .historyProfit {
         grid-column: 2 / -1;

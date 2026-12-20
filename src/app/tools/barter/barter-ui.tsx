@@ -321,6 +321,7 @@ export function MaterialRow({
             {marketError && (
                 <p role="status" className={s.error}>
                     {marketError}
+                    {quote && " 이전 가격 유지"}
                 </p>
             )}
             {quote &&
@@ -328,9 +329,9 @@ export function MaterialRow({
                     quote.availableQuantity < (row.missing ?? 0) ||
                     quote.availableQuantity === 0) && (
                     <p className={s.error}>
-                        {quote.availableQuantity === 0
+                        {quote.availableQuantity === 0 && quote.isComplete
                             ? "매물 없음"
-                            : `${quote.isComplete ? "전체 조회" : "부분 조회"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (row.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
+                            : `${quote.isComplete ? "전체 조회" : "일부 매물 기준"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (row.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
                     </p>
                 )}
             <details className={s.materialDetails}>
@@ -400,7 +401,15 @@ export function MaterialRow({
                         ? "직접 입력"
                         : quote && row.unitPrice !== null
                           ? "관측한 최저 등록 단가"
-                          : "미입력"}
+                          : !m.searchable || m.ambiguous
+                            ? "직접 입력 필요"
+                            : marketError
+                              ? "조회 실패"
+                              : quote
+                                ? quote.isComplete
+                                    ? "매물 없음"
+                                    : "일부 매물 기준"
+                                : "조회 전"}
                     , 재료 ID #{m.id}
                 </p>
                 {quote && (
@@ -412,7 +421,8 @@ export function MaterialRow({
                         {seoulDateInput(
                             Date.parse(quote.fetchedAt ?? quote.observedAt)
                         ).replace("T", " ")}{" "}
-                        (서울), {quote.isComplete ? "전체 조회" : "부분 조회"},
+                        (서울),{" "}
+                        {quote.isComplete ? "전체 조회" : "일부 매물 기준"},
                         관측 수량 {quote.availableQuantity}
                     </p>
                 )}

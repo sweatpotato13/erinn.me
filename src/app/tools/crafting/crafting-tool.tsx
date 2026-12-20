@@ -727,7 +727,9 @@ export default function CraftingTool({
                                             }
                                             onClick={() => void market.load()}
                                         >
-                                            전체 항목 시세 조회
+                                            {market.loading
+                                                ? "가격 조회 중"
+                                                : "전체 항목 시세 조회"}
                                         </button>
                                         {market.loading && (
                                             <button

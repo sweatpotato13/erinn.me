@@ -1,5 +1,7 @@
+import { Truck } from "lucide-react";
 import type { Metadata } from "next";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import reference from "@/data/barter-reference.json";
 import type { BarterReference } from "@/lib/barter";
 import { BARTER_PATH } from "@/lib/barter-state";
@@ -38,8 +40,9 @@ export const metadata: Metadata = {
 };
 export default function BarterPage() {
     return (
-        <div className={s.page}>
-            <h1 className="text-2xl font-bold sm:text-3xl">
+        <div className={`${s.page} ${theme.page}`}>
+            <h1>
+                <Truck aria-hidden="true" />
                 마비노기 물물교환 준비 계산기
             </h1>
             <p className="my-4">

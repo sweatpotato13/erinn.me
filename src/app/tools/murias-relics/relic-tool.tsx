@@ -41,27 +41,6 @@ function ListingDetails({ item }: { item: RelicListing }) {
 export default function RelicTool() {
     const { snapshot, busy, marketError: error, load } = useRelicSnapshot();
     const [search, setSearch] = useState("");
-    return (
-        <div className="space-y-4">
-            <RelicToolbar
-                search={search}
-                onSearch={value => setSearch(value)}
-                busy={busy}
-                onRefresh={() => void load(true)}
-            />
-            <StatusSummary snapshot={snapshot} busy={busy} error={error} />
-            <RelicCatalog snapshot={snapshot} search={search} />
-        </div>
-    );
-}
-
-function RelicCatalog({
-    snapshot,
-    search,
-}: {
-    snapshot: RelicSnapshot | null;
-    search: string;
-}) {
     const [selected, setSelected] = useState<string | null>(null);
     const [view, setView] = useState("skill");
     const [effectId, setEffectId] = useState(reference.effects[0].id);
@@ -77,6 +56,10 @@ function RelicCatalog({
     const effects = reference.effects.filter(effect =>
         `${effect.arcana} ${effect.template}`.includes(search.trim())
     );
+    const currentEffect =
+        effects.find(effect => effect.id === effectId) ?? effects[0];
+    const levels = useRef<HTMLElement>(null);
+    const pending = busy ? "가격 조회 중" : error ? "조회 실패" : "조회 전";
     const selectCell = (key: string) => {
         const effect = reference.effects.find(effect =>
             key.startsWith(`${effect.id}:`)
@@ -86,7 +69,23 @@ function RelicCatalog({
         requestAnimationFrame(() => detail.current?.focus());
     };
     return (
-        <>
+        <div className="space-y-4">
+            <RelicToolbar
+                search={search}
+                onSearch={value => {
+                    setSearch(value);
+                    if (
+                        selectedEffect &&
+                        !`${selectedEffect.arcana} ${selectedEffect.template}`.includes(
+                            value.trim()
+                        )
+                    )
+                        setSelected(null);
+                }}
+                busy={busy}
+                onRefresh={() => void load(true)}
+            />
+            <StatusSummary snapshot={snapshot} busy={busy} error={error} />
             <div className="flex gap-2" aria-label="가격 보기">
                 <button
                     className="btn"
@@ -119,10 +118,16 @@ function RelicCatalog({
                             <button
                                 className={ui.skill}
                                 key={effect.id}
-                                aria-pressed={effectId === effect.id}
+                                aria-pressed={currentEffect?.id === effect.id}
                                 onClick={() => {
                                     setEffectId(effect.id);
                                     setSelected(null);
+                                    if (
+                                        window.matchMedia?.(
+                                            "(max-width: 900px)"
+                                        ).matches
+                                    )
+                                        levels.current?.focus();
                                 }}
                             >
                                 <Image
@@ -140,14 +145,13 @@ function RelicCatalog({
                         ))}
                     </section>
                     <section
+                        ref={levels}
+                        tabIndex={-1}
                         aria-label="선택한 스킬 가격표"
                         className={ui.levels}
                     >
                         {(() => {
-                            const effect =
-                                effects.find(
-                                    effect => effect.id === effectId
-                                ) ?? effects[0];
+                            const effect = currentEffect;
                             if (!effect) return <p>검색 결과가 없습니다.</p>;
                             return (
                                 <>
@@ -178,7 +182,7 @@ function RelicCatalog({
                                                     {cell.minUnitPrice == null
                                                         ? snapshot?.fetchedAt
                                                             ? "매물 없음"
-                                                            : "조회 전"
+                                                            : pending
                                                         : gold(
                                                               cell.minUnitPrice
                                                           )}
@@ -186,7 +190,7 @@ function RelicCatalog({
                                                 <span>
                                                     {snapshot?.fetchedAt
                                                         ? `${cell.listingCount}건`
-                                                        : "조회 전"}
+                                                        : pending}
                                                 </span>
                                             </button>
                                         );
@@ -208,7 +212,7 @@ function RelicCatalog({
                     />
                 )}
             <RejectedListings rejected={snapshot?.rejected ?? []} />
-        </>
+        </div>
     );
 }
 
