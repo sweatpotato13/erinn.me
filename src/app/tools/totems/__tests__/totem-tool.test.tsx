@@ -427,7 +427,9 @@ test("minimum separates confirmed matches from unknown listings", async () => {
     await screen.findByText("옵션 미확인 매물 1개");
     const market = within(screen.getByRole("region", { name: "실제 매물" }));
     expect(
-        market.getAllByRole("article", { name: /물망초.*매물/ })
+        market
+            .getAllByRole("article", { name: /물망초.*매물/ })
+            .filter(row => !row.closest("details"))
     ).toHaveLength(2);
     expect(
         screen.getByText("옵션 미확인 매물 1개").closest("details")

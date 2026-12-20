@@ -45,7 +45,7 @@ export default function MiniatureTool({
     data: MiniatureReference;
 }): ReactElement {
     const lastItem = useRef<HTMLElement | null>(null);
-    const listPosition = useRef(0);
+    const listPosition = useRef<number | null>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const focusSearch = () => searchRef.current?.focus();
     const notices = useMiniatureNotices();
@@ -69,6 +69,13 @@ export default function MiniatureTool({
     return (
         <div
             className={styles.window}
+            onClickCapture={event => {
+                if (
+                    event.target instanceof HTMLElement &&
+                    event.target.closest("article[data-selected]")
+                )
+                    lastItem.current = event.target;
+            }}
             onFocusCapture={event => {
                 if (event.target.closest("article[data-selected]"))
                     lastItem.current = event.target;
@@ -108,19 +115,20 @@ export default function MiniatureTool({
                     <button
                         onClick={() => {
                             const origin = lastItem.current;
-                            if (origin?.isConnected)
-                                (
-                                    origin
-                                        .closest("article")
-                                        ?.querySelector<HTMLButtonElement>(
-                                            "button:enabled"
-                                        ) ?? origin
-                                ).focus({ preventScroll: true });
-                            else
-                                searchRef.current?.focus({
-                                    preventScroll: true,
-                                });
-                            window.scrollTo({ top: listPosition.current });
+                            const top = listPosition.current;
+                            const target = origin?.isConnected
+                                ? origin
+                                      .closest("article")
+                                      ?.querySelector<HTMLButtonElement>(
+                                          "button:enabled"
+                                      )
+                                : null;
+                            (target ?? searchRef.current)?.focus({
+                                preventScroll: top !== null && !!target,
+                            });
+                            if (top !== null && target)
+                                window.scrollTo({ top });
+                            listPosition.current = null;
                         }}
                     >
                         목록으로 돌아가기

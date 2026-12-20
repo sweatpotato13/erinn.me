@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import {
     formatTotemValue,
@@ -18,23 +18,15 @@ interface TotemCatalogProps {
     detail?: ReactNode;
 }
 
-function useCatalogDisclosure(filterKey: string) {
+function useCatalogDisclosure(filterKey: string, pageSize: number) {
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(8);
+
     const [open, setOpen] = useState(true);
-    const summary = useRef<HTMLElement>(null);
-    useEffect(() => {
-        const media = window.matchMedia("(min-width: 901px)");
-        const update = () => setPageSize(media.matches ? 20 : 8);
-        update();
-        media.addEventListener("change", update);
-        return () => media.removeEventListener("change", update);
-    }, []);
     useEffect(() => {
         setPage(0);
         setOpen(true);
     }, [filterKey, pageSize]);
-    return { page, setPage, pageSize, open, setOpen, summary };
+    return { page, setPage, pageSize, open, setOpen };
 }
 
 function TotemCatalogEffects({ item }: { item: Totem }) {
@@ -151,7 +143,7 @@ export function TotemCatalog({
     filterKey,
     detail,
 }: TotemCatalogProps) {
-    const state = useCatalogDisclosure(filterKey);
+    const state = useCatalogDisclosure(filterKey, detail ? 8 : 20);
     const pages = Math.max(1, Math.ceil(items.length / state.pageSize));
     const currentPage = Math.min(state.page, pages - 1);
     const onPage = items.slice(
@@ -164,7 +156,7 @@ export function TotemCatalog({
             open={state.open}
             onToggle={e => state.setOpen(e.currentTarget.open)}
         >
-            <summary ref={state.summary}>
+            <summary>
                 <strong>토템 찾기 {items.length}개</strong>
             </summary>
             <p className={s.muted}>

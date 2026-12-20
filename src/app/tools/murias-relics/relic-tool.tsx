@@ -59,7 +59,11 @@ export default function RelicTool() {
     const currentEffect =
         effects.find(effect => effect.id === effectId) ?? effects[0];
     const levels = useRef<HTMLElement>(null);
-    const pending = busy ? "가격 조회 중" : error ? "조회 실패" : "조회 전";
+    const pending = busy
+        ? "가격 조회 중"
+        : error || snapshot?.relicError
+          ? "조회 실패"
+          : "조회 전";
     const selectCell = (key: string) => {
         const effect = reference.effects.find(effect =>
             key.startsWith(`${effect.id}:`)
@@ -108,7 +112,7 @@ export default function RelicTool() {
                     byKey={byKey}
                     selected={selected}
                     onSelect={selectCell}
-                    fetched={!!snapshot?.fetchedAt}
+                    pending={snapshot?.fetchedAt ? null : pending}
                 />
             ) : (
                 <div className={ui.split}>
@@ -208,6 +212,7 @@ export default function RelicTool() {
                         cell={selectedCell}
                         effect={selectedEffect}
                         fetchedAt={snapshot?.fetchedAt ?? null}
+                        pending={pending}
                         detailRef={detail}
                     />
                 )}
@@ -245,7 +250,13 @@ function RelicToolbar({
     );
 }
 
-function IdeaSummary({ snapshot }: { snapshot: RelicSnapshot | null }) {
+function IdeaSummary({
+    snapshot,
+    pending,
+}: {
+    snapshot: RelicSnapshot | null;
+    pending: string;
+}) {
     return (
         <>
             <p>
@@ -256,7 +267,7 @@ function IdeaSummary({ snapshot }: { snapshot: RelicSnapshot | null }) {
                       ? "매물 없음"
                       : snapshot?.ideaError
                         ? "조회 실패, 다시 시도"
-                        : "조회 전"}
+                        : pending}
                 , 조회: {time(snapshot?.ideaFetchedAt ?? null)}
                 {snapshot?.ideaFetchedAt &&
                     !snapshot.ideaIsComplete &&
@@ -318,7 +329,12 @@ function StatusSummary({
                         {snapshot.excludedCount}건
                     </p>
                 )}
-                <IdeaSummary snapshot={snapshot} />
+                <IdeaSummary
+                    snapshot={snapshot}
+                    pending={
+                        busy ? "가격 조회 중" : error ? "조회 실패" : "조회 전"
+                    }
+                />
             </div>
         </>
     );
@@ -328,26 +344,26 @@ type MatrixProps = {
     byKey: Map<string, RelicCell>;
     selected: string | null;
     onSelect: (key: string) => void;
-    fetched: boolean;
+    pending: string | null;
 };
 
 function PriceCell({
     effect,
     cell,
     selected,
-    fetched,
+    pending,
     onSelect,
 }: {
     effect: RelicEffect;
     cell: RelicCell;
     selected: boolean;
-    fetched: boolean;
+    pending: string | null;
     onSelect: () => void;
 }) {
     return (
         <td>
             <button
-                className="block w-full min-h-18 p-1 text-left rounded-sm cursor-pointer hover:bg-base-200 aria-pressed:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                className="block w-full min-h-18 p-1 text-left rounded-sm cursor-pointer hover:bg-base-200 aria-pressed:bg-teal-50 aria-pressed:text-teal-800 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 aria-label={`${effect.template.split("{0}")[0].trim()} ${cell.level}레벨 상세`}
                 aria-pressed={selected}
                 onClick={onSelect}
@@ -358,13 +374,11 @@ function PriceCell({
                 </span>
                 <span className="block font-semibold">
                     {cell.minUnitPrice == null
-                        ? fetched
-                            ? "매물 없음"
-                            : "조회 전"
+                        ? (pending ?? "매물 없음")
                         : gold(cell.minUnitPrice)}
                 </span>
                 <span className="block text-xs">
-                    {fetched ? `${cell.listingCount}건` : "미조회"}
+                    {pending ? "—" : `${cell.listingCount}건`}
                 </span>
             </button>
         </td>
@@ -376,7 +390,7 @@ function EffectRow({
     byKey,
     selected,
     onSelect,
-    fetched,
+    pending,
 }: MatrixProps & { effect: RelicEffect }) {
     return (
         <tr>
@@ -405,7 +419,7 @@ function EffectRow({
                         effect={effect}
                         cell={byKey.get(key)!}
                         selected={selected === key}
-                        fetched={fetched}
+                        pending={pending}
                         onSelect={() => onSelect(key)}
                     />
                 );
@@ -464,11 +478,13 @@ function SelectedCellDetails({
     cell,
     effect,
     fetchedAt,
+    pending,
     detailRef,
 }: {
     cell: RelicCell;
     effect: RelicEffect;
     fetchedAt: string | null;
+    pending: string;
     detailRef: RefObject<HTMLElement | null>;
 }) {
     return (
@@ -486,9 +502,11 @@ function SelectedCellDetails({
                 , {cell.level}레벨
             </h2>
             <p>
-                조회: {time(fetchedAt)}, 일치하는 매물 {cell.listingCount}건
+                {fetchedAt
+                    ? `조회: ${time(fetchedAt)}, 일치하는 매물 ${cell.listingCount}건`
+                    : pending}
             </p>
-            {!cell.listingCount && (
+            {fetchedAt && !cell.listingCount && (
                 <p>
                     불러온 데이터에 이 효과와 레벨에 맞는 비교 가능한 매물이
                     없습니다.
@@ -532,7 +550,7 @@ function RelicMatrices({
     effects,
     ...props
 }: { effects: RelicEffect[] } & MatrixProps) {
-    const { byKey, selected, onSelect, fetched } = props;
+    const { byKey, selected, onSelect, pending } = props;
     return (
         <>
             {!effects.length ? (
@@ -550,7 +568,7 @@ function RelicMatrices({
                                 byKey={byKey}
                                 selected={selected}
                                 onSelect={onSelect}
-                                fetched={fetched}
+                                pending={pending}
                             />
                         )
                     )}

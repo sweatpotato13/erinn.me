@@ -729,7 +729,7 @@ export default function CraftingTool({
                                         >
                                             {market.loading
                                                 ? "가격 조회 중"
-                                                : "전체 항목 시세 조회"}
+                                                : "전체 항목 등록 가격 조회"}
                                         </button>
                                         {market.loading && (
                                             <button

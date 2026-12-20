@@ -810,7 +810,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                 >
                                     {market.loading
                                         ? "가격 조회 중"
-                                        : "부족한 재료 시세 조회"}
+                                        : "부족한 재료 등록 가격 조회"}
                                 </button>
                                 {market.loading && (
                                     <button
@@ -822,9 +822,9 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     </button>
                                 )}
                                 <p className="mt-2 text-xs text-base-content/65">
-                                    시세는 버튼을 누를 때만 조회합니다. 실제
-                                    구매액은 매물 수량과 묶음 가격에 따라 달라질
-                                    수 있습니다.
+                                    등록 가격은 버튼을 누를 때만 조회합니다.
+                                    실제 구매액은 매물 수량과 묶음 가격에 따라
+                                    달라질 수 있습니다.
                                 </p>
                             </div>
                         </div>

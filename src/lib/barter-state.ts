@@ -417,10 +417,10 @@ export function barterText(
         `전체 재료 가치: ${result.replacement.known} Gold${result.replacement.complete ? "" : ` (알려진 소계, 미확인 ${result.replacement.unknown}행)`}`,
         `추가 구매 예상액: ${result.purchase.known} Gold${result.purchase.complete ? "" : ` (알려진 소계, 미확인 ${result.purchase.unknown}행)`}`,
         ...result.errors,
-        "사용량과 재고는 직접 입력이며 준비 체크는 재고를 소모하지 않습니다. 시세는 관측한 등록 가격으로 체결을 보장하지 않습니다.",
+        "사용량과 재고는 직접 입력이며 준비 체크는 재고를 소모하지 않습니다. 조회한 등록 가격은 체결을 보장하지 않습니다.",
         ...Object.entries(plan.quotes).map(
             ([name, q]) =>
-                `${name} 시세: ${q.minPrice} Gold / 관측 ${q.fetchedAt ?? q.observedAt} / ${q.isComplete ? "전체 조회" : "부분 조회"} / 관측 수량 ${q.availableQuantity}`
+                `${name} 등록 가격: ${q.minPrice} Gold / 관측 ${q.fetchedAt ?? q.observedAt} / ${q.isComplete ? "전체 조회" : "부분 조회"} / 관측 수량 ${q.availableQuantity}`
         ),
     ].join("\n");
 }

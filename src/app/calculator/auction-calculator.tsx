@@ -319,7 +319,7 @@ function couponPriceReducer(
             return {
                 ...state,
                 refreshing: true,
-                feedback: "쿠폰 시세를 조회하고 있습니다.",
+                feedback: "쿠폰 등록 최저가를 조회하고 있습니다.",
             };
         case "success": {
             const failed = Object.values(action.coupons).some(
@@ -342,7 +342,7 @@ function couponPriceReducer(
                 refreshing: false,
                 feedback: failed
                     ? "쿠폰 가격 조회 실패 항목이 있습니다. 다시 시도해 주세요."
-                    : "쿠폰 시세를 갱신했습니다.",
+                    : "쿠폰 등록 최저가를 갱신했습니다.",
             };
         }
         case "restore":
@@ -414,10 +414,14 @@ async function refreshCouponPrices(
     const controller = new AbortController();
     abortRef.current = controller;
     const requestId = ++requestIdRef.current;
-    historyModeRef.current = historyMode;
     dispatch({ type: "start" });
     const coupons = await loadCouponPrices(controller.signal);
     if (controller.signal.aborted || requestId !== requestIdRef.current) return;
+    historyModeRef.current = Object.values(coupons).some(
+        coupon => coupon.source === "failed"
+    )
+        ? "replace"
+        : historyMode;
     dispatch({
         type: "success",
         coupons,
@@ -1131,7 +1135,7 @@ function CouponPriceControls({
                 >
                     {prices.refreshing
                         ? "가격 조회 중"
-                        : "현재 시세로 다시 계산"}
+                        : "현재 등록 최저가로 다시 계산"}
                 </button>
             </div>
             <CouponInputs

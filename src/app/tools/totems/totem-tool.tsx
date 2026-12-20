@@ -45,7 +45,7 @@ import {
 export default function TotemTool({ data }: { data: TotemReference }) {
     const state = useTotemConfig(data);
     const { config, setConfig } = state;
-    const returnPosition = useRef(0);
+    const returnPosition = useRef<number | null>(null);
     const returnTarget = useRef<HTMLElement | null>(null);
     const [mobile, setMobile] = useState(false);
     useEffect(() => {
@@ -192,11 +192,89 @@ export default function TotemTool({ data }: { data: TotemReference }) {
             ).length,
         [loaded]
     );
+    const targetSelect = (
+        <select
+            value={config.targetStat}
+            onChange={e => {
+                setConfig(c => ({
+                    ...c,
+                    targetStat: e.target.value,
+                }));
+                setMinimum("");
+                setSort("value");
+                setMarketPage(0);
+            }}
+        >
+            <option value="all">전체 효과</option>
+            {Object.entries(TOTEM_STATS).map(([key, stat]) => (
+                <option key={key} value={key}>
+                    {stat.label}
+                </option>
+            ))}
+        </select>
+    );
+    const renderListing = ({ candidate, roll }: (typeof loaded)[number]) => {
+        if (candidate.kind !== "listing") return null;
+        const selectedCandidate = config.candidates.some(
+            c => c.key === candidate.key
+        );
+        const keys = comparisonTotemKeys([
+            roll,
+            ...(baseline ? [baseline] : []),
+        ]);
+        return (
+            <article
+                className={s.entry}
+                data-selected={selectedCandidate}
+                key={candidate.key}
+                aria-label={`${candidate.item.item_display_name} 매물`}
+            >
+                <h3>{candidate.item.item_display_name}</h3>
+                {candidate.item.item_name !==
+                    candidate.item.item_display_name && (
+                    <p className={s.muted}>
+                        기준 이름: {candidate.item.item_name}
+                    </p>
+                )}
+                <TotemPrice candidate={candidate} budget={budget} />
+                <dl className={s.statList}>
+                    {keys.map(key => (
+                        <div key={key}>
+                            <dt>{totemStatLabel(key)}</dt>
+                            <dd>
+                                <TotemEvaluationCell
+                                    evaluation={evaluateTotem(
+                                        key,
+                                        roll,
+                                        baseline
+                                    )}
+                                />
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+                <TotemEvidence roll={roll} />
+                <label className={s.check}>
+                    <input
+                        type="checkbox"
+                        checked={selectedCandidate}
+                        onChange={() =>
+                            selectedCandidate
+                                ? state.remove(candidate.key)
+                                : state.add(candidate)
+                        }
+                    />
+                    {selectedCandidate ? "비교에서 제거" : "비교에 추가"}
+                </label>
+            </article>
+        );
+    };
     const detail = (
         <div>
             <section
                 className={s.panel}
                 id="totem-selected"
+                tabIndex={-1}
                 style={{ scrollMarginTop: 100 }}
                 aria-label="선택한 토템"
             >
@@ -390,25 +468,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                 <div className={s.toolbar}>
                     <label>
                         목표 스탯
-                        <select
-                            value={config.targetStat}
-                            onChange={e => {
-                                setConfig(c => ({
-                                    ...c,
-                                    targetStat: e.target.value,
-                                }));
-                                setMinimum("");
-                                setSort("value");
-                                setMarketPage(0);
-                            }}
-                        >
-                            <option value="all">전체 효과</option>
-                            {Object.entries(TOTEM_STATS).map(([key, stat]) => (
-                                <option key={key} value={key}>
-                                    {stat.label}
-                                </option>
-                            ))}
-                        </select>
+                        {targetSelect}
                     </label>
                     <label>
                         매물 정렬
@@ -502,114 +562,14 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                         ) : (
                             sorted
                                 .slice(currentPage * 8, (currentPage + 1) * 8)
-                                .map(({ candidate, roll }) => {
-                                    if (candidate.kind !== "listing")
-                                        return null;
-                                    const selectedCandidate =
-                                        config.candidates.some(
-                                            c => c.key === candidate.key
-                                        );
-                                    const keys = comparisonTotemKeys([
-                                        roll,
-                                        ...(baseline ? [baseline] : []),
-                                    ]);
-                                    return (
-                                        <article
-                                            className={s.entry}
-                                            data-selected={selectedCandidate}
-                                            key={candidate.key}
-                                            aria-label={`${candidate.item.item_display_name} 매물`}
-                                        >
-                                            <h3>
-                                                {
-                                                    candidate.item
-                                                        .item_display_name
-                                                }
-                                            </h3>
-                                            {candidate.item.item_name !==
-                                                candidate.item
-                                                    .item_display_name && (
-                                                <p className={s.muted}>
-                                                    기준 이름:{" "}
-                                                    {candidate.item.item_name}
-                                                </p>
-                                            )}
-                                            <TotemPrice
-                                                candidate={candidate}
-                                                budget={budget}
-                                            />
-                                            <dl className={s.statList}>
-                                                {keys.map(key => (
-                                                    <div key={key}>
-                                                        <dt>
-                                                            {totemStatLabel(
-                                                                key
-                                                            )}
-                                                        </dt>
-                                                        <dd>
-                                                            <TotemEvaluationCell
-                                                                evaluation={evaluateTotem(
-                                                                    key,
-                                                                    roll,
-                                                                    baseline
-                                                                )}
-                                                            />
-                                                        </dd>
-                                                    </div>
-                                                ))}
-                                            </dl>
-                                            <TotemEvidence roll={roll} />
-                                            <label className={s.check}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedCandidate}
-                                                    onChange={() =>
-                                                        selectedCandidate
-                                                            ? state.remove(
-                                                                  candidate.key
-                                                              )
-                                                            : state.add(
-                                                                  candidate
-                                                              )
-                                                    }
-                                                />
-                                                {selectedCandidate
-                                                    ? "비교에서 제거"
-                                                    : "비교에 추가"}
-                                            </label>
-                                        </article>
-                                    );
-                                })
+                                .map(renderListing)
                         )}
                         {!!unknown.length && (
                             <details>
                                 <summary>
                                     옵션 미확인 매물 {unknown.length}개
                                 </summary>
-                                {unknown.map(({ candidate, roll }) => (
-                                    <article
-                                        className={s.entry}
-                                        key={candidate.key}
-                                    >
-                                        <h3>
-                                            {candidate.kind === "listing"
-                                                ? candidate.item
-                                                      .item_display_name
-                                                : "미확인 매물"}
-                                        </h3>
-                                        <TotemPrice
-                                            candidate={candidate}
-                                            budget={budget}
-                                        />
-                                        <TotemEvidence roll={roll} />
-                                        <button
-                                            className="btn btn-outline"
-                                            onClick={() => state.add(candidate)}
-                                        >
-                                            비교에 추가
-                                        </button>
-                                    </article>
-                                ))}
+                                {unknown.map(renderListing)}
                             </details>
                         )}
                         {pages > 1 && (
@@ -662,25 +622,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                 </label>
                 <label>
                     찾을 효과
-                    <select
-                        value={config.targetStat}
-                        onChange={e => {
-                            setConfig(c => ({
-                                ...c,
-                                targetStat: e.target.value,
-                            }));
-                            setSort("value");
-                            setMinimum("");
-                            setMarketPage(0);
-                        }}
-                    >
-                        <option value="all">전체 효과</option>
-                        {Object.entries(TOTEM_STATS).map(([key, stat]) => (
-                            <option key={key} value={key}>
-                                {stat.label}
-                            </option>
-                        ))}
-                    </select>
+                    {targetSelect}
                 </label>
                 <label>
                     목표 스탯 최소값
@@ -785,7 +727,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                             returnPosition.current = window.scrollY;
                             returnTarget.current =
                                 document.querySelector<HTMLElement>(
-                                    '[aria-pressed="true"]'
+                                    'li > button[aria-pressed="true"]'
                                 );
                         }}
                     >
@@ -794,10 +736,16 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     <button
                         className="btn btn-outline"
                         onClick={() => {
-                            window.scrollTo({ top: returnPosition.current });
-                            returnTarget.current?.focus({
-                                preventScroll: true,
-                            });
+                            const top = returnPosition.current;
+                            const target = returnTarget.current?.isConnected
+                                ? returnTarget.current
+                                : document.querySelector<HTMLElement>(
+                                      'li > button[aria-pressed="true"], #totem-selected'
+                                  );
+                            target?.focus({ preventScroll: top !== null });
+                            if (top !== null) window.scrollTo({ top });
+                            returnPosition.current = null;
+                            returnTarget.current = null;
                         }}
                     >
                         목록으로 돌아가기

@@ -112,6 +112,7 @@ test("home, canonical and desktop/mobile menu link to simulator with one active 
         })
         .click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
         `https://erinn.me${path}`

@@ -583,6 +583,11 @@ export function PriceEditor({
                     ? `${(numericPrice * node.required).toLocaleString("ko-KR")} Gold`
                     : "단가, 수량 확인 필요"}
             </p>
+            {error && (
+                <p role="status" className={s.error}>
+                    {error} {quote && "이전 가격 유지"}
+                </p>
+            )}
             <details>
                 <summary>가격 출처와 사용처</summary>
                 <p>
@@ -630,11 +635,6 @@ export function PriceEditor({
                         </Link>
                     )}
                 </div>
-                {error && (
-                    <p role="status" className={s.error}>
-                        {error}
-                    </p>
-                )}
                 {quote && (
                     <p>
                         조회 시각: {quote.fetchedAt ?? quote.observedAt},{" "}
@@ -727,13 +727,8 @@ export function ShoppingRow({
                     {issue}
                 </p>
             ))}
-            {error && (
-                <p role="status" className={s.error}>
-                    {error}
-                    {quote && " 이전 가격 유지"}
-                </p>
-            )}
             <PriceEditor
+                error={error}
                 node={node}
                 plan={plan}
                 update={update}

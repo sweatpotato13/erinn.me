@@ -50,7 +50,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
         ...(baseline ? [baseline] : []),
     ]);
     const keys =
-        config.targetStat !== "all" && allKeys.includes(config.targetStat)
+        config.targetStat !== "all"
             ? [
                   config.targetStat,
                   ...allKeys.filter(k => k !== config.targetStat),

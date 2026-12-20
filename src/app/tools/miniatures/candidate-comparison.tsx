@@ -158,7 +158,11 @@ function CandidatePrice(
             {stat !== "all" && (
                 <p>{efficiencyText(stat, price, change.delta[stat])}</p>
             )}
-            <MarketQuote quote={prices.quote(item)} />
+            {item.searchable ? (
+                <MarketQuote quote={prices.quote(item)} />
+            ) : (
+                <p>직접 입력 필요</p>
+            )}
         </>
     );
 }
@@ -184,12 +188,13 @@ function CandidateEffects({
 }
 function CandidateCard({
     item,
+    change,
     ...props
-}: ComparisonProps & { item: Miniature }): ReactElement {
-    const { data, installations, candidates } = props;
-    const change = miniatureDelta(data.miniatures, installations.installed, [
-        item.id,
-    ]);
+}: ComparisonProps & {
+    item: Miniature;
+    change: MiniatureDelta;
+}): ReactElement {
+    const { installations, candidates } = props;
     return (
         <article className={styles.entry} aria-label={`${item.name} 가격 비교`}>
             <div className={styles.row}>
@@ -220,6 +225,14 @@ function CandidateCard({
 }
 export function CandidateComparison(props: ComparisonProps): ReactElement {
     const { candidates, prices } = props;
+    const rows = candidates.selected.map(item => ({
+        item,
+        change: miniatureDelta(
+            props.data.miniatures,
+            props.installations.installed,
+            [item.id]
+        ),
+    }));
     return (
         <section className={styles.panel} aria-label="구매 후보 비교">
             <h2>구매 후보 비교 {candidates.selected.length} / 4</h2>
@@ -250,30 +263,44 @@ export function CandidateComparison(props: ComparisonProps): ReactElement {
                             .map(key => (
                                 <tr key={key}>
                                     <th>{effectLabel(key)}</th>
-                                    {candidates.selected.map(item => (
-                                        <td key={item.id}>
-                                            {item.effects[key] === undefined
-                                                ? "해당 효과 없음"
-                                                : effectValue(
-                                                      key,
-                                                      miniatureDelta(
-                                                          props.data.miniatures,
-                                                          props.installations
-                                                              .installed,
-                                                          [item.id]
-                                                      ).delta[key],
-                                                      true
-                                                  )}
-                                        </td>
-                                    ))}
+                                    {rows.map(({ item, change }) => {
+                                        const delta = change.delta[key] ?? 0;
+                                        const missing =
+                                            item.effects[key] === undefined;
+                                        return (
+                                            <td
+                                                key={item.id}
+                                                className={
+                                                    missing || !delta
+                                                        ? "text-slate-600"
+                                                        : delta > 0
+                                                          ? "text-teal-700"
+                                                          : "text-red-700"
+                                                }
+                                            >
+                                                {missing
+                                                    ? "해당 효과 없음"
+                                                    : effectValue(
+                                                          key,
+                                                          delta,
+                                                          true
+                                                      )}
+                                            </td>
+                                        );
+                                    })}
                                 </tr>
                             ))}
                     </tbody>
                 </table>
             </div>
             <div className={styles.comparison}>
-                {candidates.selected.map(item => (
-                    <CandidateCard key={item.id} item={item} {...props} />
+                {rows.map(({ item, change }) => (
+                    <CandidateCard
+                        key={item.id}
+                        change={change}
+                        item={item}
+                        {...props}
+                    />
                 ))}
             </div>
             <div className={styles.controls}>

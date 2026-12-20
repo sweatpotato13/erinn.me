@@ -255,3 +255,21 @@ test("comparison table follows filters and retains candidates", async ({
     await page.getByLabel("미니어처 검색", { exact: true }).fill("없는 이름");
     await expect(page.getByRole("table")).toContainText(item(485).name);
 });
+
+test("mobile return reveals the last candidate even without using the jump shortcut", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockMarket(page);
+    await page.goto(path);
+    await choose(page, 485);
+    await page
+        .locator("#miniature-comparison")
+        .evaluate(element => element.scrollIntoView());
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect(row(page, 485).locator("button:focus")).toBeInViewport();
+    const top = await page.evaluate(() => scrollY);
+    await page.getByRole("button", { name: /후보 비교 보기/ }).click();
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
+});

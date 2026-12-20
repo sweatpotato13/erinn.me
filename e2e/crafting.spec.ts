@@ -131,7 +131,7 @@ test("crafting selection, visible material costs and finished auction minima", a
     );
 
     await page
-        .getByRole("button", { name: "전체 항목 시세 조회", exact: true })
+        .getByRole("button", { name: "전체 항목 등록 가격 조회", exact: true })
         .click();
     await expect.poll(() => marketRequests).toBe(3);
     await expect(

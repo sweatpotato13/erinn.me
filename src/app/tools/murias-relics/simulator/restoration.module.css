@@ -305,6 +305,8 @@
         font-size: 21px;
     }
 }
+.profit[data-profit="even"],
+.historyProfit[data-profit="even"],
 .profit[data-profit="unknown"],
 .historyProfit[data-profit="unknown"] {
     color: var(--color-slate-600);

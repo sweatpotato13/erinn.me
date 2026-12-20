@@ -143,7 +143,11 @@ test("empty and initial failure remain unavailable, and route is discoverable", 
         expect(screen.queryByRole("status")).not.toBeInTheDocument()
     );
     expect(screen.getByRole("alert")).toHaveTextContent("유물 실패");
-    expect(screen.getAllByText("조회 전")).toHaveLength(300);
+    expect(screen.getAllByText("조회 실패")).toHaveLength(300);
+    fireEvent.click(screen.getAllByRole("button", { name: /1레벨 상세/ })[0]);
+    const detail = screen.getByRole("region", { name: "선택한 유물 매물" });
+    expect(detail).toHaveTextContent("조회 실패");
+    expect(detail).not.toHaveTextContent("비교 가능한 매물이 없습니다");
     expect(FEATURE_LINKS).toEqual(
         expect.arrayContaining([
             expect.objectContaining({

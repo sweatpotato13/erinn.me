@@ -65,7 +65,9 @@ test.beforeEach(async ({ page }) => {
     requestCount = 0;
     await mockCouponPrices(page);
     await page.goto("/calculator");
-    await expect(page.getByText("쿠폰 시세를 갱신했습니다.")).toBeVisible();
+    await expect(
+        page.getByText("쿠폰 등록 최저가를 갱신했습니다.")
+    ).toBeVisible();
     expect(requestCount).toBe(1);
 });
 
@@ -90,7 +92,9 @@ test("calculates, freezes, restores, and refreshes a shared result", async ({
         .toBe("240000");
     const firstSnapshotUrl = page.url();
 
-    await page.getByRole("button", { name: "현재 시세로 다시 계산" }).click();
+    await page
+        .getByRole("button", { name: "현재 등록 최저가로 다시 계산" })
+        .click();
     await expect.poll(() => requestCount).toBe(2);
     await expect
         .poll(() => new URL(page.url()).searchParams.get("c10"))
@@ -111,9 +115,13 @@ test("restores the earlier snapshot on Back while writes are still queued", asyn
     const firstSnapshotUrl = page.url();
 
     // Queue a pushed refresh write and an edit write without awaiting the URL.
-    await page.getByRole("button", { name: "현재 시세로 다시 계산" }).click();
+    await page
+        .getByRole("button", { name: "현재 등록 최저가로 다시 계산" })
+        .click();
     await expect.poll(() => requestCount).toBe(2);
-    await page.getByLabel("10% 할인 쿠폰 (Gold)").fill("123456");
+    const coupon = page.getByLabel("10% 할인 쿠폰 (Gold)");
+    await expect(coupon).toHaveValue("500000");
+    await coupon.fill("123456");
 
     await page.goBack();
     await expect(page).toHaveURL(firstSnapshotUrl);
@@ -149,12 +157,81 @@ test("restores owned coupons and keeps the comparison prominent", async ({
 
 test("refreshes from the keyboard without losing focus", async ({ page }) => {
     const refresh = page.getByRole("button", {
-        name: "현재 시세로 다시 계산",
+        name: "현재 등록 최저가로 다시 계산",
     });
     await refresh.focus();
     await expect(refresh).toBeFocused();
     await page.keyboard.press("Enter");
     await expect.poll(() => requestCount).toBe(2);
-    await expect(page.getByText("쿠폰 시세를 갱신했습니다.")).toBeVisible();
+    await expect(
+        page.getByText("쿠폰 등록 최저가를 갱신했습니다.")
+    ).toBeVisible();
     await expect(refresh).toBeFocused();
+});
+
+test("keeps field positions stable while reporting independent errors", async ({
+    page,
+}) => {
+    const amount = page.getByLabel("판매 금액 (Gold)");
+    const members = page.getByLabel("분배 인원");
+    const coupon = page.getByLabel("10% 할인 쿠폰 (Gold)");
+    const top = () =>
+        amount.evaluate(
+            input => input.getBoundingClientRect().top + window.scrollY
+        );
+    const original = await top();
+    await expect(amount).toHaveAttribute("aria-invalid", "false");
+    await amount.fill("0");
+    await members.fill("0");
+    await coupon.fill("-1");
+    await expect(amount).toHaveAccessibleDescription(/정수 판매가/);
+    await expect(coupon).toHaveAccessibleDescription(/직접 입력.*정수 가격/);
+    expect(await top()).toBe(original);
+    await amount.fill("1000000");
+    await members.fill("3");
+    await expect(coupon).toHaveAttribute("aria-invalid", "true");
+    await coupon.fill("240000");
+    await expect(coupon).toHaveAttribute("aria-invalid", "false");
+    await expect(page.getByText("316,666 Gold").first()).toBeVisible();
+});
+
+test("a cancelled or rejected refresh does not push a history entry", async ({
+    page,
+}) => {
+    await fillCalculation(page);
+    const length = await page.evaluate(() => history.length);
+    const coupon = page.getByLabel("10% 할인 쿠폰 (Gold)");
+    const refresh = page.getByRole("button", {
+        name: "현재 등록 최저가로 다시 계산",
+    });
+    await page.route(
+        "**/api/auction/coupon-price-summary",
+        route => route.abort(),
+        { times: 1 }
+    );
+    await refresh.click();
+    await expect(page.getByText(/이전 가격 유지/)).toBeVisible();
+    await coupon.fill("100");
+    await expect
+        .poll(() => new URL(page.url()).searchParams.get("c10"))
+        .toBe("100");
+    expect(await page.evaluate(() => history.length)).toBe(length);
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    await page.route("**/api/auction/coupon-price-summary", async route => {
+        await pending;
+        await route.abort();
+    });
+    await refresh.click();
+    await expect(
+        page.getByRole("button", { name: "가격 조회 중" })
+    ).toBeDisabled();
+    await coupon.fill("200");
+    release();
+    await expect
+        .poll(() => new URL(page.url()).searchParams.get("c10"))
+        .toBe("200");
+    expect(await page.evaluate(() => history.length)).toBe(length);
 });

@@ -1,7 +1,11 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 
 import { useCraftingPlan } from "@/app/tools/crafting/crafting-hooks";
-import { PriceEditor, Quantity } from "@/app/tools/crafting/crafting-ui";
+import {
+    PriceEditor,
+    Quantity,
+    ShoppingRow,
+} from "@/app/tools/crafting/crafting-ui";
 import {
     calculateCrafting,
     type CraftingReferenceData,
@@ -148,3 +152,26 @@ test.each([
         ).toHaveProperty("disabled", incrementDisabled);
     }
 );
+
+test("a failed first lookup reaches the material price source", () => {
+    const plan = {
+        ...emptyCraftingPlan(data),
+        targets: [{ itemId: 1, count: "1" }],
+    };
+    const node = calculateCrafting(plan, data).nodes[0];
+    render(
+        <ShoppingRow
+            node={node}
+            plan={plan}
+            update={jest.fn()}
+            reference={data}
+            error="조회 실패. 다시 시도해 주세요."
+            lookupDisabled={false}
+            onLookup={jest.fn()}
+        />
+    );
+    expect(screen.getByText("조회 실패. 다시 시도해 주세요.")).toBeVisible();
+    expect(screen.getByText(/가격 기준/)).toHaveTextContent(
+        "가격 기준: 조회 실패"
+    );
+});

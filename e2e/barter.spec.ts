@@ -60,7 +60,10 @@ test("preparation quantities, explicit market lookup, export and shared import",
         .check();
     expect(requests).toHaveLength(0);
     await page
-        .getByRole("button", { name: "부족한 재료 시세 조회", exact: true })
+        .getByRole("button", {
+            name: "부족한 재료 등록 가격 조회",
+            exact: true,
+        })
         .click();
     await expect(shrimp).toContainText("일부 매물 기준");
     await expect(shrimp).toContainText("관측 수량 부족");

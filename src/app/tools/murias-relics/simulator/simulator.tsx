@@ -313,9 +313,11 @@ function OpeningRow({ row }: { row: RelicOpening }) {
                         data-profit={
                             amounts.profit === null
                                 ? "unknown"
-                                : amounts.profit >= 0
-                                  ? "gain"
-                                  : "loss"
+                                : amounts.profit === 0
+                                  ? "even"
+                                  : amounts.profit > 0
+                                    ? "gain"
+                                    : "loss"
                         }
                     >
                         {amounts.profit === null
@@ -349,9 +351,11 @@ function SessionTotals({
                 data-profit={
                     total.profit === null
                         ? "unknown"
-                        : total.profit >= 0
-                          ? "gain"
-                          : "loss"
+                        : total.profit === 0
+                          ? "even"
+                          : total.profit > 0
+                            ? "gain"
+                            : "loss"
                 }
             >
                 {total.profit === null
@@ -481,16 +485,28 @@ function MarketStatus({
     return (
         <>
             {busy && <p role="status">가격 조회 중입니다…</p>}
-            {[marketError, snapshot?.relicError, snapshot?.ideaError]
-                .filter(Boolean)
-                .map((message, i) => (
-                    <p role="alert" key={i}>
-                        {snapshot?.fetchedAt || snapshot?.ideaFetchedAt
-                            ? "이전 가격 유지"
-                            : "조회 실패"}
-                        , 다시 시도: {message}
-                    </p>
-                ))}
+            {[
+                {
+                    label: "유물",
+                    error: marketError || snapshot?.relicError,
+                    timestamp: snapshot?.fetchedAt,
+                },
+                {
+                    label: "이데아",
+                    error: marketError || snapshot?.ideaError,
+                    timestamp: snapshot?.ideaFetchedAt,
+                },
+            ].map(
+                ({ label, error, timestamp }) =>
+                    error && (
+                        <p role="alert" key={label}>
+                            {label} {timestamp ? "이전 가격 유지" : "조회 실패"}
+                            , 다시 시도
+                            {!marketError && <span>{error}</span>}
+                        </p>
+                    )
+            )}
+            {marketError && <p>{marketError}</p>}
             {ideaValue === null && (
                 <p>유효한 이데아 단가를 입력해야 복원할 수 있습니다.</p>
             )}

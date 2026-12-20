@@ -185,7 +185,7 @@ test("late market results preserve manual zero/empty overrides and expose partia
     render(<BarterTool data={data} />);
     input("우드 테이블 준비할 횟수", "3");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     expect(prices).toHaveBeenCalledTimes(2);
     input("새우 조련 미끼 단가 (Gold)", "0");
@@ -242,7 +242,7 @@ test("market requests deduplicate names, run at most three at once, and stop aft
     render(<BarterTool data={synthetic} />);
     input("테스트 교역품 준비할 횟수", "1");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     expect(prices).toHaveBeenCalledTimes(3);
     await act(async () => {
@@ -364,7 +364,7 @@ test("failed/empty price lookup keeps the previous observation and manual values
     input("우드 테이블 준비할 횟수", "1");
     input("실리엔 단가 (Gold)", "300");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     await waitFor(() =>
         expect(screen.getByText(/조회 실패/)).toBeInTheDocument()

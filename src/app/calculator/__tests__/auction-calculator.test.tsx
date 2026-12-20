@@ -219,7 +219,7 @@ describe("auction calculator page", () => {
         );
         const url = window.location.href;
         const button = screen.getByRole("button", {
-            name: "현재 시세로 다시 계산",
+            name: "현재 등록 최저가로 다시 계산",
         });
         await user.click(button);
         expect(button).toHaveAttribute("aria-disabled", "true");
@@ -231,7 +231,7 @@ describe("auction calculator page", () => {
         expect(screen.getByLabelText("10% 할인 쿠폰 (Gold)")).toHaveValue(1234);
         mockedFetch.mockResolvedValueOnce(couponSummaries());
         await user.click(button);
-        await screen.findByText("쿠폰 시세를 갱신했습니다.");
+        await screen.findByText("쿠폰 등록 최저가를 갱신했습니다.");
         expect(screen.getByLabelText("10% 할인 쿠폰 (Gold)")).toHaveValue(
             10000000
         );
