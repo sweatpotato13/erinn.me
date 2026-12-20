@@ -45,6 +45,13 @@ test("matrix scroll, keyboard detail, local search and failed refresh", async ({
         );
     });
     await page.goto(path);
+    await expect(
+        page.getByRole("region", { name: "선택한 스킬 가격표" })
+    ).toBeVisible();
+    await expect(
+        page.getByRole("region", { name: "선택한 유물 매물" })
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "전체 가격표" }).click();
     await expect(page.getByText(/마지막 페이지까지 조회/)).toBeVisible();
     await expect(page.getByRole("columnheader")).toHaveCount(110);
     await expect(page.getByRole("rowheader")).toHaveCount(30);

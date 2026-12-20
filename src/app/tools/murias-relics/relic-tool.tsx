@@ -14,6 +14,7 @@ import {
     type RelicSnapshot,
 } from "@/lib/murias-relics";
 
+import ui from "./relic-tool.module.css";
 import { useRelicSnapshot } from "./simulator/use-relic-snapshot";
 
 const emptyCells = emptyRelicCells();
@@ -62,6 +63,8 @@ function RelicCatalog({
     search: string;
 }) {
     const [selected, setSelected] = useState<string | null>(null);
+    const [view, setView] = useState("skill");
+    const [effectId, setEffectId] = useState(reference.effects[0].id);
     const detail = useRef<HTMLElement>(null);
     const cells = snapshot?.cells ?? emptyCells;
     const byKey = new Map(
@@ -80,26 +83,126 @@ function RelicCatalog({
     };
     return (
         <>
-            <RelicMatrices
-                effects={effects}
-                byKey={byKey}
-                selected={selected}
-                onSelect={selectCell}
-                fetched={!!snapshot?.fetchedAt}
-            />
-            <p className="text-sm">
-                표를 좌우로 스크롤할 수 있습니다. — 표시는 불러온 매물에서
-                가격을 찾지 못했음을 뜻합니다. 셀을 선택하면 매물 근거를 확인할
-                수 있습니다.
-            </p>
-            {selectedCell && selectedEffect && (
-                <SelectedCellDetails
-                    cell={selectedCell}
-                    effect={selectedEffect}
-                    fetchedAt={snapshot?.fetchedAt ?? null}
-                    detailRef={detail}
+            <div className="flex gap-2" aria-label="가격 보기">
+                <button
+                    className="btn"
+                    aria-pressed={view === "skill"}
+                    onClick={() => setView("skill")}
+                >
+                    스킬별 보기
+                </button>
+                <button
+                    className="btn"
+                    aria-pressed={view === "all"}
+                    onClick={() => setView("all")}
+                >
+                    전체 가격표
+                </button>
+            </div>
+            {view === "all" ? (
+                <RelicMatrices
+                    effects={effects}
+                    byKey={byKey}
+                    selected={selected}
+                    onSelect={selectCell}
+                    fetched={!!snapshot?.fetchedAt}
                 />
+            ) : (
+                <div className={ui.split}>
+                    <section className={ui.skills} aria-label="스킬 목록">
+                        <h2>아르카나 효과 ({effects.length}종)</h2>
+                        {effects.map(effect => (
+                            <button
+                                className={ui.skill}
+                                key={effect.id}
+                                aria-pressed={effectId === effect.id}
+                                onClick={() => {
+                                    setEffectId(effect.id);
+                                    setSelected(null);
+                                }}
+                            >
+                                <Image
+                                    src={`/images/murias/${effect.skillId}.png`}
+                                    alt=""
+                                    width={36}
+                                    height={36}
+                                    unoptimized
+                                />
+                                <span>
+                                    {effect.arcana}{" "}
+                                    {effect.template.split("{0}")[0]}
+                                </span>
+                            </button>
+                        ))}
+                    </section>
+                    <section
+                        aria-label="선택한 스킬 가격표"
+                        className={ui.levels}
+                    >
+                        {(() => {
+                            const effect =
+                                effects.find(
+                                    effect => effect.id === effectId
+                                ) ?? effects[0];
+                            if (!effect) return <p>검색 결과가 없습니다.</p>;
+                            return (
+                                <>
+                                    <h2>{effect.template.split("{0}")[0]}</h2>
+                                    <div className={ui.head}>
+                                        <span>레벨</span>
+                                        <span>효과 수치</span>
+                                        <span>등록 최저가</span>
+                                        <span>매물 수</span>
+                                    </div>
+                                    {effect.values.map((value, index) => {
+                                        const key = `${effect.id}:${index + 1}`;
+                                        const cell = byKey.get(key)!;
+                                        return (
+                                            <button
+                                                key={key}
+                                                className={ui.level}
+                                                aria-label={`${effect.template.split("{0}")[0].trim()} ${index + 1}레벨 상세`}
+                                                aria-pressed={selected === key}
+                                                onClick={() => selectCell(key)}
+                                            >
+                                                <span>{index + 1}레벨</span>
+                                                <span>
+                                                    {value}
+                                                    {effect.unit}
+                                                </span>
+                                                <strong>
+                                                    {cell.minUnitPrice == null
+                                                        ? snapshot?.fetchedAt
+                                                            ? "매물 없음"
+                                                            : "조회 전"
+                                                        : gold(
+                                                              cell.minUnitPrice
+                                                          )}
+                                                </strong>
+                                                <span>
+                                                    {snapshot?.fetchedAt
+                                                        ? `${cell.listingCount}건`
+                                                        : "조회 전"}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </>
+                            );
+                        })()}
+                    </section>
+                </div>
             )}
+            {selectedCell &&
+                selectedEffect &&
+                effects.some(effect => effect.id === selectedEffect.id) && (
+                    <SelectedCellDetails
+                        cell={selectedCell}
+                        effect={selectedEffect}
+                        fetchedAt={snapshot?.fetchedAt ?? null}
+                        detailRef={detail}
+                    />
+                )}
             <RejectedListings rejected={snapshot?.rejected ?? []} />
         </>
     );
@@ -238,7 +341,11 @@ function PriceCell({
                     {effect.unit}
                 </span>
                 <span className="block font-semibold">
-                    {cell.minUnitPrice == null ? "—" : gold(cell.minUnitPrice)}
+                    {cell.minUnitPrice == null
+                        ? fetched
+                            ? "매물 없음"
+                            : "조회 전"
+                        : gold(cell.minUnitPrice)}
                 </span>
                 <span className="block text-xs">
                     {fetched ? `${cell.listingCount}건` : "미조회"}

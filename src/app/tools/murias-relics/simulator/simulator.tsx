@@ -29,7 +29,7 @@ const time = (value: string | null) =>
         ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })
         : "조회 기록 없음";
 const source = (price: SimulationPrice) =>
-    `${price.source === "manual" ? "수동 입력" : price.source === "market" ? "조회 매물" : "시세 없음"}, ${time(price.at)}`;
+    `${price.source === "manual" ? "직접 입력" : price.source === "market" ? "조회 매물" : "시세 없음"}, ${time(price.at)}`;
 const signed = (value: number) =>
     `${value >= 0 ? "+" : ""}${gold(value)} (${value > 0 ? "이득" : value < 0 ? "손해" : "본전"})`;
 
@@ -66,10 +66,6 @@ export default function Simulator() {
         <div className="space-y-4">
             <div className={ui.workspace}>
                 <div className={ui.main}>
-                    <SessionTotals
-                        total={session.total}
-                        onReset={session.reset}
-                    />
                     <div className={ui.controls}>
                         <RestorationWindow
                             latest={session.latest}
@@ -77,6 +73,10 @@ export default function Simulator() {
                             restore={session.restore}
                         />
                         <PriceSettings {...market} {...session} />
+                        <SessionTotals
+                            total={session.total}
+                            onReset={session.reset}
+                        />
                     </div>
                 </div>
                 <RestorationHistory openings={session.openings} />
@@ -400,7 +400,7 @@ function PriceSettings({
                 onChange={setIdeaDraft}
             />
             <p className="text-xs">
-                {ideaDraft === null ? "조회 매물 기준" : "수동 입력"}, 0~
+                {ideaDraft === null ? "조회 매물 기준" : "직접 입력"}, 0~
                 {gold(MAX_GOLD)} 정수
             </p>
             <PriceActions busy={busy} load={load} setIdeaDraft={setIdeaDraft} />

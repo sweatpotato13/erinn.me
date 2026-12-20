@@ -57,7 +57,14 @@ beforeEach(() => {
 
 test("shows ten columns, 30 effects, prices, details and filters without refetch", async () => {
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     expect(screen.getByRole("status")).toHaveTextContent("조회하는 중");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+    expect(
+        screen.queryByRole("region", { name: "선택한 유물 매물" })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("1,234,567 Gold");
     expect(screen.getAllByRole("columnheader")).toHaveLength(110);
     expect(screen.getAllByRole("rowheader")).toHaveLength(30);
@@ -90,6 +97,7 @@ test("shows ten columns, 30 effects, prices, details and filters without refetch
 
 test("refresh failure preserves independent prices, timestamps and coverage", async () => {
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("1,234,567 Gold");
     const failed = {
         ...snapshot(),
@@ -130,11 +138,12 @@ test("empty and initial failure remain unavailable, and route is discoverable", 
         }),
     });
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await waitFor(() =>
         expect(screen.queryByRole("status")).not.toBeInTheDocument()
     );
     expect(screen.getByRole("alert")).toHaveTextContent("유물 실패");
-    expect(screen.getAllByText("—")).toHaveLength(300);
+    expect(screen.getAllByText("조회 전")).toHaveLength(300);
     expect(FEATURE_LINKS).toEqual(
         expect.arrayContaining([
             expect.objectContaining({
@@ -160,6 +169,7 @@ test("a server fallback replaces an initial empty failure and retains its origin
         }),
     });
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("초기 조회 실패");
     fetchMock.mockResolvedValueOnce({
         ok: true,
