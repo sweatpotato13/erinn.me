@@ -10,7 +10,7 @@ const publicPages = [
         description:
             "오검의 현재 효과와 레벨을 설정하고 원하는 효과를 잠근 채 재설정해 보세요. 골드, 오검 파편과 재료의 누적 소모량을 확인할 수 있습니다.",
         canonical: "https://erinn.me/simulators/ogham",
-        heading: "마비노기 오검 효과 재설정 시뮬레이터",
+        heading: "오검 효과 재설정 시뮬레이터",
         summary:
             "간직할 효과는 잠그고, 나머지 효과를 다시 뽑아 보세요. 현재 효과 직접 설정은 무료입니다.",
     },
@@ -76,7 +76,7 @@ const publicPages = [
         description:
             "마비노기 서버·채널·NPC를 선택해 NPC 상점의 판매 아이템과 가격 정보를 조회하세요.",
         canonical: "https://erinn.me/npc-shop",
-        heading: "NPC 상점 조회",
+        heading: "NPC 상점",
         summary:
             "서버·채널·NPC를 선택해 상점 탭별 판매 아이템과 가격 정보를 확인하세요.",
     },
