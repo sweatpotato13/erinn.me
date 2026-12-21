@@ -1,14 +1,16 @@
+import { Gem } from "lucide-react";
 import type { Metadata } from "next";
 
 import s from "@/components/tools/preparation.module.css";
+import theme from "@/components/tools/tool-theme.module.css";
 import reference from "@/data/totem-reference.json";
 import { TOTEM_PATH } from "@/lib/totems-state";
 
 import TotemTool from "./totem-tool";
 
-const TITLE = "마비노기 토템 옵션 비교·매물 평가";
+const TITLE = "마비노기 토템 옵션 비교 및 매물 평가";
 const DESCRIPTION =
-    "토템의 가능한 옵션 범위를 찾아보고, 경매 매물의 실제 옵션·개당 가격을 비교하세요. 일반·엑스트라·펫 구분과 미확인 정보도 함께 확인할 수 있습니다.";
+    "토템의 가능한 옵션 범위를 찾아보고, 경매 매물의 실제 옵션과 개당 가격을 비교하세요. 일반, 엑스트라, 펫 구분과 미확인 정보도 함께 확인할 수 있습니다.";
 const PREVIEW = `${TOTEM_PATH}/preview`;
 export const metadata: Metadata = {
     title: TITLE,
@@ -38,18 +40,19 @@ export const metadata: Metadata = {
 
 export default function TotemPage() {
     return (
-        <div className={s.page}>
+        <div className={`${theme.page} ${theme.workspace}`}>
             <h1 className="text-2xl font-bold break-keep sm:text-3xl">
+                <Gem aria-hidden="true" />
                 {TITLE}
             </h1>
             <p className="my-4">
-                토템을 찾고, 가능한 옵션 범위와 매물의 실제 옵션·등록 가격을
+                토템을 찾고, 가능한 옵션 범위와 매물의 실제 옵션과 등록 가격을
                 비교하세요.
             </p>
             <TotemTool data={reference} />
             <section className={s.guide} aria-labelledby="totem-guide">
                 <h2 id="totem-guide" className="text-lg font-bold">
-                    비교·데이터 안내
+                    비교 및 데이터 안내
                 </h2>
                 <p>
                     범위 내 위치는 (실제값 − 최솟값) / (최댓값 − 최솟값)으로
@@ -79,7 +82,7 @@ export default function TotemPage() {
                     {reference.totems.length}개 중{" "}
                     {reference.totems.filter(r => !r.bonuses.length).length}개는
                     옵션 범위 정보가 없습니다. 장식 토템과 범위가 없는 효과도
-                    탐색할 수 있지만 확률·희귀도·재설정 비용을 추정하지
+                    탐색할 수 있지만 확률, 희귀도, 재설정 비용을 추정하지
                     않습니다.
                 </p>
                 {!!reference.coverage.length && (

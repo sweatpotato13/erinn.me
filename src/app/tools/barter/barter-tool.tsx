@@ -218,7 +218,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                 <section className={s.warning} aria-label="주간 전환">
                     <p>
                         이전 주 계획입니다. 이번 주로 전환하면 이미 교환한
-                        횟수만 0으로 바뀝니다. 준비할 횟수·보유 재료·가격은
+                        횟수만 0으로 바뀝니다. 준비할 횟수, 보유 재료, 가격은
                         유지됩니다.
                     </p>
                     <button
@@ -291,7 +291,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                             {ready
                                 ? `${date(plan.weekKey).slice(0, 10)} 시작 주`
                                 : "이번 주 준비"}{" "}
-                            · 매주 목요일 07:00 초기화
+                            (매주 목요일 07:00 초기화)
                         </span>
                     </p>
                     <div className={s.actions}>
@@ -376,7 +376,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                         교역소별 물품
                                     </h2>
                                     <p className="text-xs text-base-content/65">
-                                        이리아 1~5티어 · 스카하 고정 교역품
+                                        이리아 1~5티어 및 스카하 고정 교역품
                                     </p>
                                 </div>
                                 <button
@@ -415,9 +415,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     .map(card)}
                             </div>
                             <details className={s.detail}>
-                                <summary>
-                                    이미 교환했다면 · 교환 횟수 조정
-                                </summary>
+                                <summary>이미 교환한 횟수 조정</summary>
                                 <p className="text-xs text-base-content/65">
                                     주간 한도는 정해져 있습니다. 이번 주에 이미
                                     교환한 물품만 횟수를 입력하세요. 처음
@@ -461,7 +459,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     !!barterSelectionIssues(plan, data).length
                                 }
                             >
-                                <summary>시즌·저장 자료 관리</summary>
+                                <summary>시즌 및 저장 자료 관리</summary>
                                 <p className="text-xs text-base-content/65">
                                     시즌이 바뀌었거나 직접 입력한 자료가 있을
                                     때만 확인하세요. 같은 교역소의 시즌 출처는
@@ -517,8 +515,8 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                                         {r.good.source ===
                                                         "manual"
                                                             ? "직접 입력"
-                                                            : "수집 자료"}{" "}
-                                                        · {r.good.name} ·{" "}
+                                                            : "수집 자료"}
+                                                        , {r.good.name},{" "}
                                                         {date(
                                                             r.good.period!
                                                                 .startAt
@@ -797,7 +795,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     {formatGold(result.replacement.known)} Gold
                                     {result.replacement.complete
                                         ? ""
-                                        : ` · 미확인 ${result.replacement.unknown}종`}
+                                        : `, 미확인 ${result.replacement.unknown}종`}
                                 </p>
                                 <button
                                     type="button"
@@ -811,8 +809,8 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     onClick={() => void market.load()}
                                 >
                                     {market.loading
-                                        ? "시세 조회 중…"
-                                        : "부족한 재료 시세 조회"}
+                                        ? "가격 조회 중"
+                                        : "부족한 재료 등록 가격 조회"}
                                 </button>
                                 {market.loading && (
                                     <button
@@ -824,9 +822,9 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                                     </button>
                                 )}
                                 <p className="mt-2 text-xs text-base-content/65">
-                                    시세는 버튼을 누를 때만 조회합니다. 실제
-                                    구매액은 매물 수량·묶음 가격에 따라 달라질
-                                    수 있습니다.
+                                    등록 가격은 버튼을 누를 때만 조회합니다.
+                                    실제 구매액은 매물 수량과 묶음 가격에 따라
+                                    달라질 수 있습니다.
                                 </p>
                             </div>
                         </div>
@@ -860,7 +858,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                             </label>
                         )}
                         <details className={s.guide}>
-                            <summary>교환을 마쳤나요? · 교환 기록</summary>
+                            <summary>교환 기록</summary>
                             <p>
                                 준비 완료 체크는 재고를 바꾸지 않습니다. 실제로
                                 교환한 뒤 기록하면 준비할 횟수를 이미 교환한
@@ -965,7 +963,7 @@ export default function BarterTool({ data }: { data: BarterReference }) {
                         className="mr-2 inline"
                         aria-hidden="true"
                     />
-                    준비 목록 · {result.materials.length}종
+                    준비 목록 {result.materials.length}종
                 </span>
                 <span>
                     확인하기{" "}

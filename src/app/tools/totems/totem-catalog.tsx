@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import {
     formatTotemValue,
@@ -15,31 +15,18 @@ interface TotemCatalogProps {
     selectedId: number | null;
     onSelect: (item: Totem) => void;
     filterKey: string;
+    detail?: ReactNode;
 }
 
-function useCatalogDisclosure(filterKey: string) {
+function useCatalogDisclosure(filterKey: string, pageSize: number) {
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(8);
+
     const [open, setOpen] = useState(true);
-    const summary = useRef<HTMLElement>(null);
-    useEffect(() => {
-        const media = window.matchMedia("(min-width: 1024px)");
-        const update = () => setPageSize(media.matches ? 20 : 8);
-        update();
-        media.addEventListener("change", update);
-        return () => media.removeEventListener("change", update);
-    }, []);
     useEffect(() => {
         setPage(0);
         setOpen(true);
     }, [filterKey, pageSize]);
-    function collapse() {
-        if (pageSize === 8) {
-            setOpen(false);
-            summary.current?.focus({ preventScroll: true });
-        }
-    }
-    return { page, setPage, pageSize, open, setOpen, summary, collapse };
+    return { page, setPage, pageSize, open, setOpen };
 }
 
 function TotemCatalogEffects({ item }: { item: Totem }) {
@@ -62,11 +49,13 @@ function TotemCatalogEntry({
     item,
     selected,
     duplicate,
+    detail,
     onSelect,
 }: {
     item: Totem;
     selected: boolean;
     duplicate: boolean;
+    detail?: ReactNode;
     onSelect: (item: Totem) => void;
 }) {
     return (
@@ -87,6 +76,7 @@ function TotemCatalogEntry({
                 )}
                 <TotemCatalogEffects item={item} />
             </button>
+            {selected && detail}
         </li>
     );
 }
@@ -110,6 +100,7 @@ function TotemCatalogPagination({
                 {page + 1} / {pages}
             </span>
             <button
+                className="btn btn-outline"
                 disabled={page + 1 === pages}
                 onClick={() => onChange(page + 1)}
             >
@@ -125,11 +116,13 @@ function TotemCatalogList({
     onSelect,
     page,
     pageSize,
+    detail,
 }: Omit<TotemCatalogProps, "filterKey"> & { page: number; pageSize: number }) {
     return (
         <ul className={s.catalogList}>
             {items.slice(page * pageSize, (page + 1) * pageSize).map(item => (
                 <TotemCatalogEntry
+                    detail={detail}
                     key={item.id}
                     item={item}
                     selected={selectedId === item.id}
@@ -148,33 +141,41 @@ export function TotemCatalog({
     selectedId,
     onSelect,
     filterKey,
+    detail,
 }: TotemCatalogProps) {
-    const state = useCatalogDisclosure(filterKey);
+    const state = useCatalogDisclosure(filterKey, detail ? 8 : 20);
     const pages = Math.max(1, Math.ceil(items.length / state.pageSize));
     const currentPage = Math.min(state.page, pages - 1);
-    function select(item: Totem) {
-        onSelect(item);
-        state.collapse();
-    }
+    const onPage = items.slice(
+        currentPage * state.pageSize,
+        (currentPage + 1) * state.pageSize
+    );
     return (
         <details
             className={s.panel}
             open={state.open}
             onToggle={e => state.setOpen(e.currentTarget.open)}
         >
-            <summary ref={state.summary}>
-                <strong>토템 찾기 · {items.length}개</strong>
+            <summary>
+                <strong>토템 찾기 {items.length}개</strong>
             </summary>
             <p className={s.muted}>
                 원본 목록입니다. 항목을 선택한 뒤 매물을 조회하세요.
             </p>
             {!items.length && (
-                <p>조건에 맞는 토템이 없습니다. 검색·필터를 바꿔 주세요.</p>
+                <p>
+                    조건에 맞는 토템이 없습니다. 검색 조건이나 필터를 바꿔
+                    주세요.
+                </p>
             )}
+            {selectedId && !onPage.some(item => item.id === selectedId)
+                ? detail
+                : null}
             <TotemCatalogList
+                detail={detail}
                 items={items}
                 selectedId={selectedId}
-                onSelect={select}
+                onSelect={onSelect}
                 page={currentPage}
                 pageSize={state.pageSize}
             />

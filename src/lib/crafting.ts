@@ -181,7 +181,7 @@ export function calculateCraftingCosts(
                 total,
                 node.complete ? node.missing : null,
                 unitPrice,
-                `${node.item.name} 구매 수량·단가 확인 필요`
+                `${node.item.name} 구매 수량과 단가 확인 필요`
             );
     }
     for (const target of input.targets) {
@@ -301,7 +301,9 @@ function selectedMaterials(
                     !group.itemIds.includes(entry.itemId) ||
                     seen.has(entry.itemId)
                 )
-                    throw new Error(`${label} 배분 수량·재료를 확인해 주세요.`);
+                    throw new Error(
+                        `${label} 배분 수량과 재료를 확인해 주세요.`
+                    );
                 seen.add(entry.itemId);
                 return { itemId: entry.itemId, count };
             });
@@ -479,7 +481,9 @@ export function calculateCrafting(
             );
         try {
             if (!node.complete)
-                throw new Error("확인되지 않은 수요·제작 조건이 있습니다.");
+                throw new Error(
+                    "확인되지 않은 수요 또는 제작 조건이 있습니다."
+                );
             const missing = node.required;
             node.missing = missing;
             node.batches = node.produced = node.surplus = 0;

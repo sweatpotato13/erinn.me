@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     effectLabel,
     effectValue,
@@ -55,7 +56,11 @@ function InstalledCard({
         <div className={styles.entry}>
             <Icon item={item} />
             <h3>{item.name}</h3>
-            <p>{typeName(item)}</p>
+            <p>
+                <span className={theme.badge} data-extra={item.extra}>
+                    {typeName(item)}
+                </span>
+            </p>
             <ItemEffects item={item} />
             <InstallationToggle item={item} installations={installations} />
         </div>
@@ -120,7 +125,7 @@ export function InstallationPanel({
             aria-label="설치 기준"
         >
             <div className={styles.controls}>
-                <h2>내 설치 현황 · {installed.length}개</h2>
+                <h2>내 설치 현황 {installed.length}개</h2>
                 <button onClick={focusSearch}>미니어처 추가</button>
                 <button
                     disabled={!ready || !installed.length}
@@ -130,7 +135,10 @@ export function InstallationPanel({
                 </button>
             </div>
             <InstallationTotals totals={totals} />
-            <InstalledList data={data} installations={installations} />
+            <details>
+                <summary>설치 목록 보기 ({installed.length}개)</summary>
+                <InstalledList data={data} installations={installations} />
+            </details>
             {installed.length === 0 && (
                 <p>
                     설치된 미니어처가 없습니다. 미니어처 찾기에서 설치 중을

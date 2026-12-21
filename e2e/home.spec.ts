@@ -22,7 +22,7 @@ const publicPages = [
         canonical: "https://erinn.me/tools/crafting",
         heading: "마비노기 제작 원가 계산기",
         summary:
-            "만들 물품을 고르면, 필요한 재료와 구매·제작 비용을 비교할 수 있어요.",
+            "만들 물품을 고르면, 필요한 재료와 구매 및 제작 비용을 비교할 수 있어요.",
     },
     {
         path: "/tools/cash-packages",

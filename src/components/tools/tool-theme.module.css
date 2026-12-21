@@ -1,0 +1,170 @@
+.page {
+    --color-primary: var(--color-teal-700);
+    --color-primary-content: white;
+    --color-base-100: white;
+    --color-base-200: var(--color-slate-100);
+    --color-base-300: var(--color-slate-200);
+    --color-base-content: var(--color-slate-800);
+    color: var(--color-slate-800);
+    background: white;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.workspace {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 24px 32px 96px;
+    min-width: 0;
+}
+.page h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+}
+.page h1 svg {
+    flex: none;
+    color: var(--color-teal-700);
+    width: 1em;
+    height: 1em;
+}
+.page h1 + p,
+.page > p {
+    font-size: 14px;
+    color: var(--color-slate-600);
+}
+.page :global(.btn),
+.page :global(.input),
+.page select {
+    border-radius: 12px;
+    box-shadow: none;
+}
+.page :global(.input),
+.page select,
+.page :global(.btn-outline) {
+    border-color: var(--color-slate-300);
+}
+.page :global(.input),
+.page select,
+.page :global(.btn-primary) {
+    min-height: 40px;
+}
+.page
+    :global(.btn):not(
+        :global(.btn-primary),
+        :global(.btn-ghost),
+        :global(.btn-error),
+        :disabled
+    ) {
+    color: var(--color-slate-800);
+    background: white;
+    border-color: var(--color-slate-300);
+}
+.page :global(.btn):not(:global(.btn-primary), :global(.btn-error)):hover {
+    background: var(--color-teal-50);
+    color: var(--color-teal-800);
+}
+.page :global(.btn-primary):not(:disabled),
+.jump {
+    background: var(--color-teal-700);
+    color: white;
+    border-color: var(--color-teal-700);
+}
+.page :global(.btn-primary):hover,
+.jump:hover {
+    background: var(--color-teal-800);
+}
+.page :focus-visible {
+    outline: 2px solid var(--color-teal-700);
+    outline-offset: 2px;
+    scroll-margin-block: 84px calc(var(--app-bottom-nav, 0px) + 84px);
+}
+.page input[aria-invalid="true"] {
+    border-color: var(--color-red-600);
+}
+.badge {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--color-slate-100);
+    color: var(--color-slate-700);
+}
+.badge[data-extra="true"] {
+    background: var(--color-purple-100);
+    color: var(--color-purple-800);
+}
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.table :is(th, td) {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-slate-200);
+    text-align: right;
+}
+.table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    background: white;
+    border-right: 1px solid var(--color-slate-200);
+}
+.table thead tr > th {
+    background: var(--color-slate-100);
+}
+.jump {
+    display: none;
+}
+@media (max-width: 900px) {
+    .page h1 {
+        font-size: 20px;
+    }
+    .workspace {
+        padding: 20px 16px calc(var(--app-bottom-nav, 0px) + 96px);
+    }
+    .page .jump {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        position: fixed;
+        z-index: 30;
+        inset-inline: 16px;
+        bottom: calc(var(--app-bottom-nav, 0px) + 16px);
+        border-radius: 12px;
+        min-height: 44px;
+    }
+}
+
+.page :global(.btn)[aria-pressed="true"] {
+    background: var(--color-teal-50);
+    border-color: var(--color-teal-700);
+    color: var(--color-teal-800);
+}
+.table tr > :not(:first-child) {
+    min-width: 150px;
+}
+.table tr > :first-child {
+    min-width: 95px;
+    max-width: 140px;
+    overflow-wrap: anywhere;
+}
+.page .jump > button {
+    flex: 1;
+    color: white;
+    background: var(--color-teal-700);
+    border-color: var(--color-teal-700);
+    border-radius: 12px;
+    min-height: 44px;
+    font-size: 13px;
+}
+.page .jump > button:hover {
+    background: var(--color-teal-800);
+}

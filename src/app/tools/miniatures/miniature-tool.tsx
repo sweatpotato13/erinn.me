@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactElement, useRef } from "react";
+import { type ReactElement, useEffect, useRef } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import { miniatureDelta, type MiniatureReference } from "@/lib/miniatures";
 
 import { BasketSummary, CandidateComparison } from "./candidate-comparison";
@@ -43,6 +44,8 @@ export default function MiniatureTool({
 }: {
     data: MiniatureReference;
 }): ReactElement {
+    const lastItem = useRef<HTMLElement | null>(null);
+    const listPosition = useRef<number | null>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const focusSearch = () => searchRef.current?.focus();
     const notices = useMiniatureNotices();
@@ -52,6 +55,9 @@ export default function MiniatureTool({
         notices.setNotice,
         focusSearch
     );
+    useEffect(() => {
+        if (candidates.selected.length === 0) listPosition.current = null;
+    }, [candidates.selected.length]);
     const prices = useMiniaturePrices(
         data.version,
         candidates.selected,
@@ -64,7 +70,20 @@ export default function MiniatureTool({
     );
     const props = { data, installations, candidates, prices };
     return (
-        <div className={styles.window}>
+        <div
+            className={styles.window}
+            onClickCapture={event => {
+                if (
+                    event.target instanceof HTMLElement &&
+                    event.target.closest("article[data-selected]")
+                )
+                    lastItem.current = event.target;
+            }}
+            onFocusCapture={event => {
+                if (event.target.closest("article[data-selected]"))
+                    lastItem.current = event.target;
+            }}
+        >
             <NoticeToast notices={notices} />
             <InstallationPanel
                 data={data}
@@ -72,17 +91,53 @@ export default function MiniatureTool({
                 totals={change.before}
                 focusSearch={focusSearch}
             />
-            <div className={styles.columns}>
-                <div className={styles.left}>
-                    <CandidateComparison {...props} />
-                    <BasketSummary
-                        change={change}
-                        candidates={candidates}
-                        prices={prices}
-                    />
+            <MiniatureCatalog {...props} searchRef={searchRef}>
+                {candidates.selected.length > 0 && (
+                    <div id="miniature-comparison" tabIndex={-1}>
+                        <CandidateComparison {...props} />
+                        <BasketSummary
+                            change={change}
+                            candidates={candidates}
+                            prices={prices}
+                        />
+                    </div>
+                )}
+            </MiniatureCatalog>
+            {candidates.selected.length > 0 && (
+                <div className={theme.jump}>
+                    <button
+                        onClick={() => {
+                            listPosition.current ??= window.scrollY;
+                            document
+                                .getElementById("miniature-comparison")
+                                ?.focus();
+                        }}
+                    >
+                        후보 비교 보기 ({candidates.selected.length}/4)
+                    </button>
+                    <button
+                        onClick={() => {
+                            const origin = lastItem.current;
+                            const top = listPosition.current;
+                            const target = origin?.isConnected
+                                ? origin
+                                      .closest("article")
+                                      ?.querySelector<HTMLInputElement>(
+                                          'input[type="checkbox"]:enabled'
+                                      )
+                                : null;
+                            (target ?? searchRef.current)?.focus({
+                                preventScroll: top !== null && !!target,
+                            });
+                            if (top !== null && target)
+                                window.scrollTo({ top });
+                            listPosition.current = null;
+                        }}
+                    >
+                        목록으로 돌아가기
+                    </button>
                 </div>
-                <MiniatureCatalog {...props} searchRef={searchRef} />
-            </div>
+            )}
         </div>
     );
 }

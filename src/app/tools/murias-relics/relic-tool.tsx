@@ -14,6 +14,7 @@ import {
     type RelicSnapshot,
 } from "@/lib/murias-relics";
 
+import ui from "./relic-tool.module.css";
 import { useRelicSnapshot } from "./simulator/use-relic-snapshot";
 
 const emptyCells = emptyRelicCells();
@@ -26,8 +27,8 @@ function ListingDetails({ item }: { item: RelicListing }) {
     return (
         <details className="rounded border border-base-300 p-2">
             <summary className="cursor-pointer">
-                {item.item_display_name} · 개당{" "}
-                {gold(item.auction_price_per_unit)} · {item.item_count}개
+                {item.item_display_name}, 개당{" "}
+                {gold(item.auction_price_per_unit)}, {item.item_count}개
             </summary>
             <p>매물 만료: {time(item.date_auction_expire)}</p>
             <pre className="overflow-auto text-xs whitespace-pre-wrap break-all">
@@ -40,28 +41,9 @@ function ListingDetails({ item }: { item: RelicListing }) {
 export default function RelicTool() {
     const { snapshot, busy, marketError: error, load } = useRelicSnapshot();
     const [search, setSearch] = useState("");
-    return (
-        <div className="space-y-4">
-            <RelicToolbar
-                search={search}
-                onSearch={setSearch}
-                busy={busy}
-                onRefresh={() => void load(true)}
-            />
-            <StatusSummary snapshot={snapshot} busy={busy} error={error} />
-            <RelicCatalog snapshot={snapshot} search={search} />
-        </div>
-    );
-}
-
-function RelicCatalog({
-    snapshot,
-    search,
-}: {
-    snapshot: RelicSnapshot | null;
-    search: string;
-}) {
     const [selected, setSelected] = useState<string | null>(null);
+    const [view, setView] = useState("skill");
+    const [effectId, setEffectId] = useState(reference.effects[0].id);
     const detail = useRef<HTMLElement>(null);
     const cells = snapshot?.cells ?? emptyCells;
     const byKey = new Map(
@@ -74,34 +56,168 @@ function RelicCatalog({
     const effects = reference.effects.filter(effect =>
         `${effect.arcana} ${effect.template}`.includes(search.trim())
     );
+    const currentEffect =
+        effects.find(effect => effect.id === effectId) ?? effects[0];
+    const levels = useRef<HTMLElement>(null);
+    const pending = busy
+        ? "가격 조회 중"
+        : error || snapshot?.relicError
+          ? "조회 실패"
+          : "조회 전";
     const selectCell = (key: string) => {
+        const effect = reference.effects.find(effect =>
+            key.startsWith(`${effect.id}:`)
+        );
+        if (effect) setEffectId(effect.id);
         setSelected(key);
         requestAnimationFrame(() => detail.current?.focus());
     };
     return (
-        <>
-            <RelicMatrices
-                effects={effects}
-                byKey={byKey}
-                selected={selected}
-                onSelect={selectCell}
-                fetched={!!snapshot?.fetchedAt}
+        <div className="space-y-4">
+            <RelicToolbar
+                search={search}
+                onSearch={value => {
+                    setSearch(value);
+                    if (
+                        selectedEffect &&
+                        !`${selectedEffect.arcana} ${selectedEffect.template}`.includes(
+                            value.trim()
+                        )
+                    )
+                        setSelected(null);
+                }}
+                busy={busy}
+                onRefresh={() => void load(true)}
             />
-            <p className="text-sm">
-                표를 좌우로 스크롤할 수 있습니다. — 표시는 불러온 매물에서
-                가격을 찾지 못했음을 뜻합니다. 셀을 선택하면 매물 근거를 확인할
-                수 있습니다.
-            </p>
-            {selectedCell && selectedEffect && (
-                <SelectedCellDetails
-                    cell={selectedCell}
-                    effect={selectedEffect}
-                    fetchedAt={snapshot?.fetchedAt ?? null}
-                    detailRef={detail}
+            <StatusSummary snapshot={snapshot} busy={busy} error={error} />
+            <div className="flex gap-2" aria-label="가격 보기">
+                <button
+                    className="btn"
+                    aria-pressed={view === "skill"}
+                    onClick={() => setView("skill")}
+                >
+                    스킬별 보기
+                </button>
+                <button
+                    className="btn"
+                    aria-pressed={view === "all"}
+                    onClick={() => setView("all")}
+                >
+                    전체 가격표
+                </button>
+            </div>
+            {view === "all" ? (
+                <RelicMatrices
+                    effects={effects}
+                    byKey={byKey}
+                    selected={selected}
+                    onSelect={selectCell}
+                    pending={snapshot?.fetchedAt ? null : pending}
                 />
+            ) : (
+                <div className={ui.split}>
+                    <section className={ui.skills} aria-label="스킬 목록">
+                        <h2>아르카나 효과 ({effects.length}종)</h2>
+                        {effects.map(effect => (
+                            <button
+                                className={ui.skill}
+                                key={effect.id}
+                                aria-pressed={currentEffect?.id === effect.id}
+                                onClick={() => {
+                                    setEffectId(effect.id);
+                                    setSelected(null);
+                                    if (
+                                        window.matchMedia?.(
+                                            "(max-width: 900px)"
+                                        ).matches
+                                    )
+                                        levels.current?.focus();
+                                }}
+                            >
+                                <Image
+                                    src={`/images/murias/${effect.skillId}.png`}
+                                    alt=""
+                                    width={36}
+                                    height={36}
+                                    unoptimized
+                                />
+                                <span>
+                                    {effect.arcana}{" "}
+                                    {effect.template.split("{0}")[0]}
+                                </span>
+                            </button>
+                        ))}
+                    </section>
+                    <section
+                        ref={levels}
+                        tabIndex={-1}
+                        aria-label="선택한 스킬 가격표"
+                        className={ui.levels}
+                    >
+                        {(() => {
+                            const effect = currentEffect;
+                            if (!effect) return <p>검색 결과가 없습니다.</p>;
+                            return (
+                                <>
+                                    <h2>{effect.template.split("{0}")[0]}</h2>
+                                    <div className={ui.head}>
+                                        <span>레벨</span>
+                                        <span>효과 수치</span>
+                                        <span>등록 최저가</span>
+                                        <span>매물 수</span>
+                                    </div>
+                                    {effect.values.map((value, index) => {
+                                        const key = `${effect.id}:${index + 1}`;
+                                        const cell = byKey.get(key)!;
+                                        return (
+                                            <button
+                                                key={key}
+                                                className={ui.level}
+                                                aria-label={`${effect.template.split("{0}")[0].trim()} ${index + 1}레벨 상세`}
+                                                aria-pressed={selected === key}
+                                                onClick={() => selectCell(key)}
+                                            >
+                                                <span>{index + 1}레벨</span>
+                                                <span>
+                                                    {value}
+                                                    {effect.unit}
+                                                </span>
+                                                <strong>
+                                                    {cell.minUnitPrice == null
+                                                        ? snapshot?.fetchedAt
+                                                            ? "매물 없음"
+                                                            : pending
+                                                        : gold(
+                                                              cell.minUnitPrice
+                                                          )}
+                                                </strong>
+                                                <span>
+                                                    {snapshot?.fetchedAt
+                                                        ? `${cell.listingCount}건`
+                                                        : pending}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </>
+                            );
+                        })()}
+                    </section>
+                </div>
             )}
+            {selectedCell &&
+                selectedEffect &&
+                effects.some(effect => effect.id === selectedEffect.id) && (
+                    <SelectedCellDetails
+                        cell={selectedCell}
+                        effect={selectedEffect}
+                        fetchedAt={snapshot?.fetchedAt ?? null}
+                        pending={pending}
+                        detailRef={detail}
+                    />
+                )}
             <RejectedListings rejected={snapshot?.rejected ?? []} />
-        </>
+        </div>
     );
 }
 
@@ -119,7 +235,7 @@ function RelicToolbar({
     return (
         <div className={prep.toolbar}>
             <label className="flex flex-col gap-1">
-                효과·아르카나 검색
+                효과 또는 아르카나 검색
                 <input
                     type="search"
                     className={prep.input}
@@ -134,18 +250,28 @@ function RelicToolbar({
     );
 }
 
-function IdeaSummary({ snapshot }: { snapshot: RelicSnapshot | null }) {
+function IdeaSummary({
+    snapshot,
+    pending,
+}: {
+    snapshot: RelicSnapshot | null;
+    pending: string;
+}) {
     return (
         <>
             <p>
                 이데아:{" "}
                 {snapshot?.ideaPrice != null
                     ? gold(snapshot.ideaPrice)
-                    : "가격 정보 없음"}{" "}
-                · 조회: {time(snapshot?.ideaFetchedAt ?? null)}
+                    : snapshot?.ideaFetchedAt
+                      ? "매물 없음"
+                      : snapshot?.ideaError
+                        ? "조회 실패, 다시 시도"
+                        : pending}
+                , 조회: {time(snapshot?.ideaFetchedAt ?? null)}
                 {snapshot?.ideaFetchedAt &&
                     !snapshot.ideaIsComplete &&
-                    " · 일부 매물 기준"}
+                    ", 일부 매물 기준"}
             </p>
             {snapshot?.ideaError && (
                 <p role="alert">
@@ -171,21 +297,25 @@ function StatusSummary({
         <>
             {busy && (
                 <p role="status">
-                    전체 유물 매물을 조회하는 중입니다. 매물이 많으면 시간이
-                    걸릴 수 있습니다…
+                    가격 조회 중: 전체 유물 매물을 조회하는 중입니다. 매물이
+                    많으면 시간이 걸릴 수 있습니다…
                 </p>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && (
+                <p role="alert">
+                    {snapshot?.fetchedAt ? "이전 가격 유지" : "조회 실패"}, 다시
+                    시도: {error}
+                </p>
+            )}
             {snapshot?.relicError && (
                 <p role="alert">
                     {snapshot.relicError}{" "}
-                    {snapshot.fetchedAt && "이전 유물 조회 결과를 표시합니다."}
+                    {snapshot.fetchedAt &&
+                        "이전 유물 조회 결과를 표시합니다. 이전 가격 유지, 다시 시도"}
                 </p>
             )}
             <div className={`${prep.notice} space-y-1`}>
-                <p className="font-bold">
-                    조회된 매물 중 최저가 · 개당 등록 가격
-                </p>
+                <p className="font-bold">등록 최저가, 개당 등록 가격</p>
                 <p>
                     유물 조회: {time(snapshot?.fetchedAt ?? null)} (한국 시간)
                 </p>
@@ -193,13 +323,18 @@ function StatusSummary({
                     <p>
                         {snapshot.isComplete
                             ? "마지막 페이지까지 조회"
-                            : "일부 매물만 조회 — 전체 시장 최저가가 아닙니다"}{" "}
-                        · {snapshot.pages}페이지 · 수신 {snapshot.receivedCount}
-                        건 · 미분류 {snapshot.unclassifiedCount}건 · 비교 제외{" "}
+                            : "일부 매물만 조회 — 전체 시장 최저가가 아닙니다"}
+                        , {snapshot.pages}페이지, 수신 {snapshot.receivedCount}
+                        건, 미분류 {snapshot.unclassifiedCount}건, 비교 제외{" "}
                         {snapshot.excludedCount}건
                     </p>
                 )}
-                <IdeaSummary snapshot={snapshot} />
+                <IdeaSummary
+                    snapshot={snapshot}
+                    pending={
+                        busy ? "가격 조회 중" : error ? "조회 실패" : "조회 전"
+                    }
+                />
             </div>
         </>
     );
@@ -209,26 +344,26 @@ type MatrixProps = {
     byKey: Map<string, RelicCell>;
     selected: string | null;
     onSelect: (key: string) => void;
-    fetched: boolean;
+    pending: string | null;
 };
 
 function PriceCell({
     effect,
     cell,
     selected,
-    fetched,
+    pending,
     onSelect,
 }: {
     effect: RelicEffect;
     cell: RelicCell;
     selected: boolean;
-    fetched: boolean;
+    pending: string | null;
     onSelect: () => void;
 }) {
     return (
         <td>
             <button
-                className="block w-full min-h-18 p-1 text-left rounded-sm cursor-pointer hover:bg-base-200 aria-pressed:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                className="block w-full min-h-18 p-1 text-left rounded-sm cursor-pointer hover:bg-base-200 aria-pressed:bg-teal-50 aria-pressed:text-teal-800 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
                 aria-label={`${effect.template.split("{0}")[0].trim()} ${cell.level}레벨 상세`}
                 aria-pressed={selected}
                 onClick={onSelect}
@@ -238,10 +373,12 @@ function PriceCell({
                     {effect.unit}
                 </span>
                 <span className="block font-semibold">
-                    {cell.minUnitPrice == null ? "—" : gold(cell.minUnitPrice)}
+                    {cell.minUnitPrice == null
+                        ? (pending ?? "매물 없음")
+                        : gold(cell.minUnitPrice)}
                 </span>
                 <span className="block text-xs">
-                    {fetched ? `${cell.listingCount}건` : "미조회"}
+                    {pending ? "—" : `${cell.listingCount}건`}
                 </span>
             </button>
         </td>
@@ -253,7 +390,7 @@ function EffectRow({
     byKey,
     selected,
     onSelect,
-    fetched,
+    pending,
 }: MatrixProps & { effect: RelicEffect }) {
     return (
         <tr>
@@ -282,7 +419,7 @@ function EffectRow({
                         effect={effect}
                         cell={byKey.get(key)!}
                         selected={selected === key}
-                        fetched={fetched}
+                        pending={pending}
                         onSelect={() => onSelect(key)}
                     />
                 );
@@ -341,11 +478,13 @@ function SelectedCellDetails({
     cell,
     effect,
     fetchedAt,
+    pending,
     detailRef,
 }: {
     cell: RelicCell;
     effect: RelicEffect;
     fetchedAt: string | null;
+    pending: string;
     detailRef: RefObject<HTMLElement | null>;
 }) {
     return (
@@ -359,15 +498,18 @@ function SelectedCellDetails({
                 {effect.template.replace(
                     "{0}",
                     String(effect.values[cell.level - 1])
-                )}{" "}
-                · {cell.level}레벨
+                )}
+                , {cell.level}레벨
             </h2>
             <p>
-                조회: {time(fetchedAt)} · 일치하는 매물 {cell.listingCount}건
+                {fetchedAt
+                    ? `조회: ${time(fetchedAt)}, 일치하는 매물 ${cell.listingCount}건`
+                    : pending}
             </p>
-            {!cell.listingCount && (
+            {fetchedAt && !cell.listingCount && (
                 <p>
-                    불러온 데이터에 이 효과·레벨의 비교 가능한 매물이 없습니다.
+                    불러온 데이터에 이 효과와 레벨에 맞는 비교 가능한 매물이
+                    없습니다.
                 </p>
             )}
             {cell.listings.map((item, index) => (
@@ -377,7 +519,7 @@ function SelectedCellDetails({
                 className="link"
                 href={`/auction?q=${encodeURIComponent(reference.item.name)}`}
             >
-                경매장 전체 유물 검색 (이 셀의 효과·레벨 필터 아님)
+                경매장 전체 유물 검색 (이 셀의 효과와 레벨 필터 미적용)
             </Link>
         </section>
     );
@@ -392,7 +534,7 @@ function RejectedListings({
     return (
         <details className="rounded-lg border border-base-300 p-3">
             <summary className="cursor-pointer">
-                미분류·비교 제외 매물 확인 ({rejected.length}건)
+                미분류, 비교 제외 매물 확인 ({rejected.length}건)
             </summary>
             {rejected.map((row, index) => (
                 <Fragment key={index}>
@@ -408,7 +550,7 @@ function RelicMatrices({
     effects,
     ...props
 }: { effects: RelicEffect[] } & MatrixProps) {
-    const { byKey, selected, onSelect, fetched } = props;
+    const { byKey, selected, onSelect, pending } = props;
     return (
         <>
             {!effects.length ? (
@@ -426,7 +568,7 @@ function RelicMatrices({
                                 byKey={byKey}
                                 selected={selected}
                                 onSelect={onSelect}
-                                fetched={fetched}
+                                pending={pending}
                             />
                         )
                     )}

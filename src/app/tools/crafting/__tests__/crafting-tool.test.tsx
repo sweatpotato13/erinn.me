@@ -1,7 +1,11 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 
 import { useCraftingPlan } from "@/app/tools/crafting/crafting-hooks";
-import { PriceEditor, Quantity } from "@/app/tools/crafting/crafting-ui";
+import {
+    PriceEditor,
+    Quantity,
+    ShoppingRow,
+} from "@/app/tools/crafting/crafting-ui";
 import {
     calculateCrafting,
     type CraftingReferenceData,
@@ -146,5 +150,59 @@ test.each([
         expect(
             screen.getByRole("button", { name: "만들 수량 늘리기" })
         ).toHaveProperty("disabled", incrementDisabled);
+    }
+);
+
+test("a failed first lookup reaches the material price source", () => {
+    const plan = {
+        ...emptyCraftingPlan(data),
+        targets: [{ itemId: 1, count: "1" }],
+    };
+    const node = calculateCrafting(plan, data).nodes[0];
+    render(
+        <ShoppingRow
+            node={node}
+            plan={plan}
+            update={jest.fn()}
+            reference={data}
+            error="조회 실패. 다시 시도해 주세요."
+            lookupDisabled={false}
+            onLookup={jest.fn()}
+        />
+    );
+    expect(screen.getByText("조회 실패. 다시 시도해 주세요.")).toBeVisible();
+    expect(screen.getByText(/가격 기준/)).toHaveTextContent(
+        "가격 기준: 조회 실패"
+    );
+});
+
+test.each([
+    [0, "매물 없음"],
+    [2, "가격 확인 불가"],
+] as const)(
+    "reports the price source for %i observed items",
+    (availableQuantity, status) => {
+        const plan = {
+            ...emptyCraftingPlan(data),
+            targets: [{ itemId: 1, count: "1" }],
+            quotes: {
+                재료: {
+                    minPrice: 1.5,
+                    averagePrice: 2,
+                    availableQuantity,
+                    isComplete: true,
+                    observedAt: "2026-09-10T00:00:00Z",
+                },
+            },
+        };
+        render(
+            <PriceEditor
+                reference={data}
+                node={calculateCrafting(plan, data).nodes[0]}
+                plan={plan}
+                update={jest.fn()}
+            />
+        );
+        expect(screen.getByText(/가격 기준/)).toHaveTextContent(status);
     }
 );

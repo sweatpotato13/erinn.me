@@ -51,7 +51,7 @@ test("preparation quantities, explicit market lookup, export and shared import",
         .getByRole("textbox", { name: "실리엔 보유 수량", exact: true })
         .fill("2");
     const shrimp = page.getByRole("article", { name: "새우 조련 미끼 재료" });
-    await expect(shrimp).toContainText("필요 12 · 보유분 사용 5 · 부족 7");
+    await expect(shrimp).toContainText("필요 12, 보유분 사용 5, 부족 7");
     await page
         .getByRole("checkbox", {
             name: "새우 조련 미끼 준비 완료",
@@ -60,14 +60,17 @@ test("preparation quantities, explicit market lookup, export and shared import",
         .check();
     expect(requests).toHaveLength(0);
     await page
-        .getByRole("button", { name: "부족한 재료 시세 조회", exact: true })
+        .getByRole("button", {
+            name: "부족한 재료 등록 가격 조회",
+            exact: true,
+        })
         .click();
-    await expect(shrimp).toContainText("부분 조회");
+    await expect(shrimp).toContainText("일부 매물 기준");
     await expect(shrimp).toContainText("관측 수량 부족");
     expect(requests).toHaveLength(2);
     await page
         .getByRole("article", { name: "실리엔 재료", exact: true })
-        .getByText(/^가격·필요한 교역품 보기/)
+        .getByText(/^가격과 필요한 교역품 보기/)
         .click();
     await page
         .getByRole("textbox", { name: "실리엔 단가 (Gold)", exact: true })
@@ -138,7 +141,7 @@ test("weekly selection exposes four sixth-tier goods and uses the shared site st
         page.getByRole("button", { name: "시즌 교역품 직접 입력" })
     ).toHaveCount(0);
     await expect(
-        page.getByText("계산 방법·데이터 출처", { exact: true })
+        page.getByText("계산 방법, 데이터 출처", { exact: true })
     ).toHaveCount(0);
     const fonts = await page.evaluate(() => [
         getComputedStyle(document.querySelector("h1")!).fontFamily,
@@ -157,9 +160,7 @@ test("weekly selection exposes four sixth-tier goods and uses the shared site st
     await expect(
         page.getByRole("textbox", { name: "우드 테이블 이미 교환한 횟수" })
     ).toBeHidden();
-    await page
-        .getByText("이미 교환했다면 · 교환 횟수 조정", { exact: true })
-        .click();
+    await page.getByText("이미 교환한 횟수 조정", { exact: true }).click();
     await page
         .getByRole("textbox", { name: "우드 테이블 이미 교환한 횟수" })
         .fill("5");
@@ -189,9 +190,7 @@ test("weekly rollover and monthly expiry are independent and keep owned stock", 
     await page
         .getByRole("textbox", { name: "우드 테이블 준비할 횟수", exact: true })
         .fill("1");
-    await page
-        .getByText("이미 교환했다면 · 교환 횟수 조정", { exact: true })
-        .click();
+    await page.getByText("이미 교환한 횟수 조정", { exact: true }).click();
     await page
         .getByRole("textbox", {
             name: "우드 테이블 이미 교환한 횟수",
@@ -280,7 +279,7 @@ test("released navigation, SSR metadata, base sitemap and Korean preview", async
     ).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     expect(html).toContain("이달의 6티어");
     expect(html).toContain("교환할 물품을 고르면");
-    expect(html).not.toContain("계산 방법·데이터 출처");
+    expect(html).not.toContain("계산 방법, 데이터 출처");
     expect(html).toContain('content="summary_large_image"');
     expect(html).toContain("https://erinn.me/tools/barter/preview");
     expect(html).toContain('href="https://erinn.me/tools/barter"');
@@ -297,7 +296,7 @@ test("released navigation, SSR metadata, base sitemap and Korean preview", async
     expect(png.readUInt32BE(20)).toBe(630);
     await expectToolInNavigation(
         page,
-        "생활·파티 계산",
+        "생활 및 파티 계산",
         "물물교환 준비 계산기"
     );
 });

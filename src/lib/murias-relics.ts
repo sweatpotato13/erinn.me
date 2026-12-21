@@ -93,14 +93,14 @@ function rejectionReason(item: RelicListing): string | null {
     if (item.item_name !== reference.item.name)
         reason = "유물 기본 이름과 다른 아이템";
     else if (item.item_display_name !== reference.item.name)
-        reason = "인챈트·변형된 표시 이름";
+        reason = "인챈트 또는 변형된 표시 이름";
     else if (
         !Number.isSafeInteger(item.auction_price_per_unit) ||
         item.auction_price_per_unit <= 0 ||
         !Number.isSafeInteger(item.item_count) ||
         item.item_count <= 0
     )
-        reason = "유효하지 않은 가격·수량";
+        reason = "유효하지 않은 가격 또는 수량";
     else if (
         item.item_option?.some(option =>
             [
@@ -116,7 +116,7 @@ function rejectionReason(item: RelicListing): string | null {
             )
         )
     )
-        reason = "인챈트·개조·상태 정보가 있는 매물 (복원 기준 비교 제외)";
+        reason = "인챈트, 개조, 상태 정보가 있는 매물 (복원 기준 비교 제외)";
     return reason;
 }
 
@@ -133,7 +133,8 @@ export function aggregateRelicListings(
         let reason = rejectionReason(item);
         const match = reason ? null : matchRelicOption(item.item_option);
         if (!reason && !match) {
-            reason = "효과·레벨 미분류 (알 수 없거나 중복·상충하는 옵션)";
+            reason =
+                "효과와 레벨 미분류 (알 수 없거나 중복되거나 상충하는 옵션)";
             unclassifiedCount++;
         }
         if (reason) {

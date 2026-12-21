@@ -9,7 +9,7 @@ jest.mock("@/app/tools/miniatures/miniature-tool", () => ({
 test("server content explains supported rules, sources and unique base metadata", () => {
     render(<Page />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "마비노기 미니어처 효과 비교·구매 도우미"
+        "마비노기 미니어처 효과 비교 및 구매 도우미"
     );
     expect(
         screen.getByText(/능력치마다 독립적으로 설치 중인/)

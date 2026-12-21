@@ -21,7 +21,7 @@ export const styles = {
         [&_input[type=checkbox]]:size-5 [&_input[type=checkbox]]:accent-primary [&_a]:text-primary [&_a]:underline [&_a]:inline-flex [&_a]:items-center
         [&_a]:min-h-11 [&_summary]:cursor-pointer [&_summary]:min-h-11 [&_summary]:pt-2.5 [&_dl>div]:flex
         [&_dl>div]:justify-between [&_dl>div]:gap-3 [&_dl>div]:border-b [&_dl>div]:border-base-300 [&_dl>div]:py-1
-        [&_dd]:text-right [&_dd]:text-primary [&_:is(button,select,input:not([type=checkbox]))]:border [&_:is(button,select,input:not([type=checkbox]))]:border-base-300 [&_:is(button,select,input:not([type=checkbox]))]:rounded-lg
+        [&_dd]:text-right [&_dd]:text-primary [&_:is(button,select,input:not([type=checkbox]))]:border [&_:is(button,select,input:not([type=checkbox]))]:border-slate-300 [&_:is(button,select,input:not([type=checkbox]))]:rounded-xl
         [&_:is(button,select,input:not([type=checkbox]))]:bg-base-100 [&_:is(button,select,input:not([type=checkbox]))]:text-base-content [&_:is(button,select,input:not([type=checkbox]))]:min-h-11 [&_:is(button,select,input:not([type=checkbox]))]:py-1.5 [&_:is(button,select,input:not([type=checkbox]))]:px-2.5
         [&_:is(button,select,input:not([type=checkbox]))]:max-w-full [&_button]:cursor-pointer [&_button[aria-pressed=true]]:bg-primary/10 [&_button[aria-pressed=true]]:border-primary [&_button[aria-pressed=true]]:text-primary
         [&_button:hover]:bg-base-200 [&_button:disabled]:opacity-60 [&_button:disabled]:cursor-default [&_input:not([type=checkbox])]:block
@@ -29,19 +29,20 @@ export const styles = {
         max-lg:[&_:is(button,input,summary,a,[tabindex])]:scroll-mb-[100px] max-lg:[&_:is(button,input,summary,a,[tabindex])]:scroll-mt-20
     `,
     panel: "bg-base-100 border border-base-300 rounded-xl p-4 sm:p-5 mt-4 min-w-0",
-    columns: "grid gap-4 lg:grid-cols-2",
+    columns: "grid gap-4 min-[901px]:grid-cols-2",
     left: "min-w-0",
     controls: "flex flex-wrap gap-2 items-center",
     check: "[&&]:inline-flex gap-2 items-center min-h-11",
     row: "flex gap-2.5 items-center flex-wrap [&>div]:flex-1 [&>div]:min-w-[140px]",
-    icon: "inline-flex size-12 shrink-0 items-center justify-center bg-base-200 rounded-lg",
+    icon: "inline-flex size-12 shrink-0 items-center justify-center bg-base-200 rounded-xl",
     baseline:
         "[&&]:mt-0 [&&]:bg-base-200 [&>details]:inline-block [&>details]:align-top [&>details]:mr-4 [&>details[open]]:block [&>details[open]]:w-full",
-    entry: "border border-base-300 rounded-lg p-3 mt-2 bg-base-100 min-w-0 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5",
+    entry: "border border-base-300 rounded-xl p-3 mt-2 bg-base-100 min-w-0 data-[selected=true]:border-primary data-[selected=true]:bg-primary/5",
     description: "whitespace-pre-line",
     value: "text-primary",
-    comparison: "grid gap-4 lg:grid-cols-2",
-    catalog: "lg:max-h-[780px] lg:overflow-y-auto lg:p-[3px]",
+    comparison: "grid gap-4 min-[901px]:grid-cols-2",
+    catalog:
+        "min-[901px]:max-h-[780px] min-[901px]:overflow-y-auto min-[901px]:p-[3px]",
     installedGrid: "grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2",
     toast: "z-100 bottom-[calc(80px+var(--app-bottom-nav))] max-w-[min(440px,100vw)] whitespace-normal [&>div]:bg-base-100 [&>div]:text-primary [&>div]:border [&>div]:border-base-300",
 };
@@ -70,7 +71,7 @@ export function Icon({ item }: { item: Miniature }): ReactElement {
 export function Effects({ item }: { item: Miniature }): ReactElement {
     return (
         <details>
-            <summary>효과·설명</summary>
+            <summary>효과와 설명</summary>
             <dl>
                 {Object.entries(item.effects).map(([key, value]) => (
                     <div key={key}>
@@ -169,8 +170,7 @@ export function ItemEffects({
                     {effectLabel(key)} {effectValue(key, value)}
                     {changes?.[key] !== undefined && (
                         <span className={styles.value}>
-                            {" "}
-                            ·{" "}
+                            ,{" "}
                             {changes[key] > 0
                                 ? `내 설치 대비 ${effectValue(key, changes[key], true)}`
                                 : "내 설치 대비 변화 없음"}

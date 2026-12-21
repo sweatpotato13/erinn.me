@@ -57,12 +57,19 @@ beforeEach(() => {
 
 test("shows ten columns, 30 effects, prices, details and filters without refetch", async () => {
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     expect(screen.getByRole("status")).toHaveTextContent("조회하는 중");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+    expect(
+        screen.queryByRole("region", { name: "선택한 유물 매물" })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("1,234,567 Gold");
     expect(screen.getAllByRole("columnheader")).toHaveLength(110);
     expect(screen.getAllByRole("rowheader")).toHaveLength(30);
     expect(screen.getAllByRole("table")).toHaveLength(10);
-    expect(screen.queryByText("가격·데이터 안내")).not.toBeInTheDocument();
+    expect(screen.queryByText("가격, 데이터 안내")).not.toBeInTheDocument();
     expect(screen.getByText(/마지막 페이지까지 조회/)).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox"), {
         target: { value: "데바스테이션" },
@@ -90,6 +97,7 @@ test("shows ten columns, 30 effects, prices, details and filters without refetch
 
 test("refresh failure preserves independent prices, timestamps and coverage", async () => {
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("1,234,567 Gold");
     const failed = {
         ...snapshot(),
@@ -130,11 +138,16 @@ test("empty and initial failure remain unavailable, and route is discoverable", 
         }),
     });
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await waitFor(() =>
         expect(screen.queryByRole("status")).not.toBeInTheDocument()
     );
     expect(screen.getByRole("alert")).toHaveTextContent("유물 실패");
-    expect(screen.getAllByText("—")).toHaveLength(300);
+    expect(screen.getAllByText("조회 실패")).toHaveLength(300);
+    fireEvent.click(screen.getAllByRole("button", { name: /1레벨 상세/ })[0]);
+    const detail = screen.getByRole("region", { name: "선택한 유물 매물" });
+    expect(detail).toHaveTextContent("조회 실패");
+    expect(detail).not.toHaveTextContent("비교 가능한 매물이 없습니다");
     expect(FEATURE_LINKS).toEqual(
         expect.arrayContaining([
             expect.objectContaining({
@@ -160,6 +173,7 @@ test("a server fallback replaces an initial empty failure and retains its origin
         }),
     });
     render(<RelicTool />);
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
     await screen.findByText("초기 조회 실패");
     fetchMock.mockResolvedValueOnce({
         ok: true,
@@ -241,4 +255,40 @@ test("shared snapshot hook aborts superseded/unmounted loads and rejects version
     const lastSignal = fetchMock.mock.calls.at(-1)[1].signal;
     unmount();
     expect(lastSignal.aborted).toBe(true);
+});
+
+test("skill view starts with ten levels and preserves a selected level between views", async () => {
+    render(<RelicTool />);
+    await waitFor(() =>
+        expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    );
+    const levels = screen.getByRole("region", { name: "선택한 스킬 가격표" });
+    expect(within(levels).getAllByRole("button")).toHaveLength(10);
+    expect(
+        within(levels).queryByRole("button", { pressed: true })
+    ).not.toBeInTheDocument();
+    const seventh = within(levels).getAllByRole("button")[6];
+    fireEvent.click(seventh);
+    expect(seventh).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "전체 가격표" }));
+    expect(
+        screen.getByRole("button", {
+            name: seventh.getAttribute("aria-label")!,
+            pressed: true,
+        })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "스킬별 보기" }));
+    expect(
+        screen.getByRole("button", {
+            name: seventh.getAttribute("aria-label")!,
+            pressed: true,
+        })
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "없는효과" },
+    });
+    expect(
+        screen.queryByRole("region", { name: "선택한 유물 매물" })
+    ).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 });
