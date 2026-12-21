@@ -45,6 +45,7 @@ import {
 export default function TotemTool({ data }: { data: TotemReference }) {
     const state = useTotemConfig(data);
     const { config, setConfig } = state;
+    const searchInput = useRef<HTMLInputElement>(null);
     const returnPosition = useRef<number | null>(null);
     const returnTarget = useRef<HTMLElement | null>(null);
     const [mobile, setMobile] = useState(false);
@@ -615,6 +616,7 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                 <label>
                     토템 이름 또는 효과 검색
                     <input
+                        ref={searchInput}
                         type="search"
                         placeholder="예: 보너스 대미지, 콜튼"
                         maxLength={100}
@@ -718,7 +720,11 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                 {(!mobile || !selected) && detail}
             </div>
             {!!config.candidates.length && (
-                <TotemComparison data={data} state={state} />
+                <TotemComparison
+                    data={data}
+                    state={state}
+                    onEmpty={() => searchInput.current?.focus()}
+                />
             )}
             {!!config.candidates.length && (
                 <div className={theme.jump}>

@@ -271,6 +271,14 @@ test("four candidates, fifth rejection, empty-range exploration and keyboard rem
         .getByRole("button", { name: "후보 전체 해제" })
         .press("Enter");
     await expect(comparison(page)).toHaveCount(0);
+    await expect(search(page)).toBeFocused();
+    await pick(page, painting.name);
+    await manual(page, "0.4");
+    await comparison(page)
+        .getByRole("button", { name: /비교 제거/ })
+        .press("Enter");
+    await expect(comparison(page)).toHaveCount(0);
+    await expect(search(page)).toBeFocused();
     expect(requests).toEqual([]);
 });
 

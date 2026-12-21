@@ -28,11 +28,16 @@ import {
 } from "./totem-ui";
 
 interface TotemComparisonProps {
+    onEmpty: () => void;
     data: TotemReference;
     state: ReturnType<typeof useTotemConfig>;
 }
 
-export function TotemComparison({ data, state }: TotemComparisonProps) {
+export function TotemComparison({
+    data,
+    state,
+    onEmpty,
+}: TotemComparisonProps) {
     const section = useRef<HTMLElement>(null);
     const { config } = state;
     const rows = config.candidates.map(candidate => ({
@@ -59,7 +64,8 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
     const budget = parseTotemGold(config.budget);
     function remove(key?: string) {
         state.remove(key);
-        section.current?.focus({ preventScroll: true });
+        if (!key || config.candidates.length === 1) onEmpty();
+        else section.current?.focus({ preventScroll: true });
     }
     function title(candidate: TotemCandidate) {
         return candidate.kind === "listing"
