@@ -104,7 +104,7 @@ export default function MiniatureTool({
                 <div className={theme.jump}>
                     <button
                         onClick={() => {
-                            listPosition.current = window.scrollY;
+                            listPosition.current ??= window.scrollY;
                             document
                                 .getElementById("miniature-comparison")
                                 ?.focus();
