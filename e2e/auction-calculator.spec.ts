@@ -235,3 +235,40 @@ test("a cancelled or rejected refresh does not push a history entry", async ({
         .toBe("200");
     expect(await page.evaluate(() => history.length)).toBe(length);
 });
+
+test("Back restores a calculation with no listings after a failed refresh and edit", async ({
+    page,
+}) => {
+    const checkpoint = "/calculator?v=1&p=100000000&n=4&t=1788226000";
+    await page.goto(checkpoint);
+    await expect(page.getByLabel("분배 인원")).toHaveValue("4");
+    const price = {
+        minPrice: 500_000,
+        averagePrice: 500_000,
+        availableQuantity: 1,
+        isComplete: true,
+    };
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    await page.route("**/api/auction/coupon-price-summary", async route => {
+        await pending;
+        await route.fulfill({
+            json: { 10: null, 20: price, 30: price, 50: price, 100: price },
+        });
+    });
+    await page
+        .getByRole("button", { name: "현재 등록 최저가로 다시 계산" })
+        .click();
+    await expect(
+        page.getByRole("button", { name: "가격 조회 중" })
+    ).toBeDisabled();
+    await page.getByLabel("분배 인원").fill("5");
+    release();
+    await expect(page.getByText(/이전 가격 유지/)).toBeVisible();
+    await expect(page).toHaveURL(checkpoint.replace("n=4", "n=5"));
+    await page.goBack();
+    await expect(page).toHaveURL(checkpoint);
+    await expect(page.getByLabel("분배 인원")).toHaveValue("4");
+});

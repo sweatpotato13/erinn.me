@@ -326,10 +326,7 @@ function couponPriceReducer(
                 coupon => coupon.source === "failed"
             );
             // Shared calculator URLs carry a single timestamp for the whole batch.
-            if (
-                failed &&
-                Object.values(state.coupons).some(coupon => coupon.price !== "")
-            ) {
+            if (failed && state.snapshotAt !== null) {
                 return {
                     ...state,
                     refreshing: false,
@@ -417,11 +414,7 @@ async function refreshCouponPrices(
     dispatch({ type: "start" });
     const coupons = await loadCouponPrices(controller.signal);
     if (controller.signal.aborted || requestId !== requestIdRef.current) return;
-    historyModeRef.current = Object.values(coupons).some(
-        coupon => coupon.source === "failed"
-    )
-        ? "replace"
-        : historyMode;
+    historyModeRef.current = historyMode;
     dispatch({
         type: "success",
         coupons,
@@ -632,6 +625,7 @@ function useWriteCalculatorQuery(
             representedQuery === searchParamsKey ||
             representedQuery === lastWrittenQueryRef.current
         ) {
+            historyModeRef.current = "replace";
             return;
         }
         lastWrittenQueryRef.current = representedQuery;
