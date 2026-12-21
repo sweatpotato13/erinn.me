@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactElement, useRef } from "react";
+import { type ReactElement, useEffect, useRef } from "react";
 
 import theme from "@/components/tools/tool-theme.module.css";
 import { miniatureDelta, type MiniatureReference } from "@/lib/miniatures";
@@ -55,6 +55,9 @@ export default function MiniatureTool({
         notices.setNotice,
         focusSearch
     );
+    useEffect(() => {
+        if (candidates.selected.length === 0) listPosition.current = null;
+    }, [candidates.selected.length]);
     const prices = useMiniaturePrices(
         data.version,
         candidates.selected,

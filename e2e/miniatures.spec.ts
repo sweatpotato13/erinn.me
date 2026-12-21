@@ -274,3 +274,23 @@ test("mobile return reveals the last candidate even without using the jump short
     await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
     await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
 });
+
+test("clearing candidates resets the comparison return position", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockMarket(page);
+    await page.goto(path);
+    await choose(page, 485);
+    const jump = page.getByRole("button", { name: /후보 비교 보기/ });
+    await page.evaluate(() => scrollTo(0, 0));
+    await jump.click();
+    await page.getByRole("button", { name: "전체 해제", exact: true }).click();
+    await choose(page, 592);
+    await row(page, 592).evaluate(el => el.scrollIntoView({ block: "center" }));
+    const top = await page.evaluate(() => scrollY);
+    await jump.click();
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
+    await expect(row(page, 592).locator("input:focus")).toBeInViewport();
+});
