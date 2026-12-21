@@ -136,7 +136,8 @@ export default function TotemTool({ data }: { data: TotemReference }) {
                     return false;
                 const value = totemContribution(roll, config.targetStat);
                 return (
-                    (config.targetStat === "all" || value !== null) &&
+                    (config.targetStat === "all" ||
+                        (roll.status === "matched" && value !== null)) &&
                     (minValue === null || value === null || value >= minValue)
                 );
             }),
@@ -145,7 +146,8 @@ export default function TotemTool({ data }: { data: TotemReference }) {
     const unknown = loaded.filter(
         ({ roll, price }) =>
             config.targetStat !== "all" &&
-            totemContribution(roll, config.targetStat) === null &&
+            (roll.status !== "matched" ||
+                totemContribution(roll, config.targetStat) === null) &&
             (!withinBudget || totemBudgetState(price, budget) !== "over")
     );
     const sorted = useMemo(

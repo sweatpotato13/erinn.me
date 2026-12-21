@@ -627,3 +627,47 @@ test("catalog pagination, responsive disclosure and filter reset preserve select
     await expect(entries.first()).toContainText("물망초");
     await expect(next).toHaveCount(0);
 });
+
+test("conflicting target rolls stay outside minimum-matching listings", async ({
+    page,
+}) => {
+    await observe(page);
+    const valid = listing(painting.id);
+    const conflicting = {
+        ...valid,
+        item_option: [
+            ...valid.item_option,
+            {
+                option_type: "토템 효과",
+                option_sub_type: "최대생명력",
+                option_value: "38",
+                option_value2: null,
+                option_desc: null,
+            },
+        ],
+    };
+    await page.route("**/api/auction?**", route =>
+        route.fulfill({
+            json: {
+                items: [valid, conflicting],
+                hasMore: false,
+                nextCursor: null,
+            },
+        })
+    );
+    await page.goto(path);
+    await pick(page, "물망초");
+    await page
+        .getByRole("combobox", { name: "목표 스탯", exact: true })
+        .selectOption("bonusdamage");
+    await page
+        .getByRole("textbox", { name: "목표 스탯 최소값", exact: true })
+        .fill("0.3");
+    await page.getByRole("button", { name: "매물 조회", exact: true }).click();
+    await expect(market(page)).toContainText("현재 조건 1개");
+    await expect(
+        market(page)
+            .locator("summary")
+            .filter({ hasText: "옵션 미확인 매물 1개" })
+    ).toBeVisible();
+});
