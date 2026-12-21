@@ -56,7 +56,8 @@
     :global(.btn):not(
         :global(.btn-primary),
         :global(.btn-ghost),
-        :global(.btn-error)
+        :global(.btn-error),
+        :disabled
     ) {
     color: var(--color-slate-800);
     background: white;
@@ -66,7 +67,7 @@
     background: var(--color-teal-50);
     color: var(--color-teal-800);
 }
-.page :global(.btn-primary),
+.page :global(.btn-primary):not(:disabled),
 .jump {
     background: var(--color-teal-700);
     color: white;
