@@ -172,7 +172,7 @@ test("automatic bounded deduplicated lookup preserves zero/blank edits and late 
     });
     expect(detail(5).getByRole("textbox")).toHaveValue("0");
     await waitFor(() =>
-        expect(detail(5).getByText(/일부 조회/)).toBeInTheDocument()
+        expect(detail(5).getByText(/일부 매물 기준/)).toBeInTheDocument()
     );
     expect(detail(5).getByText(/조회 시각/)).toBeInTheDocument();
     expect(detail(6).queryByRole("link")).not.toBeInTheDocument();
@@ -202,7 +202,7 @@ test("mixed empty/error quotes remain unknown, manual price budget includes boun
     add(4);
     add(5);
     await waitFor(() =>
-        expect(detail(5).getByRole("alert")).toHaveTextContent("가격 조회 실패")
+        expect(detail(5).getByRole("alert")).toHaveTextContent("조회 실패")
     );
     expect(detail(4).getByText(/조회 시각 확인 불가/)).toBeInTheDocument();
     expect(detail(4).getByRole("textbox")).toHaveValue("");
@@ -221,7 +221,7 @@ test("mixed empty/error quotes remain unknown, manual price budget includes boun
         screen.queryByRole("article", { name: "후보 5" })
     ).not.toBeInTheDocument();
     expect(
-        screen.getByRole("region", { name: "가격 미확인 · 예산 판정 제외" })
+        screen.getByRole("region", { name: "가격 미확인 (예산 판정 제외)" })
     ).toBeInTheDocument();
     expect(
         screen.getByRole("article", { name: "후보 5 가격 비교" })
@@ -246,7 +246,7 @@ test("storage denial, safe descriptions/icon fallback and focus", () => {
     fireEvent.click(row(6).getByRole("checkbox"));
     expect(screen.getByRole("status")).toHaveTextContent("저장하지 못했습니다");
     expect(row(6).getByRole("checkbox")).toBeChecked();
-    fireEvent.click(row(6).getByText("효과·설명"));
+    fireEvent.click(row(6).getByText("효과와 설명"));
     expect(row(6).getByText("<script>세트 설명</script>")).toBeInTheDocument();
     expect(document.querySelector("script")).toBeNull();
     fireEvent.error(row(6).getByAltText(""));
@@ -324,4 +324,15 @@ test("Saiv shows its real music effect and the selected stat filters out zero-ef
     expect(saiv.getByText(/음악 버프 스킬 효과 3/)).toBeInTheDocument();
     expect(saiv.queryByText(/최대 대미지 0/)).not.toBeInTheDocument();
     expect(priceFetch).not.toHaveBeenCalled();
+});
+
+test("comparison table appears for candidates and survives search changes", () => {
+    mount();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    add(1);
+    expect(screen.getByRole("table")).toHaveTextContent("단독 증가량");
+    fireEvent.change(screen.getByLabelText("미니어처 검색"), {
+        target: { value: "없는 이름" },
+    });
+    expect(screen.getByRole("table")).toHaveTextContent("후보 1");
 });

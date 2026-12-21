@@ -1,8 +1,10 @@
 import { useRef } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     comparisonTotemKeys,
     evaluateTotem,
+    manualTotemRoll,
     parseTotemGold,
     type TotemReference,
     totemStatLabel,
@@ -18,6 +20,7 @@ import s from "./totem-tool.module.css";
 import {
     candidateLabel,
     TotemAuctionLink,
+    TotemBadges,
     TotemEvaluationCell,
     TotemEvidence,
     totemGoldText,
@@ -25,20 +28,34 @@ import {
 } from "./totem-ui";
 
 interface TotemComparisonProps {
+    onEmpty: () => void;
     data: TotemReference;
     state: ReturnType<typeof useTotemConfig>;
 }
 
-export function TotemComparison({ data, state }: TotemComparisonProps) {
+export function TotemComparison({
+    data,
+    state,
+    onEmpty,
+}: TotemComparisonProps) {
     const section = useRef<HTMLElement>(null);
     const { config } = state;
     const rows = config.candidates.map(candidate => ({
         candidate,
         roll: candidateTotemRoll(candidate, data),
     }));
-    const allKeys = comparisonTotemKeys(rows.map(r => r.roll));
+    const baseline = config.baseline
+        ? manualTotemRoll(
+              data.totems.find(item => item.id === config.baseline?.id),
+              config.baseline.values
+          )
+        : null;
+    const allKeys = comparisonTotemKeys([
+        ...rows.map(r => r.roll),
+        ...(baseline ? [baseline] : []),
+    ]);
     const keys =
-        config.targetStat !== "all" && allKeys.includes(config.targetStat)
+        config.targetStat !== "all"
             ? [
                   config.targetStat,
                   ...allKeys.filter(k => k !== config.targetStat),
@@ -47,7 +64,8 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
     const budget = parseTotemGold(config.budget);
     function remove(key?: string) {
         state.remove(key);
-        section.current?.focus({ preventScroll: true });
+        if (!key || config.candidates.length === 1) onEmpty();
+        else section.current?.focus({ preventScroll: true });
     }
     function title(candidate: TotemCandidate) {
         return candidate.kind === "listing"
@@ -58,6 +76,10 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
     const header = (candidate: TotemCandidate) => (
         <>
             <h3>{title(candidate)}</h3>
+            {(() => {
+                const item = candidateTotemRoll(candidate, data).reference;
+                return item ? <TotemBadges item={item} /> : null;
+            })()}
             <p className={s.muted}>
                 {state.historicalKeys.includes(candidate.key)
                     ? "공유된 당시 매물"
@@ -69,10 +91,11 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                 </strong>{" "}
                 / 개
                 {state.historicalKeys.includes(candidate.key)
-                    ? " · 당시 등록 가격"
+                    ? " (당시 등록 가격)"
                     : ""}
             </p>
             <button
+                className="btn btn-outline"
                 onClick={() => remove(candidate.key)}
                 aria-label={`${title(candidate)} 비교 제거`}
             >
@@ -88,7 +111,7 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
             className={`${s.panel} ${s.comparison}`}
             aria-label="후보 비교"
         >
-            <h2>후보 비교 · {rows.length} / 4</h2>
+            <h2>후보 비교 {rows.length} / 4</h2>
             {config.snapshotVersion !== data.version && (
                 <p className={s.warning}>
                     데이터 버전이 달라 현재 범위로 비교합니다. 최댓값 가정과
@@ -110,103 +133,73 @@ export function TotemComparison({ data, state }: TotemComparisonProps) {
                 </p>
             ) : (
                 <>
-                    <table className={s.comparisonTable}>
-                        <caption className="sr-only">
-                            토템별 실제 옵션, 참고 범위와 가격
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">능력치</th>
-                                {rows.map(({ candidate }) => (
-                                    <th key={candidate.key} scope="col">
-                                        {header(candidate)}
-                                    </th>
+                    <div className={s.tableScroll}>
+                        <table
+                            className={`${s.comparisonTable} ${theme.table}`}
+                        >
+                            <caption className="sr-only">
+                                토템별 실제 옵션, 참고 범위와 가격
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">능력치</th>
+                                    {rows.map(({ candidate }) => (
+                                        <th key={candidate.key} scope="col">
+                                            {header(candidate)}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {keys.map(key => (
+                                    <tr key={key}>
+                                        <th scope="row">
+                                            {totemStatLabel(key)}
+                                        </th>
+                                        {rows.map(({ candidate, roll }) => (
+                                            <td key={candidate.key}>
+                                                <TotemEvaluationCell
+                                                    evaluation={evaluateTotem(
+                                                        key,
+                                                        roll,
+                                                        baseline
+                                                    )}
+                                                />
+                                            </td>
+                                        ))}
+                                    </tr>
                                 ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {keys.map(key => (
-                                <tr key={key}>
-                                    <th scope="row">{totemStatLabel(key)}</th>
-                                    {rows.map(({ candidate, roll }) => (
+                                <tr>
+                                    <th scope="row">가격 및 조회 정보</th>
+                                    {rows.map(({ candidate }) => (
                                         <td key={candidate.key}>
-                                            <TotemEvaluationCell
-                                                evaluation={evaluateTotem(
-                                                    key,
-                                                    roll
+                                            <TotemPrice
+                                                candidate={candidate}
+                                                budget={budget}
+                                                historical={state.historicalKeys.includes(
+                                                    candidate.key
                                                 )}
                                             />
                                         </td>
                                     ))}
                                 </tr>
-                            ))}
-                            <tr>
-                                <th scope="row">가격·조회 정보</th>
-                                {rows.map(({ candidate }) => (
-                                    <td key={candidate.key}>
-                                        <TotemPrice
-                                            candidate={candidate}
-                                            budget={budget}
-                                            historical={state.historicalKeys.includes(
-                                                candidate.key
-                                            )}
-                                        />
-                                    </td>
-                                ))}
-                            </tr>
-                            <tr>
-                                <th scope="row">확인 근거</th>
-                                {rows.map(({ candidate, roll }) => (
-                                    <td key={candidate.key}>
-                                        <TotemEvidence roll={roll} />
-                                        {candidate.kind === "listing" && (
-                                            <TotemAuctionLink
-                                                name={candidate.item.item_name}
-                                            />
-                                        )}
-                                    </td>
-                                ))}
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div className={s.mobileCards}>
-                        {rows.map(({ candidate, roll }) => (
-                            <article
-                                className={s.entry}
-                                key={candidate.key}
-                                aria-label={`${title(candidate)} 비교 카드`}
-                            >
-                                {header(candidate)}
-                                <dl className={s.statList}>
-                                    {keys.map(key => (
-                                        <div key={key}>
-                                            <dt>{totemStatLabel(key)}</dt>
-                                            <dd>
-                                                <TotemEvaluationCell
-                                                    evaluation={evaluateTotem(
-                                                        key,
-                                                        roll
-                                                    )}
+                                <tr>
+                                    <th scope="row">확인 근거</th>
+                                    {rows.map(({ candidate, roll }) => (
+                                        <td key={candidate.key}>
+                                            <TotemEvidence roll={roll} />
+                                            {candidate.kind === "listing" && (
+                                                <TotemAuctionLink
+                                                    name={
+                                                        candidate.item.item_name
+                                                    }
                                                 />
-                                            </dd>
-                                        </div>
+                                            )}
+                                        </td>
                                     ))}
-                                </dl>
-                                <TotemPrice
-                                    candidate={candidate}
-                                    budget={budget}
-                                    historical={state.historicalKeys.includes(
-                                        candidate.key
-                                    )}
-                                />
-                                <TotemEvidence roll={roll} />
-                                {candidate.kind === "listing" && (
-                                    <TotemAuctionLink
-                                        name={candidate.item.item_name}
-                                    />
-                                )}
-                            </article>
-                        ))}
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </>
             )}

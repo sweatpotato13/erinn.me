@@ -171,7 +171,7 @@ function Groups({
                         )}
                         {group.itemIds.length > 1 && (
                             <label className={c.field}>
-                                {name} · 1회당 {group.count}개
+                                {name}, 1회당 {group.count}개
                                 <span className={c.ingredientSelect}>
                                     {icon}
                                     <select
@@ -201,8 +201,8 @@ function Groups({
                                             <option key={id} value={id}>
                                                 {reference.items.find(
                                                     item => item.id === id
-                                                )?.name ?? `#${id}`}{" "}
-                                                · #{id}
+                                                )?.name ?? `#${id}`}
+                                                , #{id}
                                             </option>
                                         ))}
                                     </select>
@@ -211,7 +211,7 @@ function Groups({
                         )}
                         {group.mixed && (
                             <details>
-                                <summary>나누어 사용 · {name}</summary>
+                                <summary>나누어 사용, {name}</summary>
                                 <p>1회당 합계 {group.count}개를 배분하세요.</p>
                                 {group.itemIds.map(id => (
                                     <NumberField
@@ -382,22 +382,22 @@ export function RecipeEditor({
                                         key={recipe.fingerprint}
                                         value={recipe.fingerprint}
                                     >
-                                        {recipe.skill} · {recipe.rank} ·{" "}
-                                        {recipe.facility || "시설 지정 없음"} ·{" "}
+                                        {recipe.skill}, {recipe.rank},{" "}
+                                        {recipe.facility || "시설 지정 없음"},{" "}
                                         {recipe.process
                                             .map(
                                                 group =>
                                                     `${group.itemIds.map(id => reference.items.find(item => item.id === id)?.name ?? `#${id}`).join("/")} ×${group.count}`
                                             )
-                                            .join(", ")}{" "}
-                                        · 제작법 {index + 1}
+                                            .join(", ")}
+                                        , 제작법 {index + 1}
                                     </option>
                                 ))}
                             </select>
                         </label>
                     ) : (
                         <p className={s.muted}>
-                            {recipe.skill} · {recipe.rank}
+                            {recipe.skill}, {recipe.rank}
                         </p>
                     )}
                     {recipe && (
@@ -442,8 +442,8 @@ export function RecipeEditor({
                                     </label>
                                     <p className={s.muted}>
                                         마감은 완성 1회당 한 번만 더합니다. 부분
-                                        손실·회수·추가 생산 확률은 자동 계산하지
-                                        않습니다.
+                                        손실, 회수, 추가 생산 확률은 자동
+                                        계산하지 않습니다.
                                     </p>
                                 </>
                             )}
@@ -501,9 +501,9 @@ export function RecipeEditor({
                                                     key={index}
                                                     value={index}
                                                 >
-                                                    마감 {index + 1} ·{" "}
-                                                    {finish.extraData || "기본"}{" "}
-                                                    ·{" "}
+                                                    마감 {index + 1},{" "}
+                                                    {finish.extraData || "기본"}
+                                                    ,{" "}
                                                     {finish.groups
                                                         .map(
                                                             group =>
@@ -581,17 +581,32 @@ export function PriceEditor({
                 node.complete &&
                 Number.isSafeInteger(numericPrice * node.required)
                     ? `${(numericPrice * node.required).toLocaleString("ko-KR")} Gold`
-                    : "단가·수량 확인 필요"}
+                    : "단가, 수량 확인 필요"}
             </p>
+            {error && (
+                <p role="status" className={s.error}>
+                    {error} {quote && "이전 가격 유지"}
+                </p>
+            )}
             <details>
-                <summary>가격 출처·사용처</summary>
+                <summary>가격 출처와 사용처</summary>
                 <p>
                     가격 기준:{" "}
                     {manual
                         ? "직접 입력"
                         : value !== ""
                           ? "관측한 최저 등록 단가"
-                          : "미입력"}
+                          : !item.searchable || item.ambiguous
+                            ? "직접 입력 필요"
+                            : error
+                              ? "조회 실패"
+                              : quote
+                                ? quote.isComplete
+                                    ? quote.availableQuantity === 0
+                                        ? "매물 없음"
+                                        : "가격 확인 불가"
+                                    : "일부 매물 기준"
+                                : "조회 전"}
                 </p>
                 <div className={c.row}>
                     {manual && (
@@ -622,20 +637,15 @@ export function PriceEditor({
                         </Link>
                     )}
                 </div>
-                {error && (
-                    <p role="status" className={s.error}>
-                        {error}
-                    </p>
-                )}
                 {quote && (
                     <p>
-                        조회 시각: {quote.fetchedAt ?? quote.observedAt} ·{" "}
-                        {quote.isComplete ? "전체 조회" : "부분 조회"} · 관측
-                        수량 {quote.availableQuantity}
-                        {quote.availableQuantity === 0
-                            ? " · 매물 없음"
+                        조회 시각: {quote.fetchedAt ?? quote.observedAt},{" "}
+                        {quote.isComplete ? "전체 조회" : "일부 매물 기준"},
+                        관측 수량 {quote.availableQuantity}
+                        {quote.availableQuantity === 0 && quote.isComplete
+                            ? ", 매물 없음"
                             : quote.availableQuantity < (node.missing ?? 0)
-                              ? " · 관측 수량 부족"
+                              ? ", 관측 수량 부족"
                               : ""}
                     </p>
                 )}
@@ -709,9 +719,9 @@ export function ShoppingRow({
                     quote.availableQuantity < (node.missing ?? 0) ||
                     quote.availableQuantity === 0) && (
                     <p className={s.error}>
-                        {quote.availableQuantity === 0
-                            ? "매물 없음 · 단가 미확인"
-                            : `${quote.isComplete ? "전체 조회" : "부분 조회"} · 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (node.missing ?? 0) ? " · 관측 수량 부족" : ""}`}
+                        {quote.availableQuantity === 0 && quote.isComplete
+                            ? "매물 없음, 단가 미확인"
+                            : `${quote.isComplete ? "전체 조회" : "일부 매물 기준"}, 관측 수량 ${quote.availableQuantity}${quote.availableQuantity < (node.missing ?? 0) ? ", 관측 수량 부족" : ""}`}
                     </p>
                 )}
             {node.issues.map(issue => (
@@ -719,12 +729,8 @@ export function ShoppingRow({
                     {issue}
                 </p>
             ))}
-            {error && (
-                <p role="status" className={s.error}>
-                    {error}
-                </p>
-            )}
             <PriceEditor
+                error={error}
                 node={node}
                 plan={plan}
                 update={update}

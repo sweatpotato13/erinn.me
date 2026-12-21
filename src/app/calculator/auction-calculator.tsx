@@ -1,5 +1,6 @@
 "use client";
 
+import { Scale } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
@@ -12,6 +13,7 @@ import {
     useState,
 } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     fetchCouponPriceSummaries,
     type PriceSummaryResponse,
@@ -57,7 +59,7 @@ interface CouponState {
 type CouponStates = Record<AuctionCouponDiscount, CouponState>;
 
 interface FormState {
-    salePrice: string;
+    salePrice: string | null;
     memberCount: string;
     hasMembership: boolean;
     additionalCost: string;
@@ -97,7 +99,7 @@ const SNAPSHOT_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
 
 function emptyForm(): FormState {
     return {
-        salePrice: "",
+        salePrice: null,
         memberCount: "1",
         hasMembership: false,
         additionalCost: "0",
@@ -150,14 +152,14 @@ function parseIntegerField(value: string, min: number, max: number) {
 
 function parseFields(form: FormState): ParsedFields {
     const errors: FormErrors = {};
-    const salePrice = parseIntegerField(form.salePrice, 1, MAX_GOLD);
+    const salePrice = parseIntegerField(form.salePrice ?? "", 1, MAX_GOLD);
     const memberCount = parseIntegerField(
         form.memberCount,
         1,
         MAX_MEMBER_COUNT
     );
     const additionalCost = parseIntegerField(form.additionalCost, 0, MAX_GOLD);
-    if (salePrice === null)
+    if (form.salePrice !== null && salePrice === null)
         errors.salePrice = "1 이상의 정수 판매가를 입력해주세요.";
     if (memberCount === null)
         errors.memberCount = "1 이상의 정수 인원을 입력해주세요.";
@@ -235,14 +237,14 @@ function formatKoreanAmount(value: number): string {
 }
 
 function couponStatusText(coupon: CouponState): string {
-    if (coupon.source === "loading") return "조회 중";
-    if (coupon.source === "failed") return "조회 실패 · 직접 입력 가능";
+    if (coupon.source === "loading") return "가격 조회 중";
+    if (coupon.source === "failed") return "조회 실패 (직접 입력 가능)";
     if (coupon.source === "unavailable") return "사용 가능한 매물 없음";
     if (coupon.source === "incomplete" && !coupon.price)
-        return "일부 데이터 · 확인된 가격 없음";
-    if (coupon.source === "incomplete") return "일부 데이터 최저가";
+        return "일부 매물 기준 (확인된 가격 없음)";
+    if (coupon.source === "incomplete") return "일부 매물 기준";
     if (coupon.source === "manual")
-        return coupon.price === "0" ? "직접 입력 · 보유 쿠폰" : "직접 입력";
+        return coupon.price === "0" ? "직접 입력 (보유 쿠폰)" : "직접 입력";
     if (coupon.source === "snapshot") return "공유 스냅샷";
     return "현재 최저가";
 }
@@ -251,7 +253,7 @@ async function shareCalculatorUrl(url: string): Promise<string> {
     if (typeof navigator.share === "function") {
         try {
             await navigator.share({
-                title: "Erinn.me 경매 수수료·파티 분배 계산",
+                title: "Erinn.me 경매 수수료 및 파티 분배 계산",
                 url,
             });
             return "계산 링크를 공유했습니다.";
@@ -317,15 +319,29 @@ function couponPriceReducer(
             return {
                 ...state,
                 refreshing: true,
-                feedback: "쿠폰 시세를 조회하고 있습니다.",
+                feedback: "쿠폰 등록 최저가를 조회하고 있습니다.",
             };
-        case "success":
+        case "success": {
+            const failed = Object.values(action.coupons).some(
+                coupon => coupon.source === "failed"
+            );
+            // Shared calculator URLs carry a single timestamp for the whole batch.
+            if (failed && state.snapshotAt !== null) {
+                return {
+                    ...state,
+                    refreshing: false,
+                    feedback: "조회 실패, 이전 가격 유지. 다시 시도해 주세요.",
+                };
+            }
             return {
                 coupons: action.coupons,
                 snapshotAt: action.snapshotAt,
                 refreshing: false,
-                feedback: "쿠폰 시세를 갱신했습니다.",
+                feedback: failed
+                    ? "쿠폰 가격 조회 실패 항목이 있습니다. 다시 시도해 주세요."
+                    : "쿠폰 등록 최저가를 갱신했습니다.",
             };
+        }
         case "restore":
             return {
                 coupons: action.coupons,
@@ -537,13 +553,15 @@ function useRestoreCalculatorQuery(
     skipWriteRef: { current: boolean },
     syncRef: { current: QuerySyncState }
 ) {
-    const { searchParamsKey, onRestore, onReset } = options;
+    const { searchParamsKey, onRestore, onReset, historyModeRef } = options;
+    const [navigation, notifyNavigation] = useReducer((n: number) => n + 1, 0);
     useEffect(() => {
         // Our own writes use pushState/replaceState, which never fire popstate,
         // so this event identifies Back/Forward even if the query matches a
         // write whose echo is still pending.
         const markHistoryNavigation = () => {
             syncRef.current.historyNavigation = true;
+            notifyNavigation();
         };
         window.addEventListener("popstate", markHistoryNavigation);
         return () =>
@@ -551,21 +569,23 @@ function useRestoreCalculatorQuery(
     }, [syncRef]);
     useEffect(() => {
         const sync = syncRef.current;
+        const key = sync.historyNavigation
+            ? new URLSearchParams(window.location.search).toString()
+            : searchParamsKey;
         // Re-runs caused only by a changed represented query must not
         // re-process a key that was already handled.
-        if (searchParamsKey === sync.lastSeenKey) return;
-        sync.lastSeenKey = searchParamsKey;
-        if (consumeOwnWriteEcho(sync, searchParamsKey)) return;
-        if (searchParamsKey === representedQuery) {
-            sync.restoredQuery = searchParamsKey;
+        if (!sync.historyNavigation && key === sync.lastSeenKey) return;
+        sync.lastSeenKey = key;
+        if (consumeOwnWriteEcho(sync, key)) return;
+        if (key === representedQuery) {
+            sync.restoredQuery = key;
             return;
         }
-        sync.restoredQuery = searchParamsKey;
+        sync.restoredQuery = key;
         sync.pendingWrites = [];
+        historyModeRef.current = "replace";
         skipWriteRef.current = true;
-        const parsed = parseAuctionCalculatorParams(
-            new URLSearchParams(searchParamsKey)
-        );
+        const parsed = parseAuctionCalculatorParams(new URLSearchParams(key));
         if (parsed.status === "valid") {
             onRestore(parsed.snapshot);
             return;
@@ -576,6 +596,8 @@ function useRestoreCalculatorQuery(
                 : "새 계산을 시작합니다."
         );
     }, [
+        navigation,
+        historyModeRef,
         onReset,
         onRestore,
         representedQuery,
@@ -603,6 +625,7 @@ function useWriteCalculatorQuery(
             representedQuery === searchParamsKey ||
             representedQuery === lastWrittenQueryRef.current
         ) {
+            historyModeRef.current = "replace";
             return;
         }
         lastWrittenQueryRef.current = representedQuery;
@@ -773,7 +796,7 @@ function OptionCard({
 }: OptionCardProps) {
     return (
         <article
-            aria-label={`${option.label}${isRecommended ? " · BEST" : ""}`}
+            aria-label={`${option.label}${isRecommended ? " (BEST)" : ""}`}
             className={`h-full rounded-xl p-5 ${
                 isRecommended
                     ? "border-2 border-primary bg-primary/5 shadow-sm"
@@ -852,6 +875,7 @@ interface NumberFieldProps {
     min: number;
     max: number;
     summary?: string;
+    placeholder?: string;
     error?: string;
     onChange: (value: string) => void;
 }
@@ -863,42 +887,41 @@ function NumberField({
     min,
     max,
     summary,
+    placeholder,
     error,
     onChange,
 }: NumberFieldProps) {
     return (
         <div>
-            <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2">
-                <label htmlFor={id} className="label py-0">
-                    <span>{label}</span>
-                </label>
-                {summary && (
-                    <output
-                        htmlFor={id}
-                        className="text-xs font-medium tabular-nums text-primary"
-                    >
-                        ({summary})
-                    </output>
-                )}
+            <div>
+                <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2">
+                    <label htmlFor={id} className="label py-0">
+                        <span>{label}</span>
+                    </label>
+                    {summary && (
+                        <output
+                            htmlFor={id}
+                            className="text-xs font-medium tabular-nums text-primary"
+                        >
+                            ({summary})
+                        </output>
+                    )}
+                </div>
+                <input
+                    id={id}
+                    placeholder={placeholder}
+                    className="input input-bordered input-sm w-full"
+                    type="number"
+                    inputMode="numeric"
+                    min={min}
+                    max={max}
+                    step={1}
+                    value={value}
+                    aria-invalid={!!error}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    onChange={event => onChange(event.target.value)}
+                />
             </div>
-            <input
-                id={id}
-                className="input input-bordered input-sm w-full"
-                type="number"
-                inputMode="numeric"
-                min={min}
-                max={max}
-                step={1}
-                value={value}
-                aria-invalid={!!error}
-                aria-describedby={error ? `${id}-error` : undefined}
-                onChange={event => onChange(event.target.value)}
-            />
-            {error && (
-                <p id={`${id}-error`} className="mt-1 text-sm text-error">
-                    {error}
-                </p>
-            )}
         </div>
     );
 }
@@ -951,7 +974,8 @@ function CalculatorFields({
                 id="sale-price"
                 label="판매 금액 (Gold)"
                 summary={salePriceSummary}
-                value={form.salePrice}
+                value={form.salePrice ?? ""}
+                placeholder="판매 금액을 입력하세요"
                 min={1}
                 max={MAX_GOLD}
                 error={errors.salePrice}
@@ -979,6 +1003,20 @@ function CalculatorFields({
                 checked={form.hasMembership}
                 onChange={value => setField("hasMembership", value)}
             />
+            <div
+                className="col-span-full text-sm text-red-700 empty:hidden"
+                aria-live="polite"
+            >
+                {errors.salePrice && (
+                    <p id="sale-price-error">{errors.salePrice}</p>
+                )}
+                {errors.memberCount && (
+                    <p id="member-count-error">{errors.memberCount}</p>
+                )}
+                {errors.additionalCost && (
+                    <p id="additional-cost-error">{errors.additionalCost}</p>
+                )}
+            </div>
         </form>
     );
 }
@@ -1010,7 +1048,7 @@ function CouponInputs({ coupons, errors, setManualCoupon }: CouponInputsProps) {
                         step={1}
                         value={coupons[discount].price}
                         aria-invalid={!!errors[discount]}
-                        aria-describedby={`coupon-${discount}-status`}
+                        aria-describedby={`coupon-${discount}-status${errors[discount] ? ` coupon-${discount}-error` : ""}`}
                         onChange={event =>
                             setManualCoupon(discount, event.target.value)
                         }
@@ -1020,14 +1058,22 @@ function CouponInputs({ coupons, errors, setManualCoupon }: CouponInputsProps) {
                         className="mt-1 text-xs text-base-content/70"
                     >
                         {couponStatusText(coupons[discount])}
-                        {errors[discount] && (
-                            <span className="text-error">
-                                {` · ${errors[discount]}`}
-                            </span>
-                        )}
                     </p>
                 </div>
             ))}
+            <div
+                className="col-span-full text-sm text-red-700 empty:hidden"
+                aria-live="polite"
+            >
+                {AUCTION_COUPONS.map(
+                    ({ discount }) =>
+                        errors[discount] && (
+                            <p key={discount} id={`coupon-${discount}-error`}>
+                                {discount}% 할인 쿠폰에 {errors[discount]}
+                            </p>
+                        )
+                )}
+            </div>
         </div>
     );
 }
@@ -1074,12 +1120,16 @@ function CouponPriceControls({
                 <button
                     type="button"
                     className="btn btn-sm btn-outline"
+                    aria-disabled={prices.refreshing}
                     aria-busy={prices.refreshing}
-                    onClick={() => void prices.refreshPrices("push")}
+                    onClick={() => {
+                        if (!prices.refreshing)
+                            void prices.refreshPrices("push");
+                    }}
                 >
                     {prices.refreshing
-                        ? "조회 중 · 다시 시작"
-                        : "현재 시세로 다시 계산"}
+                        ? "가격 조회 중"
+                        : "현재 등록 최저가로 다시 계산"}
                 </button>
             </div>
             <CouponInputs
@@ -1131,7 +1181,10 @@ function CalculatorHeader({
     return (
         <>
             <div className="flex items-start justify-between gap-3">
-                <h1 className="text-2xl font-bold">파티 분배 계산기</h1>
+                <h1>
+                    <Scale aria-hidden="true" />
+                    파티 분배 계산기
+                </h1>
                 <button
                     type="button"
                     className="btn btn-primary btn-sm shrink-0"
@@ -1271,7 +1324,7 @@ function useAuctionCalculator(initialQuery: string): CalculatorViewState {
         prices,
         setForm
     );
-    const salePrice = parseIntegerField(form.salePrice, 1, MAX_GOLD);
+    const salePrice = parseIntegerField(form.salePrice ?? "", 1, MAX_GOLD);
     const salePriceSummary =
         salePrice === null
             ? undefined
@@ -1304,7 +1357,9 @@ function CalculatorView({ state }: { state: CalculatorViewState }) {
         }
     };
     return (
-        <article className="mx-auto min-h-screen w-full max-w-7xl p-4 md:p-6">
+        <article
+            className={`${theme.page} mx-auto min-h-screen w-full max-w-7xl p-4 md:p-6`}
+        >
             <CalculatorHeader
                 shareDisabled={!parsedForm.snapshot || prices.refreshing}
                 onShare={onShare}
@@ -1319,7 +1374,7 @@ function CalculatorView({ state }: { state: CalculatorViewState }) {
             />
             <CalculatorResult result={result} coupons={prices.coupons} />
             <p className="mt-6 text-sm text-base-content/70">
-                Data based on Nexon Open API · 표시 가격은 조회 시점의 일부
+                Data based on Nexon Open API, 표시 가격은 조회 시점의 일부
                 데이터일 수 있으며 실시간 가격이나 수익을 보장하지 않습니다.
             </p>
         </article>

@@ -86,7 +86,7 @@ export function useMaterialMarket(
                             )
                                 setErrors(old => ({
                                     ...old,
-                                    [name]: "조회 실패. 이전 시세와 수동 가격은 유지했습니다.",
+                                    [name]: "조회 실패. 다시 시도해 주세요.",
                                 }));
                         }
                     })

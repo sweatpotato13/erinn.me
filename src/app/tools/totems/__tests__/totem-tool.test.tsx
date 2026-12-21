@@ -55,7 +55,7 @@ afterEach(() => jest.restoreAllMocks());
 const mount = () => render(<TotemTool data={reference} />);
 function pick(name: string) {
     fireEvent.change(
-        screen.getByRole("searchbox", { name: "토템 이름·효과 검색" }),
+        screen.getByRole("searchbox", { name: "토템 이름 또는 효과 검색" }),
         { target: { value: name } }
     );
     fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
@@ -108,14 +108,14 @@ test("search, explicit market loading, exact value/bundle price and local change
     await screen.findByText(/일부 매물만 불러왔습니다/);
     fireEvent.click(screen.getByRole("checkbox", { name: "비교에 추가" }));
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     expect(comparison().getAllByText("0.4%").length).toBeGreaterThan(0);
-    expect(comparison().getAllByText(/2,400,000 골드/).length).toBeGreaterThan(
+    expect(comparison().getAllByText(/2,400,000 Gold/).length).toBeGreaterThan(
         0
     );
     expect(
-        comparison().getAllByText(/범위 내 위치 33.3% · 확률 아님/).length
+        comparison().getAllByText(/범위 내 위치 33.3%, 확률 아님/).length
     ).toBeGreaterThan(0);
     fireEvent.change(
         screen.getByRole("textbox", { name: "개당 예산 (골드, 선택)" }),
@@ -137,7 +137,7 @@ test("search, explicit market loading, exact value/bundle price and local change
         target: { value: "콜튼" },
     });
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -163,21 +163,21 @@ test("four candidates survive a fifth request; unknown prices and source assumpt
         else expect(input).toBeNull();
     }
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 4 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 4 / 4" })
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("최대 4개");
     expect(
-        comparison().getAllByText("최댓값 가정 · 실제 매물 아님").length
+        comparison().getAllByText("최댓값 가정 (실제 매물 아님)").length
     ).toBeGreaterThan(0);
     expect(
-        comparison().getAllByText("원본 범위 · 실제값 미입력").length
+        comparison().getAllByText("원본 범위 (실제값 미입력)").length
     ).toBeGreaterThan(0);
     expect(comparison().getAllByText("가격 미확인").length).toBeGreaterThan(0);
     fireEvent.click(
         comparison().getAllByRole("button", { name: /비교 제거/ })[0]
     );
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 3 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 3 / 4" })
     ).toBeInTheDocument();
     expect(document.activeElement).toBe(
         screen.getByRole("region", { name: "후보 비교" })
@@ -221,7 +221,7 @@ test("market failure leaves manual and empty-range exploration usable", async ()
     );
     fireEvent.click(button("직접 입력 후보 추가"));
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
     pick("달콤한 요거트바");
     expect(
@@ -255,7 +255,7 @@ test("a received expired snapshot stays historical and does not replace saved ba
     mount();
     await waitFor(() =>
         expect(
-            comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+            comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
         ).toBeInTheDocument()
     );
     expect(
@@ -357,6 +357,82 @@ test("duplicate rejection preserves the manual draft", () => {
         "이미 비교에 담긴 후보"
     );
     expect(
-        comparison().getByRole("heading", { name: "후보 비교 · 1 / 4" })
+        comparison().getByRole("heading", { name: "후보 비교 1 / 4" })
     ).toBeInTheDocument();
+});
+
+test("target exploration keeps possible upper bounds and candidate values across searches", () => {
+    mount();
+    expect(screen.queryByRole("region", { name: "후보 비교" })).toBeNull();
+    pick("물망초");
+    fireEvent.click(button("최댓값으로 가정하여 추가"));
+    fireEvent.change(screen.getByRole("combobox", { name: "찾을 효과" }), {
+        target: { value: "bonusdamage" },
+    });
+    fireEvent.change(
+        screen.getByRole("textbox", { name: "목표 스탯 최소값" }),
+        { target: { value: "0.5" } }
+    );
+    expect(comparison().getAllByText(painting.name).length).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("mobile detail stays immediately below its selected item", () => {
+    window.matchMedia = jest.fn().mockReturnValue({
+        matches: false,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+    });
+    mount();
+    pick("물망초");
+    const selected = screen.getByRole("button", {
+        name: /물망초/,
+        pressed: true,
+    });
+    expect(selected.closest("li")).toContainElement(
+        screen.getByRole("region", { name: "선택한 토템" })
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("minimum separates confirmed matches from unknown listings", async () => {
+    fetchMock.mockResolvedValue({
+        ok: true,
+        json: () =>
+            Promise.resolve({
+                items: ["0.6", "0.5", "0.4", null].map(value => ({
+                    ...raw,
+                    item_option:
+                        value === null
+                            ? []
+                            : raw.item_option.map(option => ({
+                                  ...option,
+                                  option_value: value,
+                              })),
+                })),
+                hasMore: false,
+                nextCursor: null,
+            }),
+    });
+    mount();
+    pick("물망초");
+    fireEvent.change(screen.getByRole("combobox", { name: "찾을 효과" }), {
+        target: { value: "bonusdamage" },
+    });
+    fireEvent.change(
+        screen.getByRole("textbox", { name: "목표 스탯 최소값" }),
+        { target: { value: "0.5" } }
+    );
+    fireEvent.click(button("매물 조회"));
+    await screen.findByText("옵션 미확인 매물 1개");
+    const market = within(screen.getByRole("region", { name: "실제 매물" }));
+    expect(
+        market
+            .getAllByRole("article", { name: /물망초.*매물/ })
+            .filter(row => !row.closest("details"))
+    ).toHaveLength(2);
+    expect(
+        screen.getByText("옵션 미확인 매물 1개").closest("details")
+    ).not.toHaveAttribute("open");
+    expect(market.getAllByRole("article")).toHaveLength(3);
 });

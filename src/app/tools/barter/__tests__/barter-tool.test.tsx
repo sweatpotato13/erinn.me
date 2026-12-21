@@ -52,8 +52,7 @@ const input = (name: string, value: string) => {
         fireEvent.click(details.querySelector("summary")!);
     fireEvent.change(field, { target: { value } });
 };
-const openRecord = () =>
-    fireEvent.click(screen.getByText("교환을 마쳤나요? · 교환 기록"));
+const openRecord = () => fireEvent.click(screen.getByText("교환 기록"));
 const saved = () => JSON.parse(localStorage.getItem(BARTER_STORAGE_KEY)!);
 beforeEach(() => {
     localStorage.clear();
@@ -186,7 +185,7 @@ test("late market results preserve manual zero/empty overrides and expose partia
     render(<BarterTool data={data} />);
     input("우드 테이블 준비할 횟수", "3");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     expect(prices).toHaveBeenCalledTimes(2);
     input("새우 조련 미끼 단가 (Gold)", "0");
@@ -198,7 +197,7 @@ test("late market results preserve manual zero/empty overrides and expose partia
         screen.getByRole("textbox", { name: "새우 조련 미끼 단가 (Gold)" })
     ).toHaveValue("0");
     expect(
-        screen.getAllByText(/부분 조회 · 관측 수량 2 · 관측 수량 부족/)
+        screen.getAllByText(/일부 매물 기준, 관측 수량 2, 관측 수량 부족/)
     ).toHaveLength(2);
     input("새우 조련 미끼 단가 (Gold)", "");
     input("우드 테이블 준비할 횟수", "2");
@@ -243,7 +242,7 @@ test("market requests deduplicate names, run at most three at once, and stop aft
     render(<BarterTool data={synthetic} />);
     input("테스트 교역품 준비할 횟수", "1");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     expect(prices).toHaveBeenCalledTimes(3);
     await act(async () => {
@@ -354,18 +353,23 @@ test("corrupt storage is preserved and unavailable storage stays usable", () => 
 
 test("failed/empty price lookup keeps the previous observation and manual values", async () => {
     prices
-        .mockResolvedValueOnce({ ...quote, availableQuantity: 0, minPrice: 0 })
+        .mockResolvedValueOnce({
+            ...quote,
+            isComplete: true,
+            availableQuantity: 0,
+            minPrice: 0,
+        })
         .mockRejectedValueOnce(new Error("offline"));
     render(<BarterTool data={data} />);
     input("우드 테이블 준비할 횟수", "1");
     input("실리엔 단가 (Gold)", "300");
     fireEvent.click(
-        screen.getByRole("button", { name: "부족한 재료 시세 조회" })
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
     );
     await waitFor(() =>
         expect(screen.getByText(/조회 실패/)).toBeInTheDocument()
     );
-    expect(screen.getByText(/매물 없음/)).toBeInTheDocument();
+    expect(screen.getByText("매물 없음")).toBeInTheDocument();
     expect(
         screen.getByRole("textbox", { name: "새우 조련 미끼 단가 (Gold)" })
     ).toHaveValue("");
@@ -473,4 +477,17 @@ test("single material lookup requests only its name and preserves unrelated erro
         expect.objectContaining({ minPrice: 100 })
     );
     expect(Object.keys(result.current.errors)).toEqual(["b"]);
+});
+
+test("a complete market with a fractional price still has listings", async () => {
+    prices.mockResolvedValueOnce({ ...quote, isComplete: true, minPrice: 1.5 });
+    render(<BarterTool data={data} />);
+    input("우드 테이블 준비할 횟수", "1");
+    input("실리엔 보유 수량", "2");
+    fireEvent.click(
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
+    );
+    expect(
+        await screen.findByText(/가격 기준: 가격 확인 불가/)
+    ).toBeInTheDocument();
 });

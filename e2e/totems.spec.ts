@@ -22,7 +22,7 @@ const comparison = (page: Page) =>
 const market = (page: Page) =>
     page.getByRole("region", { name: "실제 매물", exact: true });
 const search = (page: Page) =>
-    page.getByRole("searchbox", { name: "토템 이름·효과 검색" });
+    page.getByRole("searchbox", { name: "토템 이름 또는 효과 검색" });
 const config = () => ({
     formatVersion: 1,
     snapshotVersion: data.version,
@@ -90,7 +90,7 @@ test("tertiary coins have a distinct filter and preserve unreviewed effect text"
         .getByRole("button", { name: "범위 비교에 추가", exact: true })
         .click();
     await comparison(page)
-        .getByText("원본 옵션·설명", { exact: true })
+        .getByText("원본 옵션과 설명", { exact: true })
         .filter({ visible: true })
         .click();
     await expect(
@@ -116,7 +116,10 @@ test("inputs wait for hydration before accepting edits", async ({ page }) => {
     await page.goto(path, { waitUntil: "commit" });
     try {
         await expect(
-            page.getByRole("heading", { name: "비교·데이터 안내", exact: true })
+            page.getByRole("heading", {
+                name: "비교 및 데이터 안내",
+                exact: true,
+            })
         ).toBeVisible();
         await expect(search(page)).toBeDisabled();
         await expect(
@@ -146,7 +149,7 @@ test("home and shared desktop/mobile menu reach the released page", async ({
         .click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "마비노기 토템 옵션 비교·매물 평가"
+        "마비노기 토템 옵션 비교 및 매물 평가"
     );
     await expectToolInNavigation(page, "아이템 비교", "토템 비교");
 });
@@ -179,8 +182,8 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
     const first = market(page).getByRole("article").first();
     for (const text of [
         "최대까지 0.6%p",
-        "범위 내 위치 33.3% · 확률 아님",
-        "2,400,000 골드",
+        "범위 내 위치 33.3%, 확률 아님",
+        "2,400,000 Gold",
     ])
         await expect(first).toContainText(text);
     // Equal values/prices are separate observations, not a deduplication key.
@@ -190,14 +193,18 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
         .nth(1)
         .getByRole("checkbox")
         .check();
-    await expectClearOfNavigation(
-        page,
-        page.getByRole("link", { name: /후보 비교 보기/ }).locator("..")
-    );
-    await page.getByRole("link", { name: /후보 비교 보기/ }).press("Enter");
+    if ((page.viewportSize()?.width ?? 1440) <= 900) {
+        await expectClearOfNavigation(
+            page,
+            page.getByRole("link", { name: /후보 비교 보기/ }).locator("..")
+        );
+        await page.getByRole("link", { name: /후보 비교 보기/ }).press("Enter");
+    } else {
+        await comparison(page).scrollIntoViewIfNeeded();
+    }
     await expect(
         comparison(page).getByRole("heading", { level: 2 })
-    ).toHaveText("후보 비교 · 2 / 4");
+    ).toHaveText("후보 비교 2 / 4");
     await page
         .getByRole("textbox", { name: "개당 예산 (골드, 선택)", exact: true })
         .fill("1000000");
@@ -213,7 +220,7 @@ test("explicit 500-row partial observation connects rolls, quantity and local fi
         .getByRole("combobox", { name: "매물 정렬", exact: true })
         .selectOption("value");
     await search(page).fill("찾을수없는토템");
-    await expect(comparison(page)).toContainText("후보 비교 · 2 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 2 / 4");
     expect(requests).toHaveLength(1);
     const request = new URL(requests[0]);
     expect(request.searchParams.get("auction_item_category")).toBe("토템");
@@ -239,7 +246,7 @@ test("four candidates, fifth rejection, empty-range exploration and keyboard rem
     await expect(
         page.getByRole("status").filter({ hasText: "최대 4개" })
     ).toBeVisible();
-    await expect(comparison(page)).toContainText("후보 비교 · 4 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 4 / 4");
     await pick(page, "달콤한 요거트바");
     await expect(
         page.getByRole("region", { name: "선택한 토템" })
@@ -251,19 +258,27 @@ test("four candidates, fifth rejection, empty-range exploration and keyboard rem
         })
     ).toBeDisabled();
     await expect(comparison(page)).toContainText(
-        "최댓값 가정 · 실제 매물 아님"
+        "최댓값 가정 (실제 매물 아님)"
     );
-    await expect(comparison(page)).toContainText("원본 범위 · 실제값 미입력");
+    await expect(comparison(page)).toContainText("원본 범위 (실제값 미입력)");
     await comparison(page)
         .getByRole("button", { name: /비교 제거/ })
         .first()
         .press("Enter");
     await expect(comparison(page)).toBeFocused();
-    await expect(comparison(page)).toContainText("후보 비교 · 3 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 3 / 4");
     await comparison(page)
         .getByRole("button", { name: "후보 전체 해제" })
         .press("Enter");
-    await expect(comparison(page)).toContainText("후보 비교 · 0 / 4");
+    await expect(comparison(page)).toHaveCount(0);
+    await expect(search(page)).toBeFocused();
+    await pick(page, painting.name);
+    await manual(page, "0.4");
+    await comparison(page)
+        .getByRole("button", { name: /비교 제거/ })
+        .press("Enter");
+    await expect(comparison(page)).toHaveCount(0);
+    await expect(search(page)).toBeFocused();
     expect(requests).toEqual([]);
 });
 
@@ -348,7 +363,7 @@ test("empty, failed and stale market observations preserve manual candidates", a
         "이전 조회 결과"
     );
     await expect(market(page).getByRole("article")).toHaveCount(1);
-    await expect(comparison(page)).toContainText("후보 비교 · 1 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 1 / 4");
     await pick(page, "콜튼");
     await expect(market(page).getByRole("article")).toHaveCount(0);
     expect(requests).toHaveLength(3);
@@ -386,7 +401,7 @@ test("legacy links keep historical candidates and ignore saved baselines", async
         },
     ];
     await page.goto(shared(state));
-    await expect(comparison(page)).toContainText("후보 비교 · 1 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 1 / 4");
     await expect(
         comparison(page)
             .getByText("등록 종료 시각이 지난 매물")
@@ -436,10 +451,10 @@ test("invalid URLs and unavailable storage recover without requests", async ({
         });
     });
     await page.goto(`${path}?s=invalid&s=duplicate`);
-    await expect(comparison(page)).toContainText("후보 비교 · 0 / 4");
+    await expect(comparison(page)).toHaveCount(0);
     await pick(page, "물망초");
     await manual(page, "0.4");
-    await expect(comparison(page)).toContainText("후보 비교 · 1 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 1 / 4");
     expect(requests).toEqual([]);
 });
 
@@ -454,7 +469,7 @@ test("SSR explanations, base canonical, unique sitemap and PNG preview", async (
             ""
         );
         for (const text of [
-            "마비노기 토템 옵션 비교·매물 평가",
+            "마비노기 토템 옵션 비교 및 매물 평가",
             "획득 확률이나 상위 백분위",
             "옵션 범위 정보가 없습니다",
             String(data.sourceVersion),
@@ -525,10 +540,10 @@ test("fixed, ambiguous and unknown evidence stays visible", async ({
         },
     ];
     await page.goto(shared(state));
-    await expect(comparison(page)).toContainText("후보 비교 · 4 / 4");
+    await expect(comparison(page)).toContainText("후보 비교 4 / 4");
     for (const text of [
         "고정 수치",
-        "동명이인 · 범위 확정 불가",
+        "동명이인 (범위 확정 불가)",
         "미확인 효과",
         "가격 미확인",
         "수치 평가 제외",
@@ -583,9 +598,9 @@ test("catalog pagination, responsive disclosure and filter reset preserve select
     await observe(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
-    const summary = page.locator("summary").filter({ hasText: "토템 찾기 ·" });
+    const summary = page.locator("summary").filter({ hasText: "토템 찾기" });
     const catalog = summary.locator("..");
-    const entries = catalog.locator("li button");
+    const entries = catalog.locator("li > button[aria-pressed]");
     const previous = catalog.getByRole("button", { name: "이전 토템" });
     const next = catalog.getByRole("button", { name: "다음 토템" });
     await expect(entries).toHaveCount(20);
@@ -605,13 +620,62 @@ test("catalog pagination, responsive disclosure and filter reset preserve select
     await expect(previous).toBeDisabled();
     await expect(firstName).toHaveText(first);
     await entries.first().click();
-    await expect(catalog).not.toHaveAttribute("open");
-    await expect(summary).toBeFocused();
+    await expect(catalog).toHaveAttribute("open", "");
+    await expect(
+        entries
+            .first()
+            .locator("..")
+            .getByRole("region", { name: "선택한 토템" })
+    ).toBeVisible();
     await page
-        .getByRole("searchbox", { name: "토템 이름·효과 검색" })
+        .getByRole("searchbox", { name: "토템 이름 또는 효과 검색" })
         .fill("물망초");
     await expect(catalog).toHaveAttribute("open", "");
     await expect(entries).toHaveCount(1);
     await expect(entries.first()).toContainText("물망초");
     await expect(next).toHaveCount(0);
+});
+
+test("conflicting target rolls stay outside minimum-matching listings", async ({
+    page,
+}) => {
+    await observe(page);
+    const valid = listing(painting.id);
+    const conflicting = {
+        ...valid,
+        item_option: [
+            ...valid.item_option,
+            {
+                option_type: "토템 효과",
+                option_sub_type: "최대생명력",
+                option_value: "38",
+                option_value2: null,
+                option_desc: null,
+            },
+        ],
+    };
+    await page.route("**/api/auction?**", route =>
+        route.fulfill({
+            json: {
+                items: [valid, conflicting],
+                hasMore: false,
+                nextCursor: null,
+            },
+        })
+    );
+    await page.goto(path);
+    await pick(page, "물망초");
+    await page
+        .getByRole("combobox", { name: "목표 스탯", exact: true })
+        .selectOption("bonusdamage");
+    await page
+        .getByRole("textbox", { name: "목표 스탯 최소값", exact: true })
+        .fill("0.3");
+    await page.getByRole("button", { name: "매물 조회", exact: true }).click();
+    await expect(market(page)).toContainText("현재 조건 1개");
+    await expect(
+        market(page)
+            .locator("summary")
+            .filter({ hasText: "옵션 미확인 매물 1개" })
+    ).toBeVisible();
 });

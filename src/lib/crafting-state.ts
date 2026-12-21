@@ -202,7 +202,7 @@ export function parseCraftingStorage(raw: string | null): {
     } catch {
         return {
             plan: null,
-            error: "저장된 계획의 형식·버전·크기를 확인해 주세요. 원래 저장 내용은 보존했습니다.",
+            error: "저장된 계획의 형식, 버전, 크기를 확인해 주세요. 원래 저장 내용은 보존했습니다.",
         };
     }
 }
@@ -291,7 +291,7 @@ export function parseCraftingShare(
     } catch {
         return {
             plan: null,
-            error: "공유 링크의 형식·버전·크기를 확인해 주세요. 저장된 계획은 변경하지 않았습니다.",
+            error: "공유 링크의 형식, 버전, 크기를 확인해 주세요. 저장된 계획은 변경하지 않았습니다.",
         };
     }
 }
@@ -324,7 +324,7 @@ export function craftingText(
                     node.recipe && hasCraftingPasses(node.recipe)
                         ? ` / 공정 ${choice.passes || "미입력"}회 (실패 소비 ${choice.includesFailures ? "포함" : "미포함"})`
                         : "";
-                return `제작 #${id}: ${choice.recipe || "미선택"} / 산출량 ${choice.yield || "미입력"}${passes} / 마감 ${choice.finish ?? "없음·미선택"} / 제작 재료 ${choice.processChoices.join(",")} / 마감 재료 ${choice.finishChoices.join(",")} / 혼합 ${JSON.stringify(choice.allocations)}`;
+                return `제작 #${id}: ${choice.recipe || "미선택"} / 산출량 ${choice.yield || "미입력"}${passes} / 마감 ${choice.finish ?? "없음 또는 미선택"} / 제작 재료 ${choice.processChoices.join(",")} / 마감 재료 ${choice.finishChoices.join(",")} / 혼합 ${JSON.stringify(choice.allocations)}`;
             }),
         ...result.nodes.map(
             node =>

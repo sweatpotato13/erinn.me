@@ -70,7 +70,7 @@ export const miniatureNumber = (n: number): string =>
     n.toLocaleString("ko-KR", { maximumFractionDigits: 6 });
 export function effectValue(key: string, value = 0, delta = false): string {
     if (!knownEffect(key))
-        return `${miniatureNumber(value)} (단위·계산 규칙 미확인)`;
+        return `${miniatureNumber(value)} (단위와 계산 규칙 미확인)`;
     return `${delta && value > 0 ? "+" : ""}${miniatureNumber(value)}${MINIATURE_EFFECTS[key].unit === "%" ? (delta ? "%p" : "%") : ""}`;
 }
 

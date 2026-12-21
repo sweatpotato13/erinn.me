@@ -1,11 +1,13 @@
 import {
     type Dispatch,
     type ReactElement,
+    type ReactNode,
     type RefObject,
     type SetStateAction,
     useState,
 } from "react";
 
+import theme from "@/components/tools/tool-theme.module.css";
 import {
     effectLabel,
     filterMiniatures,
@@ -38,6 +40,7 @@ interface CatalogProps {
     candidates: MiniatureCandidates;
     prices: MiniaturePrices;
     searchRef: RefObject<HTMLInputElement | null>;
+    children?: ReactNode;
 }
 interface CatalogFilters {
     search: string;
@@ -45,6 +48,7 @@ interface CatalogFilters {
     minimum: string;
     budget: string;
     auctionOnly: boolean;
+    sort: string;
 }
 interface FilterProps {
     filters: CatalogFilters;
@@ -78,6 +82,8 @@ function catalogResults(
         item =>
             budget === null || price(item) === null || price(item)! <= budget
     );
+    if (filters.sort === "price")
+        visible.sort((a, b) => (price(a) ?? Infinity) - (price(b) ?? Infinity));
     const unknown =
         budget === null ? [] : visible.filter(item => price(item) === null);
     const priced =
@@ -212,8 +218,10 @@ function CatalogCard({
                 <div>
                     <h3>{item.name}</h3>
                     <span>
-                        {typeName(item)}
-                        {selected ? " · ✓ 비교 중" : ""}
+                        <span className={theme.badge} data-extra={item.extra}>
+                            {typeName(item)}
+                        </span>
+                        {selected ? " ✓ 비교 중" : ""}
                     </span>
                     <ItemEffects item={item} changes={changes} />
                 </div>
@@ -241,7 +249,7 @@ function CatalogGroups({
             label: results.budget === null ? "검색 결과" : "예산 이내",
             items: results.priced,
         },
-        { label: "가격 미확인 · 예산 판정 제외", items: results.unknown },
+        { label: "가격 미확인 (예산 판정 제외)", items: results.unknown },
     ].filter(group => group.items.length);
     return (
         <div className={styles.catalog}>
@@ -250,7 +258,7 @@ function CatalogGroups({
                 <section key={group.label} aria-label={group.label}>
                     {results.budget !== null && (
                         <h3>
-                            {group.label} · {group.items.length}개
+                            {group.label}, {group.items.length}개
                         </h3>
                     )}
                     {group.items.map(item => (
@@ -268,6 +276,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
         minimum: "",
         budget: "",
         auctionOnly: false,
+        sort: "effect",
     });
     const results = catalogResults(props, filters);
     const stat = props.candidates.config.targetStat;
@@ -279,7 +288,7 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                 <input
                     ref={props.searchRef}
                     value={filters.search}
-                    placeholder="이름·효과 검색"
+                    placeholder="이름 또는 효과 검색"
                     onChange={e =>
                         setFilters(f => ({ ...f, search: e.target.value }))
                     }
@@ -290,12 +299,27 @@ export function MiniatureCatalog(props: CatalogProps): ReactElement {
                 setFilters={setFilters}
                 candidates={props.candidates}
             />
+            <label>
+                정렬
+                <select
+                    value={filters.sort}
+                    onChange={e =>
+                        setFilters(f => ({ ...f, sort: e.target.value }))
+                    }
+                >
+                    <option value="effect">효과 높은 순</option>
+                    <option value="price">가격 낮은 순</option>
+                </select>
+            </label>
             <p>
-                {results.visible.length}개 ·{" "}
-                {stat === "all"
-                    ? "최신순 (등록 ID 기준)"
-                    : `${effectLabel(stat)} 높은 순`}
+                {results.visible.length}개,{" "}
+                {filters.sort === "price"
+                    ? "가격 낮은 순 (미확인 마지막)"
+                    : stat === "all"
+                      ? "최신순 (등록 ID 기준)"
+                      : `${effectLabel(stat)} 높은 순`}
             </p>
+            {props.children}
             <CatalogGroups {...props} results={results} />
         </section>
     );

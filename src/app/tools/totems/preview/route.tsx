@@ -24,10 +24,10 @@ export async function GET() {
             }}
         >
             <span style={{ fontSize: 28, color: "#fff0aa" }}>
-                ERINN.ME · 마비노기
+                ERINN.ME 마비노기
             </span>
             <span style={{ fontSize: 64, marginTop: 48 }}>
-                토템 옵션 비교·매물 평가
+                토템 옵션 비교 및 매물 평가
             </span>
             <span style={{ fontSize: 32, marginTop: 30 }}>
                 가능한 범위와 실제 옵션, 매물 가격을 한눈에
@@ -42,11 +42,10 @@ export async function GET() {
                     fontSize: 28,
                 }}
             >
-                일반 · 엑스트라 · 펫 구분 / 최대 네 후보 비교
+                일반, 엑스트라, 펫 구분 / 최대 네 후보 비교
             </div>
             <span style={{ fontSize: 24, marginTop: 34, color: "#d0d3c8" }}>
-                범위 내 위치는 확률이 아닙니다 · 등록 가격은 조회 당시
-                정보입니다
+                범위 내 위치는 확률이 아닙니다. 등록 가격은 조회 당시 정보입니다
             </span>
         </div>,
         {

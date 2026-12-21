@@ -36,10 +36,10 @@ test("the sidebar lists every tool by group and marks the current page", () => {
     const sidebar = screen.getByRole("navigation", { name: "카테고리 탐색" });
 
     for (const group of [
-        "거래·조회",
+        "거래 및 조회",
         "강화 시뮬레이터",
         "아이템 비교",
-        "생활·파티 계산",
+        "생활 및 파티 계산",
         "도움",
     ])
         expect(
@@ -88,8 +88,8 @@ test("a bottom tab opens its group's tools in a sheet and closing returns focus 
 test("following a link in the sheet closes it", async () => {
     const user = userEvent.setup();
     render(<SiteNavigation />);
-    await user.click(screen.getByRole("button", { name: "거래·조회" }));
-    const sheet = screen.getByRole("dialog", { name: "거래·조회" });
+    await user.click(screen.getByRole("button", { name: "거래 및 조회" }));
+    const sheet = screen.getByRole("dialog", { name: "거래 및 조회" });
     const link = within(sheet).getByRole("link", { name: "경매장" });
     // jsdom cannot navigate; the close is what is under test.
     link.addEventListener("click", e => e.preventDefault());

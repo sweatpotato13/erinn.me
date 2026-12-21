@@ -87,12 +87,12 @@ test("only Idea cost is configurable and unknown outcomes never become false los
     expect(screen.getByRole("button", { name: "복원" })).toBeDisabled();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(
-        screen.queryByText(/옵션·레벨별 예상 판매가 직접 설정/)
+        screen.queryByText(/옵션과 레벨별 예상 판매가 직접 설정/)
     ).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/복원비/)).not.toBeInTheDocument();
     edit("이데아 단가 (Gold)", "0");
     clickRestore();
-    expect(summary()).toHaveTextContent("평가 완료 0/1 · 전체 손익 미확정");
+    expect(summary()).toHaveTextContent("평가 완료 0/1, 전체 손익 미확정");
     expect(summary()).not.toHaveTextContent("(손해)");
     expect(
         within(screen.getByRole("article")).queryByRole("textbox")

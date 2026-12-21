@@ -66,6 +66,7 @@
     overflow: clip;
 }
 .panelHead {
+    background: var(--color-slate-100);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,14 +83,14 @@
     gap: 8px;
 }
 .muted {
-    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    color: var(--color-slate-600);
     font-size: 12px;
 }
 .good {
     min-width: 0;
     background: var(--color-base-100);
     border: 1px solid var(--color-base-300);
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 13px;
 }
 .good[data-selected="true"] {
@@ -181,7 +182,7 @@
     align-items: center;
     border: 1px solid var(--color-base-300);
     background: var(--color-base-100);
-    border-radius: 7px;
+    border-radius: 12px;
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -218,10 +219,11 @@
     margin-bottom: 12px;
 }
 .input {
+    min-height: 40px;
     min-width: 0;
     width: 100%;
-    border: 1px solid var(--color-base-300);
-    border-radius: 7px;
+    border: 1px solid var(--color-slate-300);
+    border-radius: 12px;
     background: var(--color-base-100);
     padding: 7px 9px;
     color: var(--color-base-content);
@@ -230,7 +232,7 @@
     min-width: 0;
 }
 .summary {
-    background: var(--color-base-200);
+    background: var(--color-teal-50);
     color: var(--color-base-content);
     border: 1px solid var(--color-base-300);
     padding: 22px;
@@ -246,7 +248,7 @@
 .summaryHeading span {
     font-size: 11px;
     font-weight: 400;
-    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    color: var(--color-slate-600);
 }
 .progress {
     width: 100%;
@@ -293,7 +295,7 @@
 .empty {
     text-align: center;
     padding: 42px 24px;
-    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    color: var(--color-slate-600);
 }
 .empty svg {
     margin: 0 auto 16px;
@@ -366,7 +368,7 @@
         var(--color-primary) 8%,
         var(--color-base-100)
     );
-    border-radius: 7px;
+    border-radius: 12px;
 }
 .materialDetails summary {
     font-size: 11px;
@@ -516,6 +518,7 @@
         font-size: 12px;
     }
     .panelHead {
+        background: var(--color-slate-100);
         padding: 16px 14px 12px;
     }
     .stepper button {

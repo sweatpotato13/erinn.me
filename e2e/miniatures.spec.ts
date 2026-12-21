@@ -131,7 +131,7 @@ test("set bonuses and unsupported auction searches stay explicit", async ({
         name: `${item(1207).name} 가격 비교`,
     });
     await expect(setCandidate.getByText("경매장 검색 미지원")).toBeVisible();
-    await setCandidate.getByText("효과·설명", { exact: true }).click();
+    await setCandidate.getByText("효과와 설명", { exact: true }).click();
     await expect(
         setCandidate.getByText("세트 효과는 합계에서 제외합니다.")
     ).toBeVisible();
@@ -231,7 +231,7 @@ test("crawler HTML, canonical and one sitemap URL", async ({ request }) => {
         expect(response.ok()).toBe(true);
         const html = await response.text();
         for (const text of [
-            "마비노기 미니어처 효과 비교·구매 도우미",
+            "마비노기 미니어처 효과 비교 및 구매 도우미",
             "능력치마다 독립적으로",
             "세트 효과, 펫 하우스",
             'rel="canonical" href="https://erinn.me/tools/miniatures"',
@@ -242,4 +242,55 @@ test("crawler HTML, canonical and one sitemap URL", async ({ request }) => {
     expect(
         sitemap.match(/<loc>https:\/\/erinn.me\/tools\/miniatures<\/loc>/g)
     ).toHaveLength(1);
+});
+
+test("comparison table follows filters and retains candidates", async ({
+    page,
+}) => {
+    await mockMarket(page);
+    await page.goto(path);
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await choose(page, 485);
+    await expect(page.getByRole("table")).toContainText("단독 증가량");
+    await page.getByLabel("미니어처 검색", { exact: true }).fill("없는 이름");
+    await expect(page.getByRole("table")).toContainText(item(485).name);
+});
+
+test("mobile return reveals the last candidate even without using the jump shortcut", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockMarket(page);
+    await page.goto(path);
+    await choose(page, 485);
+    await page
+        .locator("#miniature-comparison")
+        .evaluate(element => element.scrollIntoView());
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect(row(page, 485).locator("input:focus")).toBeInViewport();
+    const top = await page.evaluate(() => scrollY);
+    await page.getByRole("button", { name: /후보 비교 보기/ }).click();
+    await page.getByRole("button", { name: /후보 비교 보기/ }).click();
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
+});
+
+test("clearing candidates resets the comparison return position", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockMarket(page);
+    await page.goto(path);
+    await choose(page, 485);
+    const jump = page.getByRole("button", { name: /후보 비교 보기/ });
+    await page.evaluate(() => scrollTo(0, 0));
+    await jump.click();
+    await page.getByRole("button", { name: "전체 해제", exact: true }).click();
+    await choose(page, 592);
+    await row(page, 592).evaluate(el => el.scrollIntoView({ block: "center" }));
+    const top = await page.evaluate(() => scrollY);
+    await jump.click();
+    await page.getByRole("button", { name: "목록으로 돌아가기" }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
+    await expect(row(page, 592).locator("input:focus")).toBeInViewport();
 });

@@ -60,7 +60,7 @@ export async function generateMetadata({
 
     const result = calculateAuctionDistribution(parsed.snapshot);
     const recommended = result.recommended;
-    const title = `파티 분배 결과 · ${recommended.label}`;
+    const title = `파티 분배 결과 - ${recommended.label}`;
     const description = `${formatGold(parsed.snapshot.salePrice)} Gold 판매 시 총비용 ${formatGold(recommended.totalCost)} Gold, 분배 가능 ${formatGold(recommended.distributable)} Gold, ${parsed.snapshot.memberCount}명 기준 1인당 ${formatGold(recommended.perMember)} Gold입니다.`;
     const url = getAuctionCalculatorPath(parsed.normalized);
     const image = getAuctionCalculatorPreviewPath(parsed.normalized);
