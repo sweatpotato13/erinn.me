@@ -602,7 +602,9 @@ export function PriceEditor({
                               ? "조회 실패"
                               : quote
                                 ? quote.isComplete
-                                    ? "매물 없음"
+                                    ? quote.availableQuantity === 0
+                                        ? "매물 없음"
+                                        : "가격 확인 불가"
                                     : "일부 매물 기준"
                                 : "조회 전"}
                 </p>

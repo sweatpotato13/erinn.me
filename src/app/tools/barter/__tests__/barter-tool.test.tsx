@@ -478,3 +478,16 @@ test("single material lookup requests only its name and preserves unrelated erro
     );
     expect(Object.keys(result.current.errors)).toEqual(["b"]);
 });
+
+test("a complete market with a fractional price still has listings", async () => {
+    prices.mockResolvedValueOnce({ ...quote, isComplete: true, minPrice: 1.5 });
+    render(<BarterTool data={data} />);
+    input("우드 테이블 준비할 횟수", "1");
+    input("실리엔 보유 수량", "2");
+    fireEvent.click(
+        screen.getByRole("button", { name: "부족한 재료 등록 가격 조회" })
+    );
+    expect(
+        await screen.findByText(/가격 기준: 가격 확인 불가/)
+    ).toBeInTheDocument();
+});
