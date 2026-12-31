@@ -9,13 +9,13 @@
         "versionUrl": "https://mabires2.pril.cc/resourceversion/kr/kr_resourceversion.json",
         "decoder": "upstream-playwright-mabidb",
         "assets": [
-            "https://prilus.gitlab.io/assets/index-Bwenx2xb.js"
+            "https://prilus.gitlab.io/assets/index-C9CKImRS.js"
         ]
     },
     "sourceVersion": {
-        "CreatedAt": 1797474249
+        "CreatedAt": 1798683921
     },
-    "collectedAt": "2026-12-17T03:08:28.978Z",
+    "collectedAt": "2026-12-31T05:43:58.082Z",
     "tables": {
         "OghamWordList": {
             "count": 26,
@@ -33,34 +33,34 @@
             "sha256": "17c42c6e0be08c39ec20af9d5c002bc9aad5f85316b64526cc4592d925f217c5"
         },
         "ItemList": {
-            "count": 44057,
-            "bytes": 24192734,
-            "sha256": "51779d11c02ca8d994b4c3ce69492f932d06c9f23e1771aec6de27fd923acc3a"
+            "count": 44119,
+            "bytes": 24234905,
+            "sha256": "805aa0fe4ddbcba7bb2ebfc1625a519eb0242d8e84e07250da44e2e644b93cdb"
         },
         "ItemCategoryList": {
-            "count": 8286,
-            "bytes": 3394813,
-            "sha256": "1da724f2a7d0d34a7a575f1064aec83d21a2f7868e55ee6e0dcbeadea1dea971"
+            "count": 8287,
+            "bytes": 3395221,
+            "sha256": "c8b49b200ca6f2eb445f4c0c1c6342930e0bac417e36426ff8b0048cf6c80169"
         },
         "ItemCategoryGroups": {
             "count": 24,
             "bytes": 479,
-            "sha256": "2c98adf68c3a6e6a4506a6fda52565a545116248dd3b3ead1cdfe50e105b66a0"
+            "sha256": "de66e714984e77aa34d129164ca1574a235461d2868b8a0dd3210de367100fa9"
         },
         "OptionSetList": {
             "count": 1771,
             "bytes": 1931649,
-            "sha256": "652df7dbf447ab4066bb5348c9f10a2ff39cf8d4534908e9ddb923b7d5d8fb8b"
+            "sha256": "3e6bfd1b4cba8423d7bd8c12c2313b3c76d515546d15a322c717164652a7e88b"
         },
         "StringTable": {
-            "count": 227329,
-            "bytes": 29007568,
-            "sha256": "b525a86c16c5dda9289b7e0b740f7ed4defc4e28bba175c76a8f05e1eea33d32"
+            "count": 226971,
+            "bytes": 28958492,
+            "sha256": "a2715bdb732b89e635a7bbb7500279d714503d1ba3db5c84b2bbab4932d20709"
         },
         "ItemExtendMetalWareList": {
-            "count": 11748,
-            "bytes": 880743,
-            "sha256": "6b0a44b62a09d7a5d63e7414f330489e31abfd32e02b96ec2fcaf16fbba2dcdc"
+            "count": 11768,
+            "bytes": 882322,
+            "sha256": "88da6989b307a9e0904614901fd5c499910b64397f2f47242f5acb1a2949955c"
         },
         "MetalWareAbilityList": {
             "count": 528,
@@ -108,9 +108,9 @@
             "sha256": "14dac503a24424f1394065145c396f6fe85a4f493f919dedee34dc4749b6ad8b"
         },
         "ItemExtendUpgradeList": {
-            "count": 5408,
-            "bytes": 656916,
-            "sha256": "2a09ed5f9b194e070702555b539f5fa8da84f2c061b86613d5d40c109b04c596"
+            "count": 5418,
+            "bytes": 658108,
+            "sha256": "d18fa93136317aae7c414eb374e0c54b4ff053e5858b4d5733af1cc8c76146ba"
         },
         "ItemUpgradeList": {
             "count": 3252,
